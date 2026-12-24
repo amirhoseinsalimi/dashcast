@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CarMirror</string>
+
+    <!-- Car Safety Gate -->
+    <string name="car_safety_title">Drive Safely</string>
+    <string name="car_safety_message">Never watch video or interact with distracting content while driving. This app is intended for passengers or parked use only. Confirm to continue.</string>
+    <string name="car_safety_confirm">I Confirm — Continue</string>
+    <string name="car_safety_cancel">Exit</string>
+
+    <!-- Car Browser Controls -->
+    <string name="car_action_back">Back</string>
+    <string name="car_action_forward">Forward</string>
+    <string name="car_action_reload">Reload</string>
+    <string name="car_action_home">Home</string>
+
+    <!-- Phone Companion UI -->
+    <string name="status_section_title">Android Auto Status</string>
+    <string name="status_connected_unlocked">Connected • Active</string>
+    <string name="status_connected_locked">Connected • Waiting for safety confirmation on car</string>
+    <string name="status_disconnected">Not connected to Android Auto</string>
+    <string name="status_current_url">Current page: %1$s</string>
+
+    <string name="browser_section_title">Car Browser</string>
+    <string name="browser_url_label">Open URL on car</string>
+    <string name="browser_url_placeholder">https://m.youtube.com</string>
+    <string name="browser_open_button">Open on Car</string>
+    <string name="browser_preset_youtube">YouTube</string>
+    <string name="browser_preset_google">Google</string>
+    <string name="browser_preset_wikipedia">Wikipedia</string>
+
+    <string name="aa_section_title">Android Auto Integration</string>
+    <string name="aa_slot_label">App Category Slot</string>
+    <string name="aa_slot_weather">Weather</string>
+    <string name="aa_slot_navigation">Navigation</string>
+    <string name="aa_slot_weather_hint">Recommended. Keeps Google Maps or Waze in the main navigation slot and supports split-screen.</string>
+    <string name="aa_slot_navigation_hint">Fallback option if your head unit does not show Weather apps. Reconnect Android Auto after switching.</string>
+
+    <string name="appearance_section_title">Appearance &amp; Language</string>
+    <string name="theme_label">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <string name="language_label">Language</string>
+    <string name="language_english">English</string>
+    <string name="language_persian">فارسی</string>
+
+    <string name="setup_section_title">Quick Setup</string>
+    <string name="setup_steps">1. Enable Developer Settings in Android Auto (tap Version 10 times).\n2. Enable Unknown Sources in Android Auto Developer Settings.\n3. Connect your phone via USB and open this app on your car display.</string>
+    <string name="safety_footer">Use responsibly. Always keep your attention on the road.</string>
+</resources>
