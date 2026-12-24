@@ -29,7 +29,7 @@ class SafetyGateScreen(carContext: CarContext) : Screen(carContext) {
             .setFlags(Action.FLAG_PRIMARY)
             .setOnClickListener {
                 repository.onSafetyConfirmed()
-                screenManager.push(CarBrowserScreen(carContext))
+                screenManager.push(CarHostScreen(carContext))
                 finish()
             }
             .build()

@@ -114,7 +114,7 @@ class VirtualWebViewRenderer(
     }
 
     override fun onSurfaceDestroyed(surfaceContainer: SurfaceContainer) {
-        mainHandler.post {
+        runOnMain {
             teardownSurface()
         }
     }
@@ -245,7 +245,15 @@ class VirtualWebViewRenderer(
     }
 
     fun destroy() {
-        mainHandler.post { teardownSurface() }
+        runOnMain { teardownSurface() }
+    }
+
+    private fun runOnMain(block: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            block()
+        } else {
+            mainHandler.post(block)
+        }
     }
 
     private fun endActiveScroll() {
