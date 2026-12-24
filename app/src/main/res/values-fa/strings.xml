@@ -4,7 +4,7 @@
 
     <!-- Car Safety Gate -->
     <string name="car_safety_title">ایمن رانندگی کنید</string>
-    <string name="car_safety_message">هنگام رانندگی هرگز ویدیو تماشا نکنید و با محتوای حواس‌پرت‌کن کار نکنید. این برنامه فقط برای سرنشینان یا زمان توقف خودرو است. برای ادامه تأیید کنید.</string>
+    <string name="car_safety_message">فقط برای سرنشینان یا هنگام توقف. در حین رانندگی ویدیو نبینید.</string>
     <string name="car_safety_confirm">تأیید می‌کنم — ادامه</string>
     <string name="car_safety_cancel">خروج</string>
 
@@ -16,9 +16,9 @@
     <string name="car_bookmarks_title">نشانک‌ها</string>
     <string name="car_bookmarks_empty">هنوز نشانکی ذخیره نشده است</string>
     <string name="car_mirror_waiting_title">پخش صفحه گوشی</string>
-    <string name="car_mirror_waiting_message">برنامه CarMirror را روی گوشی باز کنید و دکمه «شروع پخش صفحه» را بزنید تا صفحه گوشی اینجا نمایش داده شود.</string>
+    <string name="car_mirror_waiting_message">برنامه را روی گوشی باز کنید و «شروع پخش صفحه» را بزنید.</string>
     <string name="car_mirror_locked_title">پخش صفحه متوقف شد</string>
-    <string name="car_mirror_locked_message">صفحه گوشی قفل شد و ضبط تصویر متوقف گردید. قفل گوشی را باز کنید و دوباره «شروع پخش صفحه» را بزنید.</string>
+    <string name="car_mirror_locked_message">گوشی قفل شد. قفل را باز کنید و «شروع پخش صفحه» را بزنید.</string>
     <string name="car_switch_to_browser">رفتن به مرورگر خودرو</string>
 
     <!-- Mirror Foreground Service & Accessibility -->

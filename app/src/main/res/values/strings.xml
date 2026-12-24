@@ -4,7 +4,7 @@
 
     <!-- Car Safety Gate -->
     <string name="car_safety_title">Drive Safely</string>
-    <string name="car_safety_message">Never watch video or interact with distracting content while driving. This app is intended for passengers or parked use only. Confirm to continue.</string>
+    <string name="car_safety_message">Passengers or parked use only. Never watch video while driving.</string>
     <string name="car_safety_confirm">I Confirm — Continue</string>
     <string name="car_safety_cancel">Exit</string>
 
@@ -16,9 +16,9 @@
     <string name="car_bookmarks_title">Bookmarks</string>
     <string name="car_bookmarks_empty">No bookmarks saved yet</string>
     <string name="car_mirror_waiting_title">Phone Mirroring</string>
-    <string name="car_mirror_waiting_message">Open CarMirror on your phone and tap Start Mirroring to display your phone screen here.</string>
+    <string name="car_mirror_waiting_message">Open CarMirror on your phone and tap Start Mirroring.</string>
     <string name="car_mirror_locked_title">Mirroring Paused</string>
-    <string name="car_mirror_locked_message">Your phone screen was locked, which stops screen capture. Unlock your phone and tap Start Mirroring to resume.</string>
+    <string name="car_mirror_locked_message">Phone locked. Unlock it and tap Start Mirroring to resume.</string>
     <string name="car_switch_to_browser">Switch to Car Browser</string>
 
     <!-- Mirror Foreground Service & Accessibility -->
