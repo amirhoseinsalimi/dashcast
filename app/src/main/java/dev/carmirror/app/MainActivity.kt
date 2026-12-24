@@ -1,12 +1,18 @@
 package dev.carmirror.app
 
+import android.Manifest
 import android.app.LocaleManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.os.LocaleList
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,9 +20,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.carmirror.app.data.AppPreferences
+import dev.carmirror.app.data.AspectMode
 import dev.carmirror.app.data.BrowserCommand
 import dev.carmirror.app.data.ThemeMode
+import dev.carmirror.app.mirror.MirrorConsentActivity
+import dev.carmirror.app.mirror.MirrorTouchBridge
+import dev.carmirror.app.mirror.ScreenMirrorService
 import dev.carmirror.app.ui.AppLanguage
 import dev.carmirror.app.ui.MainScreen
 import dev.carmirror.app.ui.theme.CarMirrorTheme
@@ -24,17 +36,40 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
+    private var overlayPermissionGranted by mutableStateOf(false)
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        MirrorConsentActivity.launch(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        overlayPermissionGranted = Settings.canDrawOverlays(this)
         val app = application as CarMirrorApplication
 
         setContent {
             val themeMode by app.preferences.themeMode.collectAsStateWithLifecycle(
                 initialValue = ThemeMode.SYSTEM
             )
+            val aspectMode by app.preferences.aspectMode.collectAsStateWithLifecycle(
+                initialValue = AspectMode.FIT
+            )
+            val keepAwakeDimEnabled by app.preferences.keepAwakeDimEnabled.collectAsStateWithLifecycle(
+                initialValue = true
+            )
+            val bookmarks by app.preferences.bookmarks.collectAsStateWithLifecycle(
+                initialValue = AppPreferences.DEFAULT_BOOKMARKS
+            )
+
             val connectionState by app.sessionRepository.connectionState.collectAsStateWithLifecycle()
+            val activeMode by app.sessionRepository.activeMode.collectAsStateWithLifecycle()
+            val mirrorState by app.sessionRepository.mirrorState.collectAsStateWithLifecycle()
             val currentUrl by app.sessionRepository.currentUrl.collectAsStateWithLifecycle()
+            val isAccessibilityEnabled by MirrorTouchBridge.isEnabled.collectAsStateWithLifecycle()
+
             val scope = rememberCoroutineScope()
 
             var categorySlot by remember { mutableStateOf(app.categoryManager.currentSlot()) }
@@ -70,12 +105,48 @@ class MainActivity : ComponentActivity() {
             CarMirrorTheme(themeMode = themeMode) {
                 MainScreen(
                     connectionState = connectionState,
+                    activeMode = activeMode,
+                    mirrorState = mirrorState,
+                    aspectMode = aspectMode,
+                    keepAwakeDimEnabled = keepAwakeDimEnabled,
+                    hasOverlayPermission = overlayPermissionGranted,
+                    isAccessibilityEnabled = isAccessibilityEnabled,
                     currentUrl = currentUrl,
+                    bookmarks = bookmarks,
                     themeMode = themeMode,
                     categorySlot = categorySlot,
                     currentLanguage = currentLanguage,
+                    onModeSelected = { mode ->
+                        app.sessionRepository.setActiveMode(mode)
+                    },
+                    onStartMirroring = { startMirroringFlow() },
+                    onStopMirroring = { ScreenMirrorService.stop(this) },
+                    onAspectModeSelected = { mode ->
+                        app.sessionRepository.setAspectMode(mode)
+                        app.mirrorController.setAspectMode(mode)
+                        scope.launch { app.preferences.setAspectMode(mode) }
+                    },
+                    onKeepAwakeDimChanged = { enabled ->
+                        scope.launch { app.preferences.setKeepAwakeDimEnabled(enabled) }
+                    },
+                    onRequestOverlayPermission = {
+                        val intent = Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:$packageName")
+                        )
+                        startActivity(intent)
+                    },
+                    onOpenAccessibilitySettings = {
+                        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    },
                     onOpenUrlOnCar = { url ->
                         app.sessionRepository.sendCommand(BrowserCommand.LoadUrl(url))
+                    },
+                    onAddBookmark = { bookmark ->
+                        scope.launch { app.preferences.addBookmark(bookmark) }
+                    },
+                    onRemoveBookmark = { url ->
+                        scope.launch { app.preferences.removeBookmark(url) }
                     },
                     onThemeModeSelected = { mode ->
                         scope.launch { app.preferences.setThemeMode(mode) }
@@ -90,6 +161,24 @@ class MainActivity : ComponentActivity() {
                     }
                 )
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        overlayPermissionGranted = Settings.canDrawOverlays(this)
+    }
+
+    private fun startMirroringFlow() {
+        val granted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (granted) {
+            MirrorConsentActivity.launch(this)
+        } else {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 

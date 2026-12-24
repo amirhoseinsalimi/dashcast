@@ -8,27 +8,63 @@
     <string name="car_safety_confirm">I Confirm — Continue</string>
     <string name="car_safety_cancel">Exit</string>
 
-    <!-- Car Browser Controls -->
+    <!-- Car Browser & Mirror Controls -->
     <string name="car_action_back">Back</string>
     <string name="car_action_forward">Forward</string>
     <string name="car_action_reload">Reload</string>
     <string name="car_action_home">Home</string>
+    <string name="car_bookmarks_title">Bookmarks</string>
+    <string name="car_bookmarks_empty">No bookmarks saved yet</string>
+    <string name="car_mirror_waiting_title">Phone Mirroring</string>
+    <string name="car_mirror_waiting_message">Open CarMirror on your phone and tap Start Mirroring to display your phone screen here.</string>
+    <string name="car_mirror_locked_title">Mirroring Paused</string>
+    <string name="car_mirror_locked_message">Your phone screen was locked, which stops screen capture. Unlock your phone and tap Start Mirroring to resume.</string>
+    <string name="car_switch_to_browser">Switch to Car Browser</string>
 
-    <!-- Phone Companion UI -->
+    <!-- Mirror Foreground Service & Accessibility -->
+    <string name="mirror_notification_channel">Screen Mirroring</string>
+    <string name="mirror_notification_title">Mirroring to Android Auto</string>
+    <string name="mirror_notification_text">Your phone screen is currently being mirrored.</string>
+    <string name="accessibility_service_label">CarMirror Touch Control</string>
+    <string name="accessibility_service_description">Optional. Forwards taps and scrolls from your car touchscreen to your phone while in Phone Mirror mode. No screen content is read or collected.</string>
+
+    <!-- Phone Companion UI: Status -->
     <string name="status_section_title">Android Auto Status</string>
     <string name="status_connected_unlocked">Connected • Active</string>
     <string name="status_connected_locked">Connected • Waiting for safety confirmation on car</string>
     <string name="status_disconnected">Not connected to Android Auto</string>
     <string name="status_current_url">Current page: %1$s</string>
+    <string name="mode_label">Active Mode</string>
+    <string name="mode_browser">Car Browser</string>
+    <string name="mode_mirror">Phone Mirror</string>
 
+    <!-- Phone Companion UI: Screen Mirroring (Mode A) -->
+    <string name="mirror_section_title">Phone Screen Mirroring</string>
+    <string name="mirror_start_button">Start Mirroring</string>
+    <string name="mirror_stop_button">Stop Mirroring</string>
+    <string name="mirror_status_active">Mirroring active</string>
+    <string name="mirror_status_locked">Stopped because phone was locked</string>
+    <string name="mirror_aspect_label">Aspect Ratio</string>
+    <string name="mirror_aspect_fit">Fit</string>
+    <string name="mirror_aspect_fill">Fill</string>
+    <string name="mirror_keep_awake_title">Keep Awake &amp; Dim Screen</string>
+    <string name="mirror_keep_awake_subtitle">Prevents screen lock and dims phone brightness to save OLED battery without darkening the car display.</string>
+    <string name="mirror_overlay_permission_action">Grant Overlay Permission</string>
+    <string name="mirror_touch_title">Car Touch Control (Optional)</string>
+    <string name="mirror_touch_enabled">Enabled — tap and scroll from your car display</string>
+    <string name="mirror_touch_disabled">View-only — enable Accessibility to control from car</string>
+    <string name="mirror_touch_settings_button">Settings</string>
+
+    <!-- Phone Companion UI: Car Browser (Mode B) -->
     <string name="browser_section_title">Car Browser</string>
     <string name="browser_url_label">Open URL on car</string>
     <string name="browser_url_placeholder">https://m.youtube.com</string>
     <string name="browser_open_button">Open on Car</string>
-    <string name="browser_preset_youtube">YouTube</string>
-    <string name="browser_preset_google">Google</string>
-    <string name="browser_preset_wikipedia">Wikipedia</string>
+    <string name="browser_save_bookmark">Save bookmark</string>
+    <string name="browser_remove_bookmark">Remove bookmark</string>
+    <string name="browser_bookmarks_label">Bookmarks</string>
 
+    <!-- Phone Companion UI: Android Auto Slot -->
     <string name="aa_section_title">Android Auto Integration</string>
     <string name="aa_slot_label">App Category Slot</string>
     <string name="aa_slot_weather">Weather</string>
@@ -36,6 +72,7 @@
     <string name="aa_slot_weather_hint">Recommended. Keeps Google Maps or Waze in the main navigation slot and supports split-screen.</string>
     <string name="aa_slot_navigation_hint">Fallback option if your head unit does not show Weather apps. Reconnect Android Auto after switching.</string>
 
+    <!-- Phone Companion UI: Appearance & Language -->
     <string name="appearance_section_title">Appearance &amp; Language</string>
     <string name="theme_label">Theme</string>
     <string name="theme_system">System</string>
@@ -46,6 +83,7 @@
     <string name="language_english">English</string>
     <string name="language_persian">فارسی</string>
 
+    <!-- Phone Companion UI: Setup & Footer -->
     <string name="setup_section_title">Quick Setup</string>
     <string name="setup_steps">1. Enable Developer Settings in Android Auto (tap Version 10 times).\n2. Enable Unknown Sources in Android Auto Developer Settings.\n3. Connect your phone via USB and open this app on your car display.</string>
     <string name="safety_footer">Use responsibly. Always keep your attention on the road.</string>
