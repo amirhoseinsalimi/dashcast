@@ -13,6 +13,17 @@ enum class CarConnectionState {
     CONNECTED_ACTIVE
 }
 
+enum class CarMode {
+    BROWSER,
+    MIRROR
+}
+
+enum class MirrorState {
+    STOPPED,
+    ACTIVE,
+    STOPPED_BY_LOCK
+}
+
 sealed interface BrowserCommand {
     data class LoadUrl(val url: String) : BrowserCommand
     data object Back : BrowserCommand
@@ -25,6 +36,15 @@ class CarSessionRepository {
 
     private val _connectionState = MutableStateFlow(CarConnectionState.DISCONNECTED)
     val connectionState: StateFlow<CarConnectionState> = _connectionState.asStateFlow()
+
+    private val _activeMode = MutableStateFlow(CarMode.BROWSER)
+    val activeMode: StateFlow<CarMode> = _activeMode.asStateFlow()
+
+    private val _mirrorState = MutableStateFlow(MirrorState.STOPPED)
+    val mirrorState: StateFlow<MirrorState> = _mirrorState.asStateFlow()
+
+    private val _aspectMode = MutableStateFlow(AspectMode.FIT)
+    val aspectMode: StateFlow<AspectMode> = _aspectMode.asStateFlow()
 
     private val _currentUrl = MutableStateFlow(AppPreferences.DEFAULT_HOME_URL)
     val currentUrl: StateFlow<String> = _currentUrl.asStateFlow()
@@ -44,6 +64,18 @@ class CarSessionRepository {
         _connectionState.value = CarConnectionState.DISCONNECTED
     }
 
+    fun setActiveMode(mode: CarMode) {
+        _activeMode.value = mode
+    }
+
+    fun setMirrorState(state: MirrorState) {
+        _mirrorState.value = state
+    }
+
+    fun setAspectMode(mode: AspectMode) {
+        _aspectMode.value = mode
+    }
+
     fun updateCurrentUrl(url: String) {
         if (url.isNotBlank()) {
             _currentUrl.value = url
@@ -53,6 +85,7 @@ class CarSessionRepository {
     fun sendCommand(command: BrowserCommand) {
         if (command is BrowserCommand.LoadUrl) {
             _currentUrl.value = command.url
+            _activeMode.value = CarMode.BROWSER
         }
         _commands.tryEmit(command)
     }

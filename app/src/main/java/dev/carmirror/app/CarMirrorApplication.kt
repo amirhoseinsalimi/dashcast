@@ -4,6 +4,7 @@ import android.app.Application
 import dev.carmirror.app.data.AppPreferences
 import dev.carmirror.app.data.CarCategoryManager
 import dev.carmirror.app.data.CarSessionRepository
+import dev.carmirror.app.mirror.MirrorController
 
 class CarMirrorApplication : Application() {
 
@@ -16,10 +17,14 @@ class CarMirrorApplication : Application() {
     lateinit var sessionRepository: CarSessionRepository
         private set
 
+    lateinit var mirrorController: MirrorController
+        private set
+
     override fun onCreate() {
         super.onCreate()
         preferences = AppPreferences(this)
         categoryManager = CarCategoryManager(this)
         sessionRepository = CarSessionRepository()
+        mirrorController = MirrorController()
     }
 }
