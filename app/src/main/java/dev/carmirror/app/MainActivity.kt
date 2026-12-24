@@ -134,10 +134,10 @@ class MainActivity : ComponentActivity() {
                             Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                             Uri.parse("package:$packageName")
                         )
-                        startActivity(intent)
+                        runCatching { startActivity(intent) }
                     },
                     onOpenAccessibilitySettings = {
-                        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        runCatching { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
                     },
                     onOpenUrlOnCar = { url ->
                         app.sessionRepository.sendCommand(BrowserCommand.LoadUrl(url))

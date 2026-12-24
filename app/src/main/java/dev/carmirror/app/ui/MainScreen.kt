@@ -1,6 +1,9 @@
 package dev.carmirror.app.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -37,7 +40,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -517,33 +519,45 @@ private fun CarBrowserCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 bookmarks.forEach { bookmark ->
-                    InputChip(
-                        selected = false,
-                        onClick = { onSubmitUrl(bookmark.url) },
-                        label = {
-                            Text(
-                                text = bookmark.title,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        trailingIcon = if (bookmarks.size > 1) {
-                            {
-                                IconButton(
-                                    onClick = { onRemoveBookmark(bookmark.url) },
-                                    modifier = Modifier.size(18.dp)
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .clickable { onSubmitUrl(bookmark.url) }
+                                    .padding(
+                                        start = 12.dp,
+                                        end = if (bookmarks.size > 1) 4.dp else 12.dp,
+                                        top = 8.dp,
+                                        bottom = 8.dp
+                                    )
+                            ) {
+                                Text(
+                                    text = bookmark.title,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            if (bookmarks.size > 1) {
+                                Box(
+                                    modifier = Modifier
+                                        .clickable { onRemoveBookmark(bookmark.url) }
+                                        .padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Close,
                                         contentDescription = stringResource(R.string.browser_remove_bookmark),
-                                        modifier = Modifier.size(14.dp)
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(16.dp)
                                     )
                                 }
                             }
-                        } else {
-                            null
                         }
-                    )
+                    }
                 }
             }
 
