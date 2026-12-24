@@ -38,6 +38,12 @@ class CarSessionRepositoryTest {
 
         assertEquals(CarMode.BROWSER, repo.activeMode.value)
         assertEquals("https://example.com", repo.currentUrl.value)
+
+        // Blank URL update is safely ignored
+        repo.updateCurrentUrl("   ")
+        assertEquals("https://example.com", repo.currentUrl.value)
+        repo.updateCurrentUrl("https://example.org")
+        assertEquals("https://example.org", repo.currentUrl.value)
     }
 
     @Test
