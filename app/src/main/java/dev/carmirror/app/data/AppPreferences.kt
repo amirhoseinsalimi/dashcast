@@ -33,49 +33,52 @@ data class Bookmark(
     val url: String
 )
 
-class AppPreferences(private val context: Context) {
+class AppPreferences(
+    private val dataStore: DataStore<Preferences>
+) {
+    constructor(context: Context) : this(context.dataStore)
 
-    val themeMode: Flow<ThemeMode> = context.dataStore.data.map { prefs ->
+    val themeMode: Flow<ThemeMode> = dataStore.data.map { prefs ->
         val raw = prefs[KEY_THEME_MODE] ?: ThemeMode.SYSTEM.name
         runCatching { ThemeMode.valueOf(raw) }.getOrDefault(ThemeMode.SYSTEM)
     }
 
-    val aspectMode: Flow<AspectMode> = context.dataStore.data.map { prefs ->
+    val aspectMode: Flow<AspectMode> = dataStore.data.map { prefs ->
         val raw = prefs[KEY_ASPECT_MODE] ?: AspectMode.FIT.name
         runCatching { AspectMode.valueOf(raw) }.getOrDefault(AspectMode.FIT)
     }
 
-    val keepAwakeDimEnabled: Flow<Boolean> = context.dataStore.data.map { prefs ->
+    val keepAwakeDimEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[KEY_KEEP_AWAKE_DIM] ?: true
     }
 
-    val homeUrl: Flow<String> = context.dataStore.data.map { prefs ->
+    val homeUrl: Flow<String> = dataStore.data.map { prefs ->
         prefs[KEY_HOME_URL] ?: DEFAULT_HOME_URL
     }
 
-    val bookmarks: Flow<List<Bookmark>> = context.dataStore.data.map { prefs ->
+    val bookmarks: Flow<List<Bookmark>> = dataStore.data.map { prefs ->
         val encoded = prefs[KEY_BOOKMARKS]
         if (encoded.isNullOrBlank()) DEFAULT_BOOKMARKS else decodeBookmarks(encoded)
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {
-        context.dataStore.edit { it[KEY_THEME_MODE] = mode.name }
+        dataStore.edit { it[KEY_THEME_MODE] = mode.name }
     }
 
     suspend fun setAspectMode(mode: AspectMode) {
-        context.dataStore.edit { it[KEY_ASPECT_MODE] = mode.name }
+        dataStore.edit { it[KEY_ASPECT_MODE] = mode.name }
     }
 
     suspend fun setKeepAwakeDimEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[KEY_KEEP_AWAKE_DIM] = enabled }
+        dataStore.edit { it[KEY_KEEP_AWAKE_DIM] = enabled }
     }
 
     suspend fun setHomeUrl(url: String) {
-        context.dataStore.edit { it[KEY_HOME_URL] = url }
+        dataStore.edit { it[KEY_HOME_URL] = url }
     }
 
     suspend fun addBookmark(bookmark: Bookmark) {
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             val current = prefs[KEY_BOOKMARKS]?.let(::decodeBookmarks) ?: DEFAULT_BOOKMARKS
             val updated = (current.filterNot { it.url == bookmark.url } + bookmark).take(MAX_BOOKMARKS)
             prefs[KEY_BOOKMARKS] = encodeBookmarks(updated)
@@ -83,7 +86,7 @@ class AppPreferences(private val context: Context) {
     }
 
     suspend fun removeBookmark(url: String) {
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             val current = prefs[KEY_BOOKMARKS]?.let(::decodeBookmarks) ?: DEFAULT_BOOKMARKS
             val updated = current.filterNot { it.url == url }
             prefs[KEY_BOOKMARKS] = encodeBookmarks(updated.ifEmpty { DEFAULT_BOOKMARKS })

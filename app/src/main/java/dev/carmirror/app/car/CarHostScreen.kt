@@ -17,6 +17,7 @@ import androidx.car.app.model.Template
 import androidx.car.app.navigation.model.NavigationTemplate
 import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import dev.carmirror.app.CarMirrorApplication
@@ -30,8 +31,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Unified Android Auto surface host supporting both:
- *  - Independent Car Browser (private VirtualDisplay + WebView)
- *  - Full Phone Screen Mirror (MediaProjection + OpenGL ES + optional Accessibility touch)
+ *  - Independent Car Browser (private VirtualDisplay + WebView rendered via EGL compositor)
+ *  - Full Phone Screen Mirror (MediaProjection rendered via the same EGL compositor)
  *
  * Only instantiated after the user confirms the mandatory safety gate.
  */
@@ -49,7 +50,7 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
     )
 
     private var activeSurfaceContainer: SurfaceContainer? = null
-    private var attachedSurfaceOwner: CarMode? = null
+    private var browserSurfaceAttached = false
 
     // Debounced scroll accumulator for smooth AccessibilityService swipe gestures in Mirror mode
     private var pendingScrollDx = 0f
@@ -58,34 +59,41 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
 
     private val surfaceCallback = object : SurfaceCallback {
         override fun onSurfaceAvailable(surfaceContainer: SurfaceContainer) {
+            val surface = surfaceContainer.surface ?: return
+            if (!surface.isValid || surfaceContainer.width <= 0 || surfaceContainer.height <= 0) {
+                return
+            }
+
             activeSurfaceContainer = surfaceContainer
-            rebindSurfaceProducer()
+            mirrorController.attachCarSurface(surface, surfaceContainer.width, surfaceContainer.height)
+            syncActiveSurfaceChannel()
         }
 
         override fun onSurfaceDestroyed(surfaceContainer: SurfaceContainer) {
             mainHandler.removeCallbacks(flushMirrorScrollRunnable)
             pendingScrollDx = 0f
             pendingScrollDy = 0f
-            detachCurrentProducer()
+            detachBrowserSurface()
+            mirrorController.detachCarSurface()
             if (activeSurfaceContainer?.surface === surfaceContainer.surface) {
                 activeSurfaceContainer = null
             }
         }
 
         override fun onClick(x: Float, y: Float) {
-            when (attachedSurfaceOwner) {
+            if (!x.isFinite() || !y.isFinite()) return
+            when (repository.activeMode.value) {
                 CarMode.BROWSER -> browserRenderer.onClick(x, y)
                 CarMode.MIRROR -> {
                     val point = mirrorController.currentMapping()?.mapCarToPhone(x, y) ?: return
                     MirrorTouchBridge.tap(point.x, point.y)
                 }
-
-                null -> Unit
             }
         }
 
         override fun onScroll(distanceX: Float, distanceY: Float) {
-            when (attachedSurfaceOwner) {
+            if (!distanceX.isFinite() || !distanceY.isFinite()) return
+            when (repository.activeMode.value) {
                 CarMode.BROWSER -> browserRenderer.onScroll(distanceX, distanceY)
                 CarMode.MIRROR -> {
                     pendingScrollDx += distanceX
@@ -93,13 +101,12 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
                     mainHandler.removeCallbacks(flushMirrorScrollRunnable)
                     mainHandler.postDelayed(flushMirrorScrollRunnable, MIRROR_SCROLL_DEBOUNCE_MS)
                 }
-
-                null -> Unit
             }
         }
 
         override fun onFling(velocityX: Float, velocityY: Float) {
-            when (attachedSurfaceOwner) {
+            if (!velocityX.isFinite() || !velocityY.isFinite()) return
+            when (repository.activeMode.value) {
                 CarMode.BROWSER -> browserRenderer.onFling(velocityX, velocityY)
                 CarMode.MIRROR -> {
                     mainHandler.removeCallbacks(flushMirrorScrollRunnable)
@@ -113,8 +120,6 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
                     val endY = (cy + delta.dy).coerceIn(1f, (mapping.sourceHeight - 1).coerceAtLeast(1).toFloat())
                     MirrorTouchBridge.swipe(cx, cy, endX, endY, durationMs = 120L)
                 }
-
-                null -> Unit
             }
         }
     }
@@ -128,21 +133,21 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
 
         lifecycleScope.launch {
             repository.activeMode.collect {
-                rebindSurfaceProducer()
-                invalidate()
+                syncActiveSurfaceChannel()
+                safeInvalidate()
             }
         }
 
         lifecycleScope.launch {
             repository.mirrorState.collect {
-                rebindSurfaceProducer()
-                invalidate()
+                syncActiveSurfaceChannel()
+                safeInvalidate()
             }
         }
 
         lifecycleScope.launch {
             repository.aspectMode.collect {
-                invalidate()
+                safeInvalidate()
             }
         }
 
@@ -161,7 +166,8 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
 
     override fun onDestroy(owner: LifecycleOwner) {
         mainHandler.removeCallbacks(flushMirrorScrollRunnable)
-        detachCurrentProducer()
+        detachBrowserSurface()
+        mirrorController.detachCarSurface()
         activeSurfaceContainer = null
         carContext.getCarService(AppManager::class.java).setSurfaceCallback(null)
         browserRenderer.destroy()
@@ -197,7 +203,9 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
             .addAction(Action.PAN)
             .addAction(
                 iconAction(R.drawable.ic_car_bookmarks) {
-                    screenManager.push(CarBookmarksScreen(carContext))
+                    if (lifecycle.currentState != Lifecycle.State.DESTROYED) {
+                        screenManager.push(CarBookmarksScreen(carContext))
+                    }
                 }
             )
             .build()
@@ -287,58 +295,39 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
             .build()
     }
 
-    private fun rebindSurfaceProducer() {
+    private fun syncActiveSurfaceChannel() {
+        val mode = repository.activeMode.value
         val container = activeSurfaceContainer
-        val desiredOwner = when (repository.activeMode.value) {
-            CarMode.BROWSER -> CarMode.BROWSER
-            CarMode.MIRROR -> if (repository.mirrorState.value == MirrorState.ACTIVE) {
-                CarMode.MIRROR
-            } else {
-                null
+
+        mirrorController.setActiveMode(mode)
+
+        if (mode == CarMode.BROWSER && container != null) {
+            if (!browserSurfaceAttached) {
+                val browserInput = mirrorController.acquireBrowserInputSurface(
+                    container.width,
+                    container.height
+                )
+                if (browserInput != null) {
+                    browserRenderer.attachSurface(
+                        surface = browserInput,
+                        width = container.width,
+                        height = container.height,
+                        dpi = container.dpi
+                    )
+                    browserSurfaceAttached = true
+                }
             }
-        }
-
-        if (container == null || container.surface == null) {
-            detachCurrentProducer()
-            return
-        }
-
-        if (attachedSurfaceOwner == desiredOwner) {
-            return
-        }
-
-        detachCurrentProducer()
-
-        val surface = container.surface ?: return
-        when (desiredOwner) {
-            CarMode.BROWSER -> {
-                browserRenderer.onSurfaceAvailable(container)
-                attachedSurfaceOwner = CarMode.BROWSER
-            }
-
-            CarMode.MIRROR -> {
-                mirrorController.attachCarSurface(surface, container.width, container.height)
-                attachedSurfaceOwner = CarMode.MIRROR
-            }
-
-            null -> Unit
+        } else if (mode == CarMode.MIRROR) {
+            detachBrowserSurface()
         }
     }
 
-    private fun detachCurrentProducer() {
-        when (attachedSurfaceOwner) {
-            CarMode.BROWSER -> {
-                activeSurfaceContainer?.let { browserRenderer.onSurfaceDestroyed(it) }
-                    ?: browserRenderer.destroy()
-            }
-
-            CarMode.MIRROR -> {
-                mirrorController.detachCarSurface()
-            }
-
-            null -> Unit
+    private fun detachBrowserSurface() {
+        if (browserSurfaceAttached) {
+            browserRenderer.detachSurface()
+            mirrorController.releaseBrowserInputSurface()
+            browserSurfaceAttached = false
         }
-        attachedSurfaceOwner = null
     }
 
     private fun flushMirrorScroll() {
@@ -356,6 +345,12 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
         val endX = (cx + delta.dx).coerceIn(1f, (mapping.sourceWidth - 1).coerceAtLeast(1).toFloat())
         val endY = (cy + delta.dy).coerceIn(1f, (mapping.sourceHeight - 1).coerceAtLeast(1).toFloat())
         MirrorTouchBridge.swipe(cx, cy, endX, endY, durationMs = 150L)
+    }
+
+    private fun safeInvalidate() {
+        if (lifecycle.currentState != Lifecycle.State.DESTROYED) {
+            invalidate()
+        }
     }
 
     private fun iconAction(iconRes: Int, onClick: () -> Unit): Action {

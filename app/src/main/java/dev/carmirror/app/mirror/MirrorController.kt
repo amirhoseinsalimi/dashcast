@@ -2,55 +2,80 @@ package dev.carmirror.app.mirror
 
 import android.view.Surface
 import dev.carmirror.app.data.AspectMode
-import java.util.concurrent.atomic.AtomicReference
+import dev.carmirror.app.data.CarMode
 
 /**
- * Coordinates the active EglMirrorRenderer hosted by ScreenMirrorService with the
- * Android Auto Surface lifecycle managed by CarHostScreen.
+ * Coordinates the single shared MirrorRendererEngine across Android Auto's CarHostScreen,
+ * VirtualWebViewRenderer (Car Browser), and ScreenMirrorService (Phone Mirror).
  */
-class MirrorController {
+class MirrorController(
+    private val engineFactory: () -> MirrorRendererEngine = { EglMirrorRenderer() }
+) {
 
-    private data class OutputSurfaceSpec(
-        val surface: Surface,
-        val width: Int,
-        val height: Int
-    )
+    private val lock = Any()
+    private var engine: MirrorRendererEngine? = null
+    private var activeMode: CarMode = CarMode.BROWSER
+    private var aspectMode: AspectMode = AspectMode.FIT
 
-    private val rendererRef = AtomicReference<EglMirrorRenderer?>(null)
-    private val pendingOutputRef = AtomicReference<OutputSurfaceSpec?>(null)
-    private val aspectModeRef = AtomicReference(AspectMode.FIT)
-
-    fun attachRenderer(renderer: EglMirrorRenderer) {
-        rendererRef.set(renderer)
-        renderer.setAspectMode(aspectModeRef.get())
-        pendingOutputRef.get()?.let { spec ->
-            if (spec.surface.isValid) {
-                renderer.attachOutputSurface(spec.surface, spec.width, spec.height)
+    private fun getOrCreateEngine(): MirrorRendererEngine {
+        synchronized(lock) {
+            return engine ?: engineFactory().also { created ->
+                created.setActiveChannel(activeMode)
+                created.setAspectMode(aspectMode)
+                engine = created
             }
         }
     }
 
-    fun detachRenderer(renderer: EglMirrorRenderer) {
-        if (rendererRef.compareAndSet(renderer, null)) {
-            renderer.detachOutputSurface()
-        }
-    }
-
     fun attachCarSurface(surface: Surface, width: Int, height: Int) {
-        val spec = OutputSurfaceSpec(surface, width, height)
-        pendingOutputRef.set(spec)
-        rendererRef.get()?.attachOutputSurface(surface, width, height)
+        if (!surface.isValid || width <= 0 || height <= 0) return
+        getOrCreateEngine().attachOutputSurface(surface, width, height)
     }
 
     fun detachCarSurface() {
-        pendingOutputRef.set(null)
-        rendererRef.get()?.detachOutputSurface()
+        synchronized(lock) { engine }?.detachOutputSurface()
+    }
+
+    fun acquireBrowserInputSurface(width: Int, height: Int): Surface? {
+        return getOrCreateEngine().acquireInputSurface(CarMode.BROWSER, width, height)
+    }
+
+    fun releaseBrowserInputSurface() {
+        synchronized(lock) { engine }?.releaseInputSurface(CarMode.BROWSER)
+    }
+
+    fun acquireMirrorInputSurface(width: Int, height: Int): Surface? {
+        return getOrCreateEngine().acquireInputSurface(CarMode.MIRROR, width, height)
+    }
+
+    fun releaseMirrorInputSurface() {
+        synchronized(lock) { engine }?.releaseInputSurface(CarMode.MIRROR)
+    }
+
+    fun updateMirrorSourceSize(width: Int, height: Int) {
+        synchronized(lock) { engine }?.updateSourceSize(CarMode.MIRROR, width, height)
+    }
+
+    fun setActiveMode(mode: CarMode) {
+        synchronized(lock) {
+            activeMode = mode
+            engine
+        }?.setActiveChannel(mode)
     }
 
     fun setAspectMode(mode: AspectMode) {
-        aspectModeRef.set(mode)
-        rendererRef.get()?.setAspectMode(mode)
+        synchronized(lock) {
+            aspectMode = mode
+            engine
+        }?.setAspectMode(mode)
     }
 
-    fun currentMapping(): ViewportMapping? = rendererRef.get()?.currentMapping()
+    fun currentMapping(): ViewportMapping? = synchronized(lock) { engine }?.currentMapping()
+
+    fun release() {
+        val current = synchronized(lock) {
+            engine.also { engine = null }
+        }
+        current?.release()
+    }
 }

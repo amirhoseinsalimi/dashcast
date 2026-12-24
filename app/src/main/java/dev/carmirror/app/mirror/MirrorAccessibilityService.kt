@@ -44,12 +44,16 @@ object MirrorTouchBridge {
 
     fun performBack(): Boolean {
         val service = serviceRef?.get() ?: return false
-        return service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+        return runCatching {
+            service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+        }.getOrDefault(false)
     }
 
     fun performHome(): Boolean {
         val service = serviceRef?.get() ?: return false
-        return service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+        return runCatching {
+            service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+        }.getOrDefault(false)
     }
 }
 
@@ -72,11 +76,13 @@ class MirrorAccessibilityService : AccessibilityService() {
     }
 
     fun dispatchTap(x: Float, y: Float): Boolean {
-        if (x < 0f || y < 0f) return false
-        val path = Path().apply { moveTo(x, y) }
-        val stroke = GestureDescription.StrokeDescription(path, 0L, 45L)
-        val gesture = GestureDescription.Builder().addStroke(stroke).build()
-        return dispatchGesture(gesture, null, null)
+        if (!x.isFinite() || !y.isFinite() || x < 0f || y < 0f) return false
+        return runCatching {
+            val path = Path().apply { moveTo(x, y) }
+            val stroke = GestureDescription.StrokeDescription(path, 0L, 45L)
+            val gesture = GestureDescription.Builder().addStroke(stroke).build()
+            dispatchGesture(gesture, null, null)
+        }.getOrDefault(false)
     }
 
     fun dispatchSwipe(
@@ -86,17 +92,22 @@ class MirrorAccessibilityService : AccessibilityService() {
         endY: Float,
         durationMs: Long
     ): Boolean {
-        if (startX < 0f || startY < 0f || endX < 0f || endY < 0f) return false
-        val path = Path().apply {
-            moveTo(startX, startY)
-            lineTo(endX, endY)
+        if (!startX.isFinite() || !startY.isFinite() || !endX.isFinite() || !endY.isFinite()) {
+            return false
         }
-        val stroke = GestureDescription.StrokeDescription(
-            path,
-            0L,
-            durationMs.coerceIn(50L, 600L)
-        )
-        val gesture = GestureDescription.Builder().addStroke(stroke).build()
-        return dispatchGesture(gesture, null, null)
+        if (startX < 0f || startY < 0f || endX < 0f || endY < 0f) return false
+        return runCatching {
+            val path = Path().apply {
+                moveTo(startX, startY)
+                lineTo(endX, endY)
+            }
+            val stroke = GestureDescription.StrokeDescription(
+                path,
+                0L,
+                durationMs.coerceIn(50L, 600L)
+            )
+            val gesture = GestureDescription.Builder().addStroke(stroke).build()
+            dispatchGesture(gesture, null, null)
+        }.getOrDefault(false)
     }
 }

@@ -18,7 +18,7 @@ class CarMirrorApplication : Application() {
         private set
 
     lateinit var mirrorController: MirrorController
-        private set
+        internal set
 
     override fun onCreate() {
         super.onCreate()

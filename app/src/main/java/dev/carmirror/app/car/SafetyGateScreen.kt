@@ -9,6 +9,7 @@ import androidx.car.app.model.Header
 import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.Template
 import androidx.core.graphics.drawable.IconCompat
+import androidx.lifecycle.Lifecycle
 import dev.carmirror.app.CarMirrorApplication
 import dev.carmirror.app.R
 
@@ -30,7 +31,9 @@ class SafetyGateScreen(carContext: CarContext) : Screen(carContext) {
             .setOnClickListener {
                 repository.onSafetyConfirmed()
                 screenManager.push(CarHostScreen(carContext))
-                finish()
+                if (lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)) {
+                    finish()
+                }
             }
             .build()
 

@@ -13,6 +13,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.Display
 import android.view.MotionEvent
+import android.view.Surface
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -22,19 +23,17 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
-import androidx.car.app.SurfaceCallback
-import androidx.car.app.SurfaceContainer
 import dev.carmirror.app.data.AppPreferences
 
 /**
- * Renders an off-screen Chromium WebView onto a private VirtualDisplay backed
- * directly by the Android Auto host Surface, forwarding car touchscreen gestures.
+ * Renders an off-screen Chromium WebView onto a private VirtualDisplay backed by
+ * an input Surface (typically owned by EglMirrorRenderer), forwarding car gestures.
  */
 class VirtualWebViewRenderer(
     private val context: Context,
     initialUrl: String,
     private val onUrlChanged: (String) -> Unit
-) : SurfaceCallback {
+) {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val displayManager = context.getSystemService(DisplayManager::class.java)
@@ -44,7 +43,7 @@ class VirtualWebViewRenderer(
 
     private var surfaceWidth = 0
     private var surfaceHeight = 0
-    private var currentUrl = initialUrl
+    private var currentUrl = normalizeUrl(initialUrl)
 
     // Continuous scroll gesture state for smooth dragging on car touchscreens
     private var scrollActive = false
@@ -53,15 +52,11 @@ class VirtualWebViewRenderer(
     private var scrollY = 0f
     private val endScrollRunnable = Runnable { endActiveScroll() }
 
-    override fun onSurfaceAvailable(surfaceContainer: SurfaceContainer) {
-        val surface = surfaceContainer.surface ?: return
-        val width = surfaceContainer.width
-        val height = surfaceContainer.height
-        val dpi = surfaceContainer.dpi.takeIf { it > 0 } ?: 160
+    fun attachSurface(surface: Surface, width: Int, height: Int, dpi: Int) {
+        if (!surface.isValid || width <= 0 || height <= 0) return
+        val resolvedDpi = dpi.takeIf { it > 0 } ?: 160
 
-        if (width <= 0 || height <= 0) return
-
-        mainHandler.post {
+        runOnMain {
             teardownSurface()
 
             surfaceWidth = width
@@ -70,18 +65,19 @@ class VirtualWebViewRenderer(
             val flags = DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION or
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
 
-            val vd = displayManager.createVirtualDisplay(
-                VIRTUAL_DISPLAY_NAME,
-                width,
-                height,
-                dpi,
-                surface,
-                flags
-            )
-            if (vd == null) {
-                Log.e(TAG, "Failed to create VirtualDisplay ($width x $height)")
-                return@post
-            }
+            val vd = runCatching {
+                displayManager.createVirtualDisplay(
+                    VIRTUAL_DISPLAY_NAME,
+                    width,
+                    height,
+                    resolvedDpi,
+                    surface,
+                    flags
+                )
+            }.onFailure { error ->
+                Log.e(TAG, "Failed to create VirtualDisplay ($width x $height)", error)
+            }.getOrNull() ?: return@runOnMain
+
             virtualDisplay = vd
 
             val display = vd.display
@@ -102,40 +98,42 @@ class VirtualWebViewRenderer(
                     onUrlChanged(url)
                 }
             )
-            try {
+            runCatching {
                 browserPresentation.show()
                 presentation = browserPresentation
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to show BrowserPresentation", e)
-                vd.release()
+            }.onFailure { error ->
+                Log.e(TAG, "Failed to show BrowserPresentation", error)
+                runCatching { vd.release() }
                 virtualDisplay = null
             }
         }
     }
 
-    override fun onSurfaceDestroyed(surfaceContainer: SurfaceContainer) {
-        runOnMain {
-            teardownSurface()
-        }
+    fun detachSurface() {
+        runOnMain { teardownSurface() }
     }
 
-    override fun onClick(x: Float, y: Float) {
-        mainHandler.post {
+    fun onClick(x: Float, y: Float) {
+        if (!x.isFinite() || !y.isFinite()) return
+        runOnMain {
             endActiveScroll()
-            val target = presentation?.touchTarget() ?: return@post
+            val target = presentation?.touchTarget() ?: return@runOnMain
             val now = SystemClock.uptimeMillis()
             val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, y, 0)
             val up = MotionEvent.obtain(now, now + 40L, MotionEvent.ACTION_UP, x, y, 0)
-            target.dispatchTouchEvent(down)
-            target.dispatchTouchEvent(up)
+            runCatching {
+                target.dispatchTouchEvent(down)
+                target.dispatchTouchEvent(up)
+            }
             down.recycle()
             up.recycle()
         }
     }
 
-    override fun onScroll(distanceX: Float, distanceY: Float) {
-        mainHandler.post {
-            val target = presentation?.touchTarget() ?: return@post
+    fun onScroll(distanceX: Float, distanceY: Float) {
+        if (!distanceX.isFinite() || !distanceY.isFinite()) return
+        runOnMain {
+            val target = presentation?.touchTarget() ?: return@runOnMain
             val now = SystemClock.uptimeMillis()
 
             if (!scrollActive) {
@@ -151,11 +149,10 @@ class VirtualWebViewRenderer(
                     scrollY,
                     0
                 )
-                target.dispatchTouchEvent(down)
+                runCatching { target.dispatchTouchEvent(down) }
                 down.recycle()
             }
 
-            // Android Auto passes scroll deltas; moving finger opposite scrolls content naturally
             scrollX = (scrollX - distanceX).coerceIn(1f, (surfaceWidth - 1).coerceAtLeast(1).toFloat())
             scrollY = (scrollY - distanceY).coerceIn(1f, (surfaceHeight - 1).coerceAtLeast(1).toFloat())
 
@@ -167,7 +164,7 @@ class VirtualWebViewRenderer(
                 scrollY,
                 0
             )
-            target.dispatchTouchEvent(move)
+            runCatching { target.dispatchTouchEvent(move) }
             move.recycle()
 
             mainHandler.removeCallbacks(endScrollRunnable)
@@ -175,9 +172,10 @@ class VirtualWebViewRenderer(
         }
     }
 
-    override fun onFling(velocityX: Float, velocityY: Float) {
-        mainHandler.post {
-            val target = presentation?.touchTarget() ?: return@post
+    fun onFling(velocityX: Float, velocityY: Float) {
+        if (!velocityX.isFinite() || !velocityY.isFinite()) return
+        runOnMain {
+            val target = presentation?.touchTarget() ?: return@runOnMain
             if (scrollActive) {
                 endActiveScroll()
             }
@@ -189,7 +187,7 @@ class VirtualWebViewRenderer(
             val downTime = SystemClock.uptimeMillis()
 
             val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, startX, startY, 0)
-            target.dispatchTouchEvent(down)
+            runCatching { target.dispatchTouchEvent(down) }
             down.recycle()
 
             val steps = 4
@@ -204,7 +202,7 @@ class VirtualWebViewRenderer(
                     (startY + dy * fraction).coerceIn(1f, (surfaceHeight - 1).coerceAtLeast(1).toFloat()),
                     0
                 )
-                target.dispatchTouchEvent(move)
+                runCatching { target.dispatchTouchEvent(move) }
                 move.recycle()
             }
 
@@ -216,28 +214,28 @@ class VirtualWebViewRenderer(
                 (startY + dy).coerceIn(1f, (surfaceHeight - 1).coerceAtLeast(1).toFloat()),
                 0
             )
-            target.dispatchTouchEvent(up)
+            runCatching { target.dispatchTouchEvent(up) }
             up.recycle()
         }
     }
 
     fun loadUrl(url: String) {
-        mainHandler.post {
+        runOnMain {
             currentUrl = normalizeUrl(url)
             presentation?.loadUrl(currentUrl)
         }
     }
 
     fun goBack() {
-        mainHandler.post { presentation?.goBack() }
+        runOnMain { presentation?.goBack() }
     }
 
     fun goForward() {
-        mainHandler.post { presentation?.goForward() }
+        runOnMain { presentation?.goForward() }
     }
 
     fun reload() {
-        mainHandler.post { presentation?.reload() }
+        runOnMain { presentation?.reload() }
     }
 
     fun loadHome() {
@@ -264,7 +262,7 @@ class VirtualWebViewRenderer(
         val target = presentation?.touchTarget() ?: return
         val now = SystemClock.uptimeMillis()
         val up = MotionEvent.obtain(scrollDownTime, now, MotionEvent.ACTION_UP, scrollX, scrollY, 0)
-        target.dispatchTouchEvent(up)
+        runCatching { target.dispatchTouchEvent(up) }
         up.recycle()
     }
 
@@ -272,14 +270,10 @@ class VirtualWebViewRenderer(
         mainHandler.removeCallbacks(endScrollRunnable)
         scrollActive = false
 
-        presentation?.let {
-            runCatching { it.dismiss() }
-        }
+        presentation?.let { runCatching { it.dismiss() } }
         presentation = null
 
-        virtualDisplay?.let {
-            runCatching { it.release() }
-        }
+        virtualDisplay?.let { runCatching { it.release() } }
         virtualDisplay = null
     }
 
@@ -316,12 +310,10 @@ private class BrowserPresentation(
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window?.apply {
-            setFlags(
-                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
-                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
-            )
-        }
+        window?.setFlags(
+            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+            WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+        )
 
         rootContainer = FrameLayout(context).apply {
             setBackgroundColor(Color.BLACK)
@@ -331,70 +323,76 @@ private class BrowserPresentation(
             )
         }
 
-        val wv = WebView(context).apply {
-            layoutParams = FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            )
-            setBackgroundColor(Color.BLACK)
-            settings.apply {
-                javaScriptEnabled = true
-                domStorageEnabled = true
-                mediaPlaybackRequiresUserGesture = false
-                useWideViewPort = true
-                loadWithOverviewMode = true
-                builtInZoomControls = false
-                displayZoomControls = false
-                cacheMode = WebSettings.LOAD_DEFAULT
-                mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-            }
-
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(
-                    view: WebView?,
-                    request: WebResourceRequest?
-                ): Boolean {
-                    val scheme = request?.url?.scheme?.lowercase()
-                    return scheme != "http" && scheme != "https"
+        val wv = runCatching {
+            WebView(context).apply {
+                layoutParams = FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+                setBackgroundColor(Color.BLACK)
+                settings.apply {
+                    javaScriptEnabled = true
+                    domStorageEnabled = true
+                    mediaPlaybackRequiresUserGesture = false
+                    useWideViewPort = true
+                    loadWithOverviewMode = true
+                    builtInZoomControls = false
+                    displayZoomControls = false
+                    cacheMode = WebSettings.LOAD_DEFAULT
+                    mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                 }
 
-                override fun onPageFinished(view: WebView?, url: String?) {
-                    if (!url.isNullOrBlank()) {
-                        onUrlLoaded(url)
+                webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView?,
+                        request: WebResourceRequest?
+                    ): Boolean {
+                        val scheme = request?.url?.scheme?.lowercase()
+                        return scheme != "http" && scheme != "https"
+                    }
+
+                    override fun onPageFinished(view: WebView?, url: String?) {
+                        if (!url.isNullOrBlank()) {
+                            onUrlLoaded(url)
+                        }
+                    }
+                }
+
+                webChromeClient = object : WebChromeClient() {
+                    override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
+                        if (view == null) return
+                        customVideoView?.let { rootContainer.removeView(it) }
+                        customVideoView = view
+                        customViewCallback = callback
+                        rootContainer.addView(
+                            view,
+                            FrameLayout.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT
+                            )
+                        )
+                        webView?.visibility = View.GONE
+                    }
+
+                    override fun onHideCustomView() {
+                        customVideoView?.let { rootContainer.removeView(it) }
+                        customVideoView = null
+                        customViewCallback?.onCustomViewHidden()
+                        customViewCallback = null
+                        webView?.visibility = View.VISIBLE
                     }
                 }
             }
-
-            webChromeClient = object : WebChromeClient() {
-                override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
-                    if (view == null) return
-                    customVideoView?.let { rootContainer.removeView(it) }
-                    customVideoView = view
-                    customViewCallback = callback
-                    rootContainer.addView(
-                        view,
-                        FrameLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.MATCH_PARENT
-                        )
-                    )
-                    webView?.visibility = View.GONE
-                }
-
-                override fun onHideCustomView() {
-                    customVideoView?.let { rootContainer.removeView(it) }
-                    customVideoView = null
-                    customViewCallback?.onCustomViewHidden()
-                    customViewCallback = null
-                    webView?.visibility = View.VISIBLE
-                }
-            }
-        }
+        }.onFailure { error ->
+            Log.e(TAG, "Unable to initialize WebView", error)
+        }.getOrNull()
 
         webView = wv
-        rootContainer.addView(wv)
+        if (wv != null) {
+            rootContainer.addView(wv)
+            wv.loadUrl(initialUrl)
+        }
         setContentView(rootContainer)
-        wv.loadUrl(initialUrl)
     }
 
     fun touchTarget(): View? = customVideoView ?: webView ?: window?.decorView
@@ -430,5 +428,9 @@ private class BrowserPresentation(
             destroy()
         }
         webView = null
+    }
+
+    companion object {
+        private const val TAG = "BrowserPresentation"
     }
 }

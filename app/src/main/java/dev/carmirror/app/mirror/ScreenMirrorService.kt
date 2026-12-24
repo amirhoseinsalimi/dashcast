@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Foreground service owning the MediaProjection capture session, VirtualDisplay,
- * OpenGL ES mirror renderer, display rotation updates, and optional keep-awake dimmer.
+ * display rotation updates, and optional keep-awake dimmer.
  */
 class ScreenMirrorService : Service() {
 
@@ -48,16 +48,25 @@ class ScreenMirrorService : Service() {
 
     private var mediaProjection: MediaProjection? = null
     private var virtualDisplay: VirtualDisplay? = null
-    private var renderer: EglMirrorRenderer? = null
     private var stopRequestedByUser = false
     private var lastWidth = 0
     private var lastHeight = 0
+    private var keepAwakeDimPreference = true
+
+    internal var projectionFactory: (Int, Intent) -> MediaProjection? = { code, data ->
+        getSystemService(MediaProjectionManager::class.java).getMediaProjection(code, data)
+    }
+
+    internal var isLockedProvider: () -> Boolean = {
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        val power = getSystemService(PowerManager::class.java)
+        keyguard.isKeyguardLocked || !power.isInteractive
+    }
 
     private val projectionCallback = object : MediaProjection.Callback() {
         override fun onStop() {
             mainHandler.post {
-                val locked = isDeviceLocked()
-                val nextState = if (!stopRequestedByUser && locked) {
+                val nextState = if (!stopRequestedByUser && isLockedProvider()) {
                     MirrorState.STOPPED_BY_LOCK
                 } else {
                     MirrorState.STOPPED
@@ -87,9 +96,8 @@ class ScreenMirrorService : Service() {
 
         serviceScope.launch {
             app.preferences.keepAwakeDimEnabled.collectLatest { enabled ->
-                if (mediaProjection != null) {
-                    keepAwakeDimController.setActive(enabled)
-                }
+                keepAwakeDimPreference = enabled
+                keepAwakeDimController.setActive(enabled && mediaProjection != null)
             }
         }
 
@@ -117,11 +125,21 @@ class ScreenMirrorService : Service() {
                     stopSelf()
                     return START_NOT_STICKY
                 }
-                startForeground(
-                    NOTIFICATION_ID,
-                    buildNotification(),
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
-                )
+                val fgStarted = runCatching {
+                    startForeground(
+                        NOTIFICATION_ID,
+                        buildNotification(),
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+                    )
+                }.onFailure { error ->
+                    Log.e(TAG, "Unable to enter mediaProjection foreground state", error)
+                }.isSuccess
+
+                if (!fgStarted) {
+                    app.sessionRepository.setMirrorState(MirrorState.STOPPED)
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
                 startCapture(resultCode, resultData)
             }
 
@@ -134,13 +152,12 @@ class ScreenMirrorService : Service() {
 
     override fun onDestroy() {
         stopRequestedByUser = true
-        teardownCapture(
-            if (app.sessionRepository.mirrorState.value == MirrorState.STOPPED_BY_LOCK) {
-                MirrorState.STOPPED_BY_LOCK
-            } else {
-                MirrorState.STOPPED
-            }
-        )
+        val finalState = if (app.sessionRepository.mirrorState.value == MirrorState.STOPPED_BY_LOCK) {
+            MirrorState.STOPPED_BY_LOCK
+        } else {
+            MirrorState.STOPPED
+        }
+        teardownCapture(finalState)
         serviceScope.cancel()
         super.onDestroy()
     }
@@ -149,13 +166,13 @@ class ScreenMirrorService : Service() {
         teardownCapture(MirrorState.STOPPED)
         stopRequestedByUser = false
 
-        val projectionManager = getSystemService(MediaProjectionManager::class.java)
         val projection = runCatching {
-            projectionManager.getMediaProjection(resultCode, resultData)
+            projectionFactory(resultCode, resultData)
+        }.onFailure { error ->
+            Log.e(TAG, "MediaProjection acquisition failed", error)
         }.getOrNull()
 
         if (projection == null) {
-            Log.e(TAG, "MediaProjection acquisition failed")
             stopSelf()
             return
         }
@@ -164,11 +181,9 @@ class ScreenMirrorService : Service() {
         lastWidth = width
         lastHeight = height
 
-        val eglRenderer = EglMirrorRenderer()
-        val inputSurface = eglRenderer.initializeInputSurface(width, height)
+        val inputSurface = app.mirrorController.acquireMirrorInputSurface(width, height)
         if (inputSurface == null) {
-            eglRenderer.release()
-            projection.stop()
+            runCatching { projection.stop() }
             stopSelf()
             return
         }
@@ -186,42 +201,36 @@ class ScreenMirrorService : Service() {
                 null,
                 mainHandler
             )
+        }.onFailure { error ->
+            Log.e(TAG, "Failed to create MediaProjection VirtualDisplay", error)
         }.getOrNull()
 
         if (vd == null) {
-            Log.e(TAG, "Failed to create MediaProjection VirtualDisplay")
-            projection.unregisterCallback(projectionCallback)
-            projection.stop()
-            eglRenderer.release()
+            runCatching { projection.unregisterCallback(projectionCallback) }
+            runCatching { projection.stop() }
+            app.mirrorController.releaseMirrorInputSurface()
             stopSelf()
             return
         }
 
         mediaProjection = projection
         virtualDisplay = vd
-        renderer = eglRenderer
 
         displayManager.registerDisplayListener(displayListener, mainHandler)
-        app.mirrorController.attachRenderer(eglRenderer)
+        app.mirrorController.setActiveMode(CarMode.MIRROR)
         app.sessionRepository.setMirrorState(MirrorState.ACTIVE)
         app.sessionRepository.setActiveMode(CarMode.MIRROR)
-
-        serviceScope.launch {
-            app.preferences.keepAwakeDimEnabled.collectLatest { enabled ->
-                keepAwakeDimController.setActive(enabled && mediaProjection != null)
-            }
-        }
+        keepAwakeDimController.setActive(keepAwakeDimPreference)
     }
 
     private fun updateCaptureMetricsIfChanged() {
         val vd = virtualDisplay ?: return
-        val eglRenderer = renderer ?: return
         val (width, height, dpi) = currentPhoneMetrics()
         if (width <= 0 || height <= 0 || (width == lastWidth && height == lastHeight)) return
 
         lastWidth = width
         lastHeight = height
-        eglRenderer.updateSourceSize(width, height)
+        app.mirrorController.updateMirrorSourceSize(width, height)
         runCatching { vd.resize(width, height, dpi) }
     }
 
@@ -229,14 +238,10 @@ class ScreenMirrorService : Service() {
         keepAwakeDimController.hide()
         runCatching { displayManager.unregisterDisplayListener(displayListener) }
 
-        renderer?.let { currentRenderer ->
-            app.mirrorController.detachRenderer(currentRenderer)
-            currentRenderer.release()
-        }
-        renderer = null
-
         virtualDisplay?.let { runCatching { it.release() } }
         virtualDisplay = null
+
+        app.mirrorController.releaseMirrorInputSurface()
 
         mediaProjection?.let { projection ->
             runCatching { projection.unregisterCallback(projectionCallback) }
@@ -251,12 +256,6 @@ class ScreenMirrorService : Service() {
         val bounds = windowManager.maximumWindowMetrics.bounds
         val dpi = resources.displayMetrics.densityDpi.coerceAtLeast(160)
         return Triple(bounds.width().coerceAtLeast(1), bounds.height().coerceAtLeast(1), dpi)
-    }
-
-    private fun isDeviceLocked(): Boolean {
-        val keyguard = getSystemService(KeyguardManager::class.java)
-        val power = getSystemService(PowerManager::class.java)
-        return keyguard.isKeyguardLocked || !power.isInteractive
     }
 
     private fun ensureNotificationChannel() {
