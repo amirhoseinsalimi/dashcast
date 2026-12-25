@@ -1,6 +1,12 @@
 package dev.carmirror.app.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,33 +22,40 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BookmarkAdd
-import androidx.compose.material.icons.outlined.Cast
-import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.DirectionsCar
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.OpenInBrowser
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.StopCircle
-import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.Cast
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.StopCircle
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -50,7 +63,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,12 +71,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.carmirror.app.BuildConfig
 import dev.carmirror.app.R
 import dev.carmirror.app.car.VirtualWebViewRenderer
 import dev.carmirror.app.data.AspectMode
@@ -80,7 +97,11 @@ enum class AppLanguage(val tag: String) {
     PERSIAN("fa")
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+private enum class AppTab {
+    DRIVE,
+    SETTINGS
+}
+
 @Composable
 fun MainScreen(
     connectionState: CarConnectionState,
@@ -109,171 +130,355 @@ fun MainScreen(
     onCategorySlotSelected: (CarCategorySlot) -> Unit,
     onLanguageSelected: (AppLanguage) -> Unit
 ) {
-    var urlInput by rememberSaveable { mutableStateOf("") }
+    var selectedTab by rememberSaveable { mutableStateOf(AppTab.DRIVE) }
 
     Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surface,
+        bottomBar = {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                tonalElevation = 0.dp
+            ) {
+                NavigationBarItem(
+                    selected = selectedTab == AppTab.DRIVE,
+                    onClick = { selectedTab = AppTab.DRIVE },
+                    icon = {
+                        Icon(
+                            imageVector = if (selectedTab == AppTab.DRIVE) {
+                                Icons.Rounded.DirectionsCar
+                            } else {
+                                Icons.Outlined.DirectionsCar
+                            },
+                            contentDescription = null
+                        )
+                    },
+                    label = { Text(stringResource(R.string.nav_home)) }
                 )
-            )
+                NavigationBarItem(
+                    selected = selectedTab == AppTab.SETTINGS,
+                    onClick = { selectedTab = AppTab.SETTINGS },
+                    icon = {
+                        Icon(
+                            imageVector = if (selectedTab == AppTab.SETTINGS) {
+                                Icons.Rounded.Settings
+                            } else {
+                                Icons.Outlined.Settings
+                            },
+                            contentDescription = null
+                        )
+                    },
+                    label = { Text(stringResource(R.string.nav_settings)) }
+                )
+            }
         }
     ) { innerPadding ->
-        Column(
+        AnimatedContent(
+            targetState = selectedTab,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "tab_content",
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            StatusCard(
-                connectionState = connectionState,
-                activeMode = activeMode,
-                currentUrl = currentUrl,
-                onModeSelected = onModeSelected
-            )
+        ) { tab ->
+            when (tab) {
+                AppTab.DRIVE -> DriveDashboard(
+                    connectionState = connectionState,
+                    activeMode = activeMode,
+                    mirrorState = mirrorState,
+                    aspectMode = aspectMode,
+                    keepAwakeDimEnabled = keepAwakeDimEnabled,
+                    hasOverlayPermission = hasOverlayPermission,
+                    isAccessibilityEnabled = isAccessibilityEnabled,
+                    currentUrl = currentUrl,
+                    bookmarks = bookmarks,
+                    onModeSelected = onModeSelected,
+                    onStartMirroring = onStartMirroring,
+                    onStopMirroring = onStopMirroring,
+                    onAspectModeSelected = onAspectModeSelected,
+                    onKeepAwakeDimChanged = onKeepAwakeDimChanged,
+                    onRequestOverlayPermission = onRequestOverlayPermission,
+                    onOpenAccessibilitySettings = onOpenAccessibilitySettings,
+                    onOpenUrlOnCar = onOpenUrlOnCar,
+                    onAddBookmark = onAddBookmark,
+                    onRemoveBookmark = onRemoveBookmark
+                )
 
-            ScreenMirrorCard(
-                mirrorState = mirrorState,
-                aspectMode = aspectMode,
-                keepAwakeDimEnabled = keepAwakeDimEnabled,
-                hasOverlayPermission = hasOverlayPermission,
-                isAccessibilityEnabled = isAccessibilityEnabled,
-                onStartMirroring = onStartMirroring,
-                onStopMirroring = onStopMirroring,
-                onAspectModeSelected = onAspectModeSelected,
-                onKeepAwakeDimChanged = onKeepAwakeDimChanged,
-                onRequestOverlayPermission = onRequestOverlayPermission,
-                onOpenAccessibilitySettings = onOpenAccessibilitySettings
-            )
-
-            CarBrowserCard(
-                urlInput = urlInput,
-                bookmarks = bookmarks,
-                onUrlInputChange = { urlInput = it },
-                onSubmitUrl = { url ->
-                    onOpenUrlOnCar(url)
-                    urlInput = ""
-                },
-                onAddBookmark = { rawUrl ->
-                    val normalized = VirtualWebViewRenderer.normalizeUrl(rawUrl)
-                    val title = extractBookmarkTitle(normalized)
-                    onAddBookmark(Bookmark(title = title, url = normalized))
-                },
-                onRemoveBookmark = onRemoveBookmark
-            )
-
-            AndroidAutoSlotCard(
-                selectedSlot = categorySlot,
-                onSlotSelected = onCategorySlotSelected
-            )
-
-            AppearanceAndLanguageCard(
-                themeMode = themeMode,
-                currentLanguage = currentLanguage,
-                onThemeModeSelected = onThemeModeSelected,
-                onLanguageSelected = onLanguageSelected
-            )
-
-            SetupGuideCard()
-
-            Text(
-                text = stringResource(R.string.safety_footer),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 4.dp)
-            )
+                AppTab.SETTINGS -> SettingsDashboard(
+                    keepAwakeDimEnabled = keepAwakeDimEnabled,
+                    hasOverlayPermission = hasOverlayPermission,
+                    isAccessibilityEnabled = isAccessibilityEnabled,
+                    categorySlot = categorySlot,
+                    themeMode = themeMode,
+                    currentLanguage = currentLanguage,
+                    onKeepAwakeDimChanged = onKeepAwakeDimChanged,
+                    onRequestOverlayPermission = onRequestOverlayPermission,
+                    onOpenAccessibilitySettings = onOpenAccessibilitySettings,
+                    onCategorySlotSelected = onCategorySlotSelected,
+                    onThemeModeSelected = onThemeModeSelected,
+                    onLanguageSelected = onLanguageSelected
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun StatusCard(
+private fun DriveDashboard(
     connectionState: CarConnectionState,
     activeMode: CarMode,
+    mirrorState: MirrorState,
+    aspectMode: AspectMode,
+    keepAwakeDimEnabled: Boolean,
+    hasOverlayPermission: Boolean,
+    isAccessibilityEnabled: Boolean,
     currentUrl: String,
-    onModeSelected: (CarMode) -> Unit
+    bookmarks: List<Bookmark>,
+    onModeSelected: (CarMode) -> Unit,
+    onStartMirroring: () -> Unit,
+    onStopMirroring: () -> Unit,
+    onAspectModeSelected: (AspectMode) -> Unit,
+    onKeepAwakeDimChanged: (Boolean) -> Unit,
+    onRequestOverlayPermission: () -> Unit,
+    onOpenAccessibilitySettings: () -> Unit,
+    onOpenUrlOnCar: (String) -> Unit,
+    onAddBookmark: (Bookmark) -> Unit,
+    onRemoveBookmark: (String) -> Unit
 ) {
-    val (statusText, containerColor, contentColor) = when (connectionState) {
-        CarConnectionState.CONNECTED_ACTIVE -> Triple(
-            stringResource(R.string.status_connected_unlocked),
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer
-        )
+    var editingBookmarks by rememberSaveable { mutableStateOf(false) }
 
-        CarConnectionState.CONNECTED_LOCKED -> Triple(
-            stringResource(R.string.status_connected_locked),
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer
-        )
-
-        CarConnectionState.DISCONNECTED -> Triple(
-            stringResource(R.string.status_disconnected),
-            MaterialTheme.colorScheme.surfaceVariant,
-            MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-
-    val modes = listOf(
-        CarMode.BROWSER to stringResource(R.string.mode_browser),
-        CarMode.MIRROR to stringResource(R.string.mode_mirror)
-    )
-
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            SectionHeader(
-                icon = Icons.Outlined.DirectionsCar,
-                title = stringResource(R.string.status_section_title)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        // Editorial header + live connection status
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface
             )
 
-            Surface(
-                color = containerColor,
-                contentColor = contentColor,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = statusText,
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+            ConnectionStatusBanner(
+                connectionState = connectionState,
+                activeMode = activeMode,
+                currentUrl = currentUrl
+            )
+        }
+
+        // Smart 2-card Mode Switcher
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ModeTile(
+                title = stringResource(R.string.mode_browser),
+                subtitle = stringResource(R.string.mode_browser_subtitle),
+                icon = Icons.Rounded.Public,
+                selected = activeMode == CarMode.BROWSER,
+                onClick = { onModeSelected(CarMode.BROWSER) },
+                modifier = Modifier.weight(1f)
+            )
+            ModeTile(
+                title = stringResource(R.string.mode_mirror),
+                subtitle = stringResource(R.string.mode_mirror_subtitle),
+                icon = Icons.Rounded.Cast,
+                selected = activeMode == CarMode.MIRROR,
+                onClick = { onModeSelected(CarMode.MIRROR) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        // Contextual Active Panel
+        AnimatedContent(
+            targetState = activeMode,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "mode_panel"
+        ) { mode ->
+            when (mode) {
+                CarMode.BROWSER -> BrowserWorkspace(
+                    bookmarks = bookmarks,
+                    editingBookmarks = editingBookmarks,
+                    onSubmitUrl = { url -> onOpenUrlOnCar(url) },
+                    onAddBookmark = { rawUrl ->
+                        val normalized = VirtualWebViewRenderer.normalizeUrl(rawUrl)
+                        onAddBookmark(Bookmark(title = extractBookmarkTitle(normalized), url = normalized))
+                    },
+                    onRemoveBookmark = onRemoveBookmark,
+                    onToggleEditBookmarks = { editingBookmarks = !editingBookmarks }
+                )
+
+                CarMode.MIRROR -> MirrorWorkspace(
+                    mirrorState = mirrorState,
+                    aspectMode = aspectMode,
+                    keepAwakeDimEnabled = keepAwakeDimEnabled,
+                    hasOverlayPermission = hasOverlayPermission,
+                    isAccessibilityEnabled = isAccessibilityEnabled,
+                    onStartMirroring = onStartMirroring,
+                    onStopMirroring = onStopMirroring,
+                    onAspectModeSelected = onAspectModeSelected,
+                    onKeepAwakeDimChanged = onKeepAwakeDimChanged,
+                    onRequestOverlayPermission = onRequestOverlayPermission,
+                    onOpenAccessibilitySettings = onOpenAccessibilitySettings
                 )
             }
+        }
+    }
+}
 
-            Text(
-                text = stringResource(R.string.mode_label),
-                style = MaterialTheme.typography.labelLarge
+@Composable
+private fun ConnectionStatusBanner(
+    connectionState: CarConnectionState,
+    activeMode: CarMode,
+    currentUrl: String
+) {
+    val containerColor by animateColorAsState(
+        targetValue = when (connectionState) {
+            CarConnectionState.CONNECTED_ACTIVE -> MaterialTheme.colorScheme.primaryContainer
+            CarConnectionState.CONNECTED_LOCKED -> MaterialTheme.colorScheme.tertiaryContainer
+            CarConnectionState.DISCONNECTED -> MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        label = "status_bg"
+    )
+    val contentColor = when (connectionState) {
+        CarConnectionState.CONNECTED_ACTIVE -> MaterialTheme.colorScheme.onPrimaryContainer
+        CarConnectionState.CONNECTED_LOCKED -> MaterialTheme.colorScheme.onTertiaryContainer
+        CarConnectionState.DISCONNECTED -> MaterialTheme.colorScheme.onSurface
+    }
+    val dotColor = when (connectionState) {
+        CarConnectionState.CONNECTED_ACTIVE -> MaterialTheme.colorScheme.primary
+        CarConnectionState.CONNECTED_LOCKED -> MaterialTheme.colorScheme.tertiary
+        CarConnectionState.DISCONNECTED -> MaterialTheme.colorScheme.outline
+    }
+
+    val headline = when (connectionState) {
+        CarConnectionState.CONNECTED_ACTIVE -> stringResource(R.string.status_connected_unlocked)
+        CarConnectionState.CONNECTED_LOCKED -> stringResource(R.string.status_connected_locked)
+        CarConnectionState.DISCONNECTED -> stringResource(R.string.status_disconnected)
+    }
+
+    val subtext = when {
+        connectionState == CarConnectionState.CONNECTED_ACTIVE && activeMode == CarMode.BROWSER ->
+            stringResource(R.string.status_current_url, extractHostOrUrl(currentUrl))
+        connectionState == CarConnectionState.DISCONNECTED ->
+            stringResource(R.string.status_disconnected_hint)
+        else -> null
+    }
+
+    Surface(
+        color = containerColor,
+        contentColor = contentColor,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(10.dp)
+                    .clip(CircleShape)
+                    .background(dotColor)
             )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = headline,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+                if (subtext != null) {
+                    Text(
+                        text = subtext,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = contentColor.copy(alpha = 0.78f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+}
 
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                modes.forEachIndexed { index, (mode, label) ->
-                    SegmentedButton(
-                        selected = activeMode == mode,
-                        onClick = { onModeSelected(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size)
-                    ) {
-                        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
+@Composable
+private fun ModeTile(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val bgColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        label = "mode_tile_bg"
+    )
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val border = if (selected) {
+        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+    } else {
+        null
+    }
+
+    Surface(
+        onClick = onClick,
+        color = bgColor,
+        contentColor = contentColor,
+        shape = MaterialTheme.shapes.large,
+        border = border,
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Surface(
+                color = if (selected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHighest
+                },
+                contentColor = if (selected) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                shape = CircleShape,
+                modifier = Modifier.size(40.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
 
-            if (connectionState == CarConnectionState.CONNECTED_ACTIVE && activeMode == CarMode.BROWSER) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = stringResource(R.string.status_current_url, currentUrl),
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = contentColor.copy(alpha = 0.72f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -282,8 +487,206 @@ private fun StatusCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ScreenMirrorCard(
+private fun BrowserWorkspace(
+    bookmarks: List<Bookmark>,
+    editingBookmarks: Boolean,
+    onSubmitUrl: (String) -> Unit,
+    onAddBookmark: (String) -> Unit,
+    onRemoveBookmark: (String) -> Unit,
+    onToggleEditBookmarks: () -> Unit
+) {
+    val urlState = rememberTextFieldState()
+    val urlText = urlState.text.toString()
+
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        // Sleek Pill URL Bar
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = CircleShape,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Public,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+
+                Box(modifier = Modifier.weight(1f)) {
+                    if (urlText.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.browser_url_placeholder),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    BasicTextField(
+                        state = urlState,
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                            color = MaterialTheme.colorScheme.onSurface
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Uri,
+                            imeAction = ImeAction.Go
+                        ),
+                        onKeyboardAction = {
+                            val current = urlState.text.toString()
+                            if (current.isNotBlank()) {
+                                onSubmitUrl(current)
+                                urlState.clearText()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                if (urlText.isNotBlank()) {
+                    IconButton(onClick = { onAddBookmark(urlText) }) {
+                        Icon(
+                            imageVector = Icons.Rounded.BookmarkAdd,
+                            contentDescription = stringResource(R.string.browser_save_bookmark),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                FilledIconButton(
+                    onClick = {
+                        val target = urlText.ifBlank { "https://m.youtube.com" }
+                        onSubmitUrl(target)
+                        urlState.clearText()
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = stringResource(R.string.browser_open_button),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
+
+        // Pinned Bookmarks Grid
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = stringResource(R.string.browser_bookmarks_label),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (bookmarks.size > 1 || editingBookmarks) {
+                    TextButton(onClick = onToggleEditBookmarks) {
+                        Text(
+                            text = if (editingBookmarks) {
+                                stringResource(R.string.browser_done_bookmarks)
+                            } else {
+                                stringResource(R.string.browser_edit_bookmarks)
+                            }
+                        )
+                    }
+                }
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                bookmarks.forEach { bookmark ->
+                    BookmarkPill(
+                        bookmark = bookmark,
+                        showRemove = editingBookmarks && bookmarks.size > 1,
+                        onOpen = { onSubmitUrl(bookmark.url) },
+                        onRemove = { onRemoveBookmark(bookmark.url) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BookmarkPill(
+    bookmark: Bookmark,
+    showRemove: Boolean,
+    onOpen: () -> Unit,
+    onRemove: () -> Unit
+) {
+    val initial = bookmark.title.firstOrNull()?.uppercase() ?: "W"
+
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(end = if (showRemove) 4.dp else 0.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier
+                    .clickable(onClick = onOpen)
+                    .padding(start = 10.dp, end = 14.dp, top = 10.dp, bottom = 10.dp)
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    shape = CircleShape,
+                    modifier = Modifier.size(30.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = initial,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+                Text(
+                    text = bookmark.title,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            if (showRemove) {
+                IconButton(
+                    onClick = onRemove,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = stringResource(R.string.browser_remove_bookmark),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MirrorWorkspace(
     mirrorState: MirrorState,
     aspectMode: AspectMode,
     keepAwakeDimEnabled: Boolean,
@@ -301,45 +704,59 @@ private fun ScreenMirrorCard(
         AspectMode.FILL to stringResource(R.string.mirror_aspect_fill)
     )
 
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.fillMaxWidth()
+    ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            SectionHeader(
-                icon = Icons.Outlined.Cast,
-                title = stringResource(R.string.mirror_section_title)
-            )
-
             if (mirrorState == MirrorState.ACTIVE) {
                 Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer,
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = CircleShape
                 ) {
-                    Text(
-                        text = stringResource(R.string.mirror_status_active),
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.mirror_status_active),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
                 }
 
                 Button(
                     onClick = onStopMirroring,
+                    shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError
                     ),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.StopCircle,
+                        imageVector = Icons.Rounded.StopCircle,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(20.dp)
                     )
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.mirror_stop_button))
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = stringResource(R.string.mirror_stop_button),
+                        style = MaterialTheme.typography.titleSmall
+                    )
                 }
             } else {
                 if (mirrorState == MirrorState.STOPPED_BY_LOCK) {
@@ -352,399 +769,365 @@ private fun ScreenMirrorCard(
                         Text(
                             text = stringResource(R.string.mirror_status_locked),
                             style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
                         )
                     }
                 }
 
                 Button(
                     onClick = onStartMirroring,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = CircleShape,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Cast,
+                        imageVector = Icons.Rounded.Cast,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(20.dp)
                     )
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.mirror_start_button))
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = stringResource(R.string.mirror_start_button),
+                        style = MaterialTheme.typography.titleSmall
+                    )
                 }
             }
 
-            Text(
-                text = stringResource(R.string.mirror_aspect_label),
-                style = MaterialTheme.typography.labelLarge
-            )
-
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                aspects.forEachIndexed { index, (mode, label) ->
-                    SegmentedButton(
-                        selected = aspectMode == mode,
-                        onClick = { onAspectModeSelected(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = aspects.size)
-                    ) {
-                        Text(label)
-                    }
-                }
-            }
-
-            HorizontalDivider()
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.mirror_keep_awake_title),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                    Text(
-                        text = stringResource(R.string.mirror_keep_awake_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(
-                    checked = keepAwakeDimEnabled && hasOverlayPermission,
-                    onCheckedChange = { checked ->
-                        if (checked && !hasOverlayPermission) {
-                            onRequestOverlayPermission()
-                        } else {
-                            onKeepAwakeDimChanged(checked)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.mirror_aspect_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    aspects.forEachIndexed { index, (mode, label) ->
+                        SegmentedButton(
+                            selected = aspectMode == mode,
+                            onClick = { onAspectModeSelected(mode) },
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = aspects.size)
+                        ) {
+                            Text(label)
                         }
                     }
-                )
-            }
-
-            if (keepAwakeDimEnabled && !hasOverlayPermission) {
-                OutlinedButton(
-                    onClick = onRequestOverlayPermission,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.mirror_overlay_permission_action))
                 }
             }
 
-            HorizontalDivider()
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.TouchApp,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.mirror_touch_title),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                    Text(
-                        text = if (isAccessibilityEnabled) {
-                            stringResource(R.string.mirror_touch_enabled)
-                        } else {
-                            stringResource(R.string.mirror_touch_disabled)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                FilledTonalButton(onClick = onOpenAccessibilitySettings) {
-                    Text(stringResource(R.string.mirror_touch_settings_button))
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CarBrowserCard(
-    urlInput: String,
-    bookmarks: List<Bookmark>,
-    onUrlInputChange: (String) -> Unit,
-    onSubmitUrl: (String) -> Unit,
-    onAddBookmark: (String) -> Unit,
-    onRemoveBookmark: (String) -> Unit
-) {
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            SectionHeader(
-                icon = Icons.Outlined.Public,
-                title = stringResource(R.string.browser_section_title)
-            )
-
-            OutlinedTextField(
-                value = urlInput,
-                onValueChange = onUrlInputChange,
-                label = { Text(stringResource(R.string.browser_url_label)) },
-                placeholder = { Text(stringResource(R.string.browser_url_placeholder)) },
-                singleLine = true,
-                trailingIcon = {
-                    if (urlInput.isNotBlank()) {
-                        IconButton(onClick = { onAddBookmark(urlInput) }) {
-                            Icon(
-                                imageVector = Icons.Outlined.BookmarkAdd,
-                                contentDescription = stringResource(R.string.browser_save_bookmark)
-                            )
-                        }
-                    }
-                },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Uri,
-                    imeAction = ImeAction.Go
-                ),
-                keyboardActions = KeyboardActions(
-                    onGo = { if (urlInput.isNotBlank()) onSubmitUrl(urlInput) }
-                ),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Text(
-                text = stringResource(R.string.browser_bookmarks_label),
-                style = MaterialTheme.typography.labelLarge
-            )
-
+            // Quiet quick-status helper pills
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                bookmarks.forEach { bookmark ->
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .clickable { onSubmitUrl(bookmark.url) }
-                                    .padding(
-                                        start = 12.dp,
-                                        end = if (bookmarks.size > 1) 4.dp else 12.dp,
-                                        top = 8.dp,
-                                        bottom = 8.dp
-                                    )
-                            ) {
-                                Text(
-                                    text = bookmark.title,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            if (bookmarks.size > 1) {
-                                Box(
-                                    modifier = Modifier
-                                        .clickable { onRemoveBookmark(bookmark.url) }
-                                        .padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Close,
-                                        contentDescription = stringResource(R.string.browser_remove_bookmark),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
+                val dimReady = keepAwakeDimEnabled && hasOverlayPermission
+                HelperStatusPill(
+                    icon = Icons.Rounded.LightMode,
+                    label = if (dimReady) {
+                        stringResource(R.string.mirror_pill_dim_on)
+                    } else {
+                        stringResource(R.string.mirror_pill_dim_setup)
+                    },
+                    active = dimReady,
+                    onClick = {
+                        if (!hasOverlayPermission) {
+                            onRequestOverlayPermission()
+                        } else {
+                            onKeepAwakeDimChanged(!keepAwakeDimEnabled)
                         }
                     }
-                }
-            }
-
-            Button(
-                onClick = { onSubmitUrl(urlInput.ifBlank { "https://m.youtube.com" }) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.OpenInBrowser,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
                 )
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.browser_open_button))
+
+                HelperStatusPill(
+                    icon = Icons.Rounded.TouchApp,
+                    label = if (isAccessibilityEnabled) {
+                        stringResource(R.string.mirror_pill_touch_on)
+                    } else {
+                        stringResource(R.string.mirror_pill_touch_setup)
+                    },
+                    active = isAccessibilityEnabled,
+                    onClick = onOpenAccessibilitySettings
+                )
             }
         }
     }
 }
 
 @Composable
-private fun AndroidAutoSlotCard(
-    selectedSlot: CarCategorySlot,
-    onSlotSelected: (CarCategorySlot) -> Unit
+private fun HelperStatusPill(
+    icon: ImageVector,
+    label: String,
+    active: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = if (active) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHighest
+        },
+        contentColor = if (active) {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsDashboard(
+    keepAwakeDimEnabled: Boolean,
+    hasOverlayPermission: Boolean,
+    isAccessibilityEnabled: Boolean,
+    categorySlot: CarCategorySlot,
+    themeMode: ThemeMode,
+    currentLanguage: AppLanguage,
+    onKeepAwakeDimChanged: (Boolean) -> Unit,
+    onRequestOverlayPermission: () -> Unit,
+    onOpenAccessibilitySettings: () -> Unit,
+    onCategorySlotSelected: (CarCategorySlot) -> Unit,
+    onThemeModeSelected: (ThemeMode) -> Unit,
+    onLanguageSelected: (AppLanguage) -> Unit
 ) {
     val slots = listOf(
         CarCategorySlot.WEATHER to stringResource(R.string.aa_slot_weather),
         CarCategorySlot.NAVIGATION to stringResource(R.string.aa_slot_navigation)
     )
-
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            SectionHeader(
-                icon = Icons.Outlined.DirectionsCar,
-                title = stringResource(R.string.aa_section_title)
-            )
-
-            Text(
-                text = stringResource(R.string.aa_slot_label),
-                style = MaterialTheme.typography.labelLarge
-            )
-
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                slots.forEachIndexed { index, (slot, label) ->
-                    SegmentedButton(
-                        selected = selectedSlot == slot,
-                        onClick = { onSlotSelected(slot) },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = slots.size)
-                    ) {
-                        Text(label)
-                    }
-                }
-            }
-
-            Text(
-                text = if (selectedSlot == CarCategorySlot.WEATHER) {
-                    stringResource(R.string.aa_slot_weather_hint)
-                } else {
-                    stringResource(R.string.aa_slot_navigation_hint)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun AppearanceAndLanguageCard(
-    themeMode: ThemeMode,
-    currentLanguage: AppLanguage,
-    onThemeModeSelected: (ThemeMode) -> Unit,
-    onLanguageSelected: (AppLanguage) -> Unit
-) {
     val themes = listOf(
         ThemeMode.SYSTEM to stringResource(R.string.theme_system),
         ThemeMode.LIGHT to stringResource(R.string.theme_light),
         ThemeMode.DARK to stringResource(R.string.theme_dark)
     )
-
     val languages = listOf(
         AppLanguage.ENGLISH to stringResource(R.string.language_english),
         AppLanguage.PERSIAN to stringResource(R.string.language_persian)
     )
 
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            SectionHeader(
-                icon = Icons.Outlined.Palette,
-                title = stringResource(R.string.appearance_section_title)
-            )
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.settings_title),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
 
-            Text(
-                text = stringResource(R.string.theme_label),
-                style = MaterialTheme.typography.labelLarge
-            )
-
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                themes.forEachIndexed { index, (mode, label) ->
-                    SegmentedButton(
-                        selected = themeMode == mode,
-                        onClick = { onThemeModeSelected(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = themes.size)
-                    ) {
-                        Text(label)
-                    }
-                }
-            }
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Language,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
+        // Android Auto Group
+        SettingsGroup(title = stringResource(R.string.aa_section_title)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = stringResource(R.string.language_label),
+                    text = stringResource(R.string.aa_slot_label),
                     style = MaterialTheme.typography.labelLarge
                 )
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    slots.forEachIndexed { index, (slot, label) ->
+                        SegmentedButton(
+                            selected = categorySlot == slot,
+                            onClick = { onCategorySlotSelected(slot) },
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = slots.size)
+                        ) {
+                            Text(label)
+                        }
+                    }
+                }
+                Text(
+                    text = if (categorySlot == CarCategorySlot.WEATHER) {
+                        stringResource(R.string.aa_slot_weather_hint)
+                    } else {
+                        stringResource(R.string.aa_slot_navigation_hint)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
+        }
 
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                languages.forEachIndexed { index, (language, label) ->
-                    SegmentedButton(
-                        selected = currentLanguage == language,
-                        onClick = { onLanguageSelected(language) },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = languages.size)
+        // Mirror Preferences Group
+        SettingsGroup(title = stringResource(R.string.mirror_section_title)) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.mirror_keep_awake_title),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        Text(
+                            text = stringResource(R.string.mirror_keep_awake_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = keepAwakeDimEnabled && hasOverlayPermission,
+                        onCheckedChange = { checked ->
+                            if (checked && !hasOverlayPermission) {
+                                onRequestOverlayPermission()
+                            } else {
+                                onKeepAwakeDimChanged(checked)
+                            }
+                        }
+                    )
+                }
+
+                if (keepAwakeDimEnabled && !hasOverlayPermission) {
+                    OutlinedButton(
+                        onClick = onRequestOverlayPermission,
+                        shape = CircleShape,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(label)
+                        Text(stringResource(R.string.mirror_overlay_permission_action))
+                    }
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.mirror_touch_title),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        Text(
+                            text = if (isAccessibilityEnabled) {
+                                stringResource(R.string.mirror_touch_enabled)
+                            } else {
+                                stringResource(R.string.mirror_touch_disabled)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    FilledTonalButton(
+                        onClick = onOpenAccessibilitySettings,
+                        shape = CircleShape
+                    ) {
+                        Text(stringResource(R.string.mirror_touch_settings_button))
                     }
                 }
             }
         }
-    }
-}
 
-@Composable
-private fun SetupGuideCard() {
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            SectionHeader(
-                icon = Icons.Outlined.VerifiedUser,
-                title = stringResource(R.string.setup_section_title)
-            )
-            Spacer(Modifier.height(2.dp))
+        // Appearance & Language Group
+        SettingsGroup(title = stringResource(R.string.appearance_section_title)) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.theme_label),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        themes.forEachIndexed { index, (mode, label) ->
+                            SegmentedButton(
+                                selected = themeMode == mode,
+                                onClick = { onThemeModeSelected(mode) },
+                                shape = SegmentedButtonDefaults.itemShape(index = index, count = themes.size)
+                            ) {
+                                Text(label)
+                            }
+                        }
+                    }
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Language,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.language_label),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        languages.forEachIndexed { index, (language, label) ->
+                            SegmentedButton(
+                                selected = currentLanguage == language,
+                                onClick = { onLanguageSelected(language) },
+                                shape = SegmentedButtonDefaults.itemShape(index = index, count = languages.size)
+                            ) {
+                                Text(label)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Setup Guide Group
+        SettingsGroup(title = stringResource(R.string.setup_section_title)) {
             Text(
                 text = stringResource(R.string.setup_steps),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+
+        Text(
+            text = "${stringResource(R.string.safety_footer)}  •  v${BuildConfig.VERSION_NAME}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp)
+        )
     }
 }
 
 @Composable
-private fun SectionHeader(
-    icon: ImageVector,
-    title: String
+private fun SettingsGroup(
+    title: String,
+    content: @Composable () -> Unit
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp)
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 6.dp)
         )
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Box(modifier = Modifier.padding(18.dp)) {
+                content()
+            }
+        }
     }
 }
 
@@ -755,4 +1138,12 @@ private fun extractBookmarkTitle(url: String): String {
         ?.substringBefore('.')
         ?.replaceFirstChar { it.uppercase() }
     return host?.takeIf { it.isNotBlank() } ?: url
+}
+
+private fun extractHostOrUrl(url: String): String {
+    return runCatching { URI(url).host }.getOrNull()
+        ?.removePrefix("www.")
+        ?.removePrefix("m.")
+        ?.takeIf { it.isNotBlank() }
+        ?: url
 }
