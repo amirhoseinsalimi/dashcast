@@ -75,7 +75,7 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState())
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp)
     ) {
         // Header with Back arrow + Settings title
         Column(modifier = Modifier.padding(horizontal = 8.dp)) {

@@ -140,7 +140,7 @@ fun HomeScreen(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 24.dp)
+                .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 32.dp)
         )
     }
 }
@@ -151,8 +151,8 @@ private fun ModeSwitcherRow(
     onModeSelected: (CarMode) -> Unit
 ) {
     val browserSelected = activeMode == CarMode.BROWSER
-    val browserWeight by animateFloatAsState(if (browserSelected) 1.18f else 1f, tween(300), label = "b_weight")
-    val mirrorWeight by animateFloatAsState(if (!browserSelected) 1.18f else 1f, tween(300), label = "m_weight")
+    val browserWeight by animateFloatAsState(if (browserSelected) 1.12f else 1f, tween(300), label = "b_weight")
+    val mirrorWeight by animateFloatAsState(if (!browserSelected) 1.12f else 1f, tween(300), label = "m_weight")
 
     Row(
         modifier = Modifier
@@ -218,7 +218,7 @@ private fun ModeSwitcherTile(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 18.dp)
+                .padding(horizontal = 14.dp)
         ) {
             Text(
                 text = title,
