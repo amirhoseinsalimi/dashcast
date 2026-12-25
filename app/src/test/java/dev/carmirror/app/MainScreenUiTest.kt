@@ -1,6 +1,10 @@
 package dev.carmirror.app
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -35,8 +39,8 @@ class MainScreenUiTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun mainScreenDisplaysDisconnectedStateAndHandlesAllUserInteractions() {
-        var selectedMode: CarMode? = null
+    fun driveAndSettingsTabsExerciseBrowserMirrorAndAllPreferences() {
+        var modeState by mutableStateOf(CarMode.BROWSER)
         var startMirrorClicked = false
         var selectedAspect: AspectMode? = null
         var requestedOverlay = false
@@ -52,7 +56,7 @@ class MainScreenUiTest {
             CarMirrorTheme(themeMode = ThemeMode.LIGHT) {
                 MainScreen(
                     connectionState = CarConnectionState.DISCONNECTED,
-                    activeMode = CarMode.BROWSER,
+                    activeMode = modeState,
                     mirrorState = MirrorState.STOPPED,
                     aspectMode = AspectMode.FIT,
                     keepAwakeDimEnabled = true,
@@ -63,7 +67,7 @@ class MainScreenUiTest {
                     themeMode = ThemeMode.LIGHT,
                     categorySlot = CarCategorySlot.WEATHER,
                     currentLanguage = AppLanguage.ENGLISH,
-                    onModeSelected = { selectedMode = it },
+                    onModeSelected = { modeState = it },
                     onStartMirroring = { startMirrorClicked = true },
                     onStopMirroring = {},
                     onAspectModeSelected = { selectedAspect = it },
@@ -80,10 +84,30 @@ class MainScreenUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Not connected to Android Auto").assertIsDisplayed()
+        // Drive tab: Disconnected + Browser workspace
+        composeRule.onNodeWithText("Ready to connect").assertIsDisplayed()
 
+        // Tap pinned bookmark -> opens directly
+        composeRule.onNodeWithText("Google").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals("https://www.google.com", openedUrl)
+
+        // Toggle Edit bookmarks -> remove first bookmark -> Done
+        composeRule.onNodeWithText("Edit").performScrollTo().performClick()
+        composeRule.onAllNodesWithContentDescription("Remove bookmark")[0].performClick()
+        assertEquals("https://m.youtube.com", removedBookmarkUrl)
+        composeRule.onNodeWithText("Done").performClick()
+
+        // Pill URL input -> save bookmark & open on car
+        composeRule.onNode(hasSetTextAction()).performScrollTo().performTextInput("example.com")
+        composeRule.onNodeWithContentDescription("Save bookmark").performClick()
+        assertEquals("https://example.com", addedBookmark?.url)
+        composeRule.onNodeWithContentDescription("Open on Car").performClick()
+        assertEquals("example.com", openedUrl)
+
+        // Switch to Phone Mirror tile -> contextual Mirror workspace appears
         composeRule.onNodeWithText("Phone Mirror").performScrollTo().performClick()
-        assertEquals(CarMode.MIRROR, selectedMode)
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithText("Start Mirroring").performScrollTo().performClick()
         assertTrue(startMirrorClicked)
@@ -91,32 +115,21 @@ class MainScreenUiTest {
         composeRule.onNodeWithText("Fill").performScrollTo().performClick()
         assertEquals(AspectMode.FILL, selectedAspect)
 
-        composeRule.onNodeWithText("Grant Overlay Permission").performScrollTo().performClick()
+        composeRule.onNodeWithText("Enable OLED Dim").performScrollTo().performClick()
         assertTrue(requestedOverlay)
 
-        composeRule.onNodeWithText("Settings").performScrollTo().performClick()
+        composeRule.onNodeWithText("Enable Car Touch").performScrollTo().performClick()
         assertTrue(openedAccessibility)
 
-        composeRule.onNodeWithText("Google").performScrollTo().performClick()
+        // Switch to Settings tab
+        composeRule.onNodeWithText("Settings").performClick()
         composeRule.waitForIdle()
-        assertEquals("https://www.google.com", openedUrl)
-
-        composeRule.onAllNodesWithContentDescription("Remove bookmark", useUnmergedTree = true)[0]
-            .performScrollTo()
-            .performClick()
-        composeRule.waitForIdle()
-        assertEquals("https://m.youtube.com", removedBookmarkUrl)
-
-        composeRule.onNodeWithText("Open URL on car").performScrollTo().performTextInput("example.com")
-        composeRule.onNodeWithContentDescription("Save bookmark").performClick()
-        assertEquals("https://example.com", addedBookmark?.url)
-
-        composeRule.onNodeWithText("Open on Car").performScrollTo().performClick()
-        composeRule.waitForIdle()
-        assertEquals("example.com", openedUrl)
 
         composeRule.onNodeWithText("Navigation").performScrollTo().performClick()
         assertEquals(CarCategorySlot.NAVIGATION, selectedSlot)
+
+        composeRule.onNodeWithText("Grant Overlay Permission").performScrollTo().performClick()
+        composeRule.onNodeWithText("Configure").performScrollTo().performClick()
 
         composeRule.onNodeWithText("Dark").performScrollTo().performClick()
         assertEquals(ThemeMode.DARK, selectedTheme)
@@ -126,7 +139,7 @@ class MainScreenUiTest {
     }
 
     @Test
-    fun mainScreenDisplaysActiveMirrorAndConnectedUnlockedStatesInDarkTheme() {
+    fun activeMirrorAndConnectedUnlockedStatesRenderInDarkTheme() {
         var stopMirrorClicked = false
         var keepAwakeToggled: Boolean? = null
 
@@ -134,7 +147,7 @@ class MainScreenUiTest {
             CarMirrorTheme(themeMode = ThemeMode.DARK) {
                 MainScreen(
                     connectionState = CarConnectionState.CONNECTED_ACTIVE,
-                    activeMode = CarMode.BROWSER,
+                    activeMode = CarMode.MIRROR,
                     mirrorState = MirrorState.ACTIVE,
                     aspectMode = AspectMode.FILL,
                     keepAwakeDimEnabled = true,
@@ -163,17 +176,17 @@ class MainScreenUiTest {
         }
 
         composeRule.onNodeWithText("Connected • Active").assertIsDisplayed()
-        composeRule.onNodeWithText("Mirroring active").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Mirroring live to car").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Stop Mirroring").performScrollTo().performClick()
         assertTrue(stopMirrorClicked)
-        composeRule.onNodeWithText("Enabled — tap and scroll from your car display")
-            .performScrollTo()
-            .assertIsDisplayed()
-        assertEquals(null, keepAwakeToggled)
+
+        composeRule.onNodeWithText("OLED Dim On").performScrollTo().performClick()
+        assertEquals(false, keepAwakeToggled)
+        composeRule.onNodeWithText("Car Touch On").performScrollTo().assertIsDisplayed()
     }
 
     @Test
-    fun mainScreenDisplaysLockedMirrorAndConnectedLockedStatesInSystemTheme() {
+    fun lockedMirrorAndConnectedLockedStatesRenderInSystemTheme() {
         composeRule.setContent {
             CarMirrorTheme(themeMode = ThemeMode.SYSTEM) {
                 MainScreen(
@@ -206,10 +219,7 @@ class MainScreenUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Connected • Waiting for safety confirmation on car")
-            .assertIsDisplayed()
-        composeRule.onNodeWithText("Stopped because phone was locked")
-            .performScrollTo()
-            .assertIsDisplayed()
+        composeRule.onNodeWithText("Connected • Confirm on car display").assertIsDisplayed()
+        composeRule.onNodeWithText("Paused — phone was locked").performScrollTo().assertIsDisplayed()
     }
 }
