@@ -26,13 +26,13 @@ DashCast offers two distinct ways to show content on your car screen:
 
 ### Phone Mirror (`MediaProjection`)
 - Uses Android's standard `MediaProjection` API inside a `mediaProjection` foreground service (`ScreenMirrorService`) to mirror any app on your phone.
-- Capture dimensions are capped at a `1920px` long edge (preserving exact aspect ratio) so high-resolution displays do not overload memory or mid-range GPUs.
-- Automatically reacts to phone rotation via `DisplayManager.DisplayListener`.
+- Uses adaptive capture sizing (`1280px` long edge for standard car head units, scaling up to `1920px` only on ultra-high-resolution car displays) while preserving exact aspect ratio and physical display coordinates for Car Touch Control — slashing SurfaceFlinger and GPU load by >55% on `800×400` head units.
+- Automatically reacts to phone rotation via debounced `DisplayManager.DisplayListener` updates.
 
 ### Why a Single OpenGL ES 2.0 Compositor?
 Android Auto gives each app a single output `Surface`. If Car Browser and Phone Mirror tried to disconnect and reconnect directly to that `Surface` when switching modes, Android's SurfaceFlinger can reject the producer handoff (`EGL_BAD_SURFACE`).
 
-To avoid that completely, **`EglMirrorRenderer`** owns the car `Surface` exclusively and keeps two external OES `SurfaceTexture` inputs (one for Car Browser, one for Phone Mirror). Switching modes simply changes which GPU texture is drawn — zero surface teardown, instant switching, and smooth **Fit / Fill** aspect-ratio scaling on the GPU.
+To avoid that completely, **`EglMirrorRenderer`** owns the car `Surface` exclusively and keeps two external OES `SurfaceTexture` inputs (one for Car Browser, one for Phone Mirror). Switching modes simply changes which GPU texture is drawn — zero surface teardown, instant switching, and smooth **Fit / Fill** aspect-ratio scaling on the GPU. Incoming `SurfaceTexture` buffers are always drained immediately so SurfaceFlinger never stalls on backpressure, while output draws are paced cleanly (30 FPS in Phone Mirror, 60 FPS in Car Browser) with `eglSwapInterval(0)` and `eglSwapBuffers` health monitoring.
 
 ---
 
@@ -48,7 +48,15 @@ To avoid that completely, **`EglMirrorRenderer`** owns the car `Surface` exclusi
 
 Starting with Android 16, locking your phone automatically terminates active `MediaProjection` sessions.
 
-Instead of drawing a black rectangle over the screen (which would also darken the mirrored car image!), **`KeepAwakeDimController`** attaches a **1×1 pixel transparent, non-touchable overlay** with `FLAG_KEEP_SCREEN_ON` and `screenBrightness = 0.01f`. This keeps the phone unlocked and dims its physical backlight/OLED panel while the car display remains at full brightness.
+Instead of drawing a black rectangle over the screen (which would also darken the mirrored car image!), **`KeepAwakeDimController`** attaches a **1×1 pixel transparent, non-touchable overlay** with `FLAG_KEEP_SCREEN_ON` and `screenBrightness = 0.05f`. This keeps the phone unlocked and dims its physical backlight/OLED panel (while remaining readable if you pick it up) as the car display stays at full brightness.
+
+---
+
+## 5. Configurable Steering-Wheel Next / Prev (`±10s` Seek)
+
+In **Settings → Steering wheel Next / Prev**, users can toggle between standard **Next / previous track** and deterministic **Seek ±10 seconds**:
+- **Car Browser (`VirtualWebViewRenderer`):** Injects a document-start JavaScript shim via `WebViewCompat.addDocumentStartJavaScript` that wraps `MediaSession.prototype.setActionHandler` for `'nexttrack'` / `'previoustrack'` (and binds on media `play` for sites without custom handlers), seeking the active `<video>` / `<audio>` element by exactly `±10.0s` and updating `navigator.mediaSession.setPositionState` with zero extra permissions.
+- **All third-party media apps (`WheelMediaController` + `DashCastMediaListenerService`):** When optional Notification access is granted and Android Auto or mirroring is active, `WheelMediaController` discovers the active non-DashCast `MediaController` via `MediaSessionManager` without hardcoding any package names, mirrors its metadata/state on a lightweight proxy `MediaSession`, and remaps `onSkipToNext()` / `onSkipToPrevious()` into exact `transportControls.seekTo(currentPosition ± 10_000ms)` calls (with `fastForward()`/`rewind()` fallback). Notification text is never read or logged.
 
 ---
 
@@ -70,9 +78,12 @@ Android Auto bugs are often specific to a car head unit, phone OEM, or Android v
   ```bash
   adb pull /sdcard/Android/data/dev.dashcast.app/files/logs/
   ```
-- **Format:** Rolling **NDJSON / JSON Lines (`.jsonl`)**, capped at **5 MB** (5 files × 1 MB), including an `app_started` environment snapshot and synchronous uncaught crash stack traces:
+- **Format:** Rolling **NDJSON / JSON Lines (`.jsonl`)**, capped at **5 MB** (5 files × 1 MB), with `fsync` durability on `WARN`/`ERROR`/`CRASH` and watchdog writes so diagnostics survive even a forced hardware reboot. Includes:
+  - `app_started` environment snapshot and previous-session `ApplicationExitInfo` (`previous_process_exit`)
+  - **`MainThreadWatchdog`** (active only while car/mirroring is active): synchronously dumps both `main` and `EglMirrorRenderer` stack traces if the UI thread stalls `> 1.5s`
+  - Periodic 15-second `render_stats` (frames in/drawn/dropped, avg/max `eglSwapBuffers` latency, swap errors), slow-swap warnings, memory pressure (`onTrimMemory`), thermal status changes, and media-seek telemetry
   ```json
-  {"ts":"2026-12-25T06:40:12.418Z","seq":12,"session":"a1b2c3d4","lvl":"INFO","cat":"MIRROR","ev":"capture_started","thread":"main","data":{"w":1080,"h":1920,"dpi":369,"keepAwake":true}}
+  {"ts":"2026-12-25T06:40:12.418Z","seq":12,"session":"a1b2c3d4","lvl":"INFO","cat":"MIRROR","ev":"capture_started","thread":"main","data":{"w":590,"h":1280,"physW":1080,"physH":2340,"dpi":246,"keepAwake":true}}
   ```
 - **Privacy guardrails:** URL query parameters and fragments (`?token=...`, search terms) are stripped automatically before writing. Screen pixels, accessibility text, clipboard contents, and cookies are never logged.
 - **Quick filtering examples:**
@@ -95,7 +106,8 @@ Android Auto bugs are often specific to a car head unit, phone OEM, or Android v
 app/src/main/java/dev/dashcast/app/
 ├── car/        # Android Auto services, safety gate, CarHostScreen, VirtualWebViewRenderer
 ├── data/       # DataStore preferences, bookmarks, AA category slot switcher, session state
-├── logging/    # Zero-permission NDJSON (.jsonl) rolling debug logger & crash handler
+├── logging/    # Zero-permission NDJSON (.jsonl) rolling debug logger, crash handler & stall watchdog
+├── media/      # Steering-wheel ±10s media-session proxy & minimal NotificationListenerService
 ├── mirror/     # MediaProjection service, EglMirrorRenderer, coordinate mapper, dimmer, touch bridge
 └── ui/         # Jetpack Compose Material 3 companion app, stage preview, settings, sheets
 ```

@@ -8,6 +8,23 @@
 All notable changes to **DashCast** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/) and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [1.1.0] - 2026-12-25
+
+### Added
+- **Configurable Steering Wheel Next / Prev (`±10s` Seek):** New **Settings → Steering wheel Next / Prev** selector switching between standard **Next / previous track** and deterministic **Seek ±10 seconds** across all 10 supported languages.
+  - Works out of the box on any site in **Car Browser** via document-start `navigator.mediaSession` interception (`±10.0s` exact HTML5 `<video>`/`<audio>` seek).
+  - Works generically across third-party media apps (YouTube, Spotify, VLC, podcasts, etc.) without hardcoding package names via optional Notification access (`DashCastMediaListenerService` + `WheelMediaController` proxy `MediaSession`).
+- **Forensic Debug Logging & Freeze Watchdog:**
+  - `MainThreadWatchdog` (runs only while car/mirroring is active) synchronously persists both `main` and `EglMirrorRenderer` stack traces with `fsync` if the UI thread stalls `> 1.5s`.
+  - Captures previous-session `ApplicationExitInfo` (`previous_process_exit`), `onTrimMemory` memory pressure, `PowerManager` thermal status changes, `KeepAwakeDimController` events, `CarHostScreen` templates, and periodic 15s EGL `render_stats` + slow/failed `eglSwapBuffers` telemetry.
+- **Illustrated Installation Guide:** Overhauled `INSTALL.md` with 15+ real-device step-by-step screenshots covering Shizuku, KingInstaller, Android Auto Developer settings, Steering wheel ±10s Notification access, Car Touch Control, Restricted settings, and Keep Awake & Dim.
+
+### Fixed
+- **Phone Mirroring Freeze & Backpressure:** Paced `EglMirrorRenderer` output (30 FPS in Mirror mode, 60 FPS in Browser mode) with `eglSwapInterval(0)` while immediately draining every incoming `SurfaceTexture` frame so 60–120Hz `MediaProjection` streams never back up SurfaceFlinger or stall `eglSwapBuffers`; added `eglSwapBuffers` error detection and dead-surface cleanup.
+- **Adaptive Capture Resolution & Physical Touch Coordinates:** `ScreenMirrorService` now adapts capture resolution to the car display (`1280px` long edge for standard head units, up to `1920px` for ultra-high-res displays), debounces `onDisplayChanged` resizes, and maps Car Touch Control gestures using exact physical screen coordinates.
+- **Keep Awake & Dim Safety:** Fixed a DataStore startup race in `ScreenMirrorService`, raised minimum dim brightness from `0.01f` to `0.05f` so the phone stays readable if picked up, and guarded `MirrorAccessibilityService` against overlapping in-flight gesture floods.
+- Fixed a missing space before the bold *"Allow restricted settings"* label in the Restricted Settings guide sheet.
+
 ## [1.0.0] - 2026-12-25
 
 ### Added
