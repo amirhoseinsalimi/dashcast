@@ -26,45 +26,53 @@ class MainActivityIntegrationTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun mainActivityExercisesDriveAndSettingsTabsThemesAndLanguages() {
+    fun mainActivityExercisesHomeSheetsSettingsSetupThemesAndLanguages() {
         val app = ApplicationProvider.getApplicationContext<CarMirrorApplication>()
         ShadowSettings.setCanDrawOverlays(true)
         Shadows.shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
 
-        // Drive tab
-        composeRule.onNodeWithText("Ready to connect").assertIsDisplayed()
+        // Home screen
+        composeRule.onNodeWithText("Plug into your car").assertIsDisplayed()
 
-        // URL input, bookmark save, and open
-        composeRule.onNode(hasSetTextAction()).performScrollTo().performTextInput("example.com")
-        composeRule.onNodeWithContentDescription("Save bookmark").performClick()
-        composeRule.onNodeWithContentDescription("Open on Car").performClick()
+        // Open site sheet -> pin and open URL
+        composeRule.onNodeWithText("Add site").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNode(hasSetTextAction()).performTextInput("example.com")
+        composeRule.onNodeWithText("Open in car").performClick()
+        composeRule.waitForIdle()
 
-        // Switch to Phone Mirror workspace & trigger Start Mirroring + Fit/Fill
+        // Switch to Phone Mirror -> toggle Fit/Fill & Start mirroring
         composeRule.onNodeWithText("Phone Mirror").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Fill").performScrollTo().performClick()
         composeRule.onNodeWithText("Fit").performScrollTo().performClick()
-        composeRule.onNodeWithText("Start Mirroring").performScrollTo().performClick()
+        composeRule.onNodeWithText("Start mirroring").performScrollTo().performClick()
 
-        // Switch to Settings tab
-        composeRule.onNodeWithText("Settings").performClick()
+        // Navigate to Settings
+        composeRule.onNodeWithContentDescription("Settings").performScrollTo().performClick()
         composeRule.waitForIdle()
 
         // Category slot toggle
         composeRule.onNodeWithText("Navigation").performScrollTo().performClick()
-        composeRule.onNodeWithText("Weather").performScrollTo().performClick()
-
-        // Accessibility shortcut
-        composeRule.onNodeWithText("Configure").performScrollTo().performClick()
+        composeRule.onNodeWithText("Weather (recommended)").performScrollTo().performClick()
 
         // Themes: Light -> Dark -> System
         composeRule.onNodeWithText("Light").performScrollTo().performClick()
         composeRule.onNodeWithText("Dark").performScrollTo().performClick()
         composeRule.onNodeWithText("System").performScrollTo().performClick()
 
-        // Languages: Persian -> English
-        composeRule.onNodeWithText("فارسی").performScrollTo().performClick()
-        composeRule.onNodeWithText("English").performScrollTo().performClick()
+        // Setup and help
+        composeRule.onNodeWithText("Setup and help").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Open Android Auto settings").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Back").performClick()
+        composeRule.waitForIdle()
+
+        // Language picker: Persian -> English
+        composeRule.onNodeWithText("Language").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("فارسی").performClick()
+        composeRule.waitForIdle()
 
         composeRule.activityRule.scenario.recreate()
         composeRule.waitForIdle()

@@ -20,43 +20,47 @@ class MainActivityE2ETest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun fullPhoneCompanionE2EFlowAcrossTabsThemesLanguagesAndRecreation() {
-        // Ensure English is selected via Settings tab if needed
-        composeRule.onNodeWithText("Settings").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText("English").performScrollTo().performClick()
-        composeRule.waitForIdle()
-
-        // Switch to Drive tab
-        composeRule.onNodeWithText("Drive").performClick()
-        composeRule.waitForIdle()
+    fun fullPhoneCompanionE2EFlowAcrossHomeSettingsSetupThemesLanguagesAndRecreation() {
+        // Home: check mode switcher
         composeRule.onNodeWithText("Car Browser").assertIsDisplayed()
         composeRule.onNodeWithText("Phone Mirror").assertIsDisplayed()
 
-        // Add bookmark in Browser workspace
-        composeRule.onNode(hasSetTextAction()).performScrollTo().performTextInput("example.org")
-        composeRule.onNodeWithContentDescription("Save bookmark").performClick()
+        // Add pinned site via sheet
+        composeRule.onNodeWithText("Add site").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNode(hasSetTextAction()).performTextInput("example.org")
+        composeRule.onNodeWithText("Open in car").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Example").performScrollTo().assertIsDisplayed()
 
-        // Switch to Phone Mirror workspace and toggle Fit/Fill
+        // Switch to Phone Mirror and toggle Fit/Fill
         composeRule.onNodeWithText("Phone Mirror").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Fill").performScrollTo().performClick()
         composeRule.onNodeWithText("Fit").performScrollTo().performClick()
 
-        // Settings tab: toggle themes + switch Persian RTL -> English
-        composeRule.onNodeWithText("Settings").performClick()
+        // Navigate to Settings: toggle themes + Setup and help + Persian RTL -> English
+        composeRule.onNodeWithContentDescription("Settings").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Light").performScrollTo().performClick()
         composeRule.onNodeWithText("Dark").performScrollTo().performClick()
         composeRule.onNodeWithText("System").performScrollTo().performClick()
 
-        composeRule.onNodeWithText("فارسی").performScrollTo().performClick()
+        composeRule.onNodeWithText("Setup and help").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Set up Android Auto").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Language").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("فارسی").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("تنظیمات").assertIsDisplayed()
 
-        composeRule.onNodeWithText("English").performScrollTo().performClick()
+        composeRule.onNodeWithText("زبان").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("English").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Settings").assertIsDisplayed()
 

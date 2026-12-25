@@ -54,6 +54,17 @@ class DataLayerIntegrationTest {
         assertEquals("https://example.org", prefs.homeUrl.first())
         assertTrue(prefs.bookmarks.first().any { it.url == "https://example.org" })
 
+        prefs.renameBookmark("https://example.org", "My Example")
+        assertTrue(prefs.bookmarks.first().any { it.url == "https://example.org" && it.title == "My Example" })
+        prefs.renameBookmark("https://example.org", "   ")
+        assertTrue(prefs.bookmarks.first().any { it.url == "https://example.org" && it.title == "My Example" })
+
+        val reversed = prefs.bookmarks.first().reversed()
+        prefs.reorderBookmarks(reversed)
+        assertEquals(reversed, prefs.bookmarks.first())
+        prefs.reorderBookmarks(emptyList())
+        assertEquals(reversed, prefs.bookmarks.first())
+
         prefs.removeBookmark("https://example.org")
         assertFalse(prefs.bookmarks.first().any { it.url == "https://example.org" })
 
