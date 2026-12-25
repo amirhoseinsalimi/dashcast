@@ -10,10 +10,10 @@ It is designed for sideloading and personal use. Nothing needs to be installed o
 ---
 
 ## 2. Target Environment & Requirements
-- **Minimum Android Version:** Android 15 (API 35) and above
+- **Minimum Android Version:** Android 13 (API 33) and above
 - **Root Access:** Not required
 - **Vehicle Side:** Any head unit supporting Android Auto (wired or wireless); no vehicle modifications required
-- **Distribution:** Open-source sideloaded APK (not distributed on Google Play)
+- **Distribution:** Open-source sideloaded universal APK (not distributed on Google Play)
 
 ---
 
@@ -67,3 +67,4 @@ It is designed for sideloading and personal use. Nothing needs to be installed o
 ## 6. Release & Contribution Standards
 - Commit history follows **Conventional Commits** (`feat`, `fix`, `docs`, `refactor`, `build`, `chore`).
 - Versioning follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`).
+- Every GitHub release page and changelog entry must include the driving safety and experimental-software disclaimer prominently near the top.
