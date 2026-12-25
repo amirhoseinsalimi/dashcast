@@ -68,3 +68,4 @@ It is designed for sideloading and personal use. Nothing needs to be installed o
 - Commit history follows **Conventional Commits** (`feat`, `fix`, `docs`, `refactor`, `build`, `chore`).
 - Versioning follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`).
 - Every GitHub release page and changelog entry must include the driving safety and user-responsibility disclaimer prominently near the top.
+- All documentation screenshots must be cropped to exclude the Android status bar and bottom gesture navigation handle.
