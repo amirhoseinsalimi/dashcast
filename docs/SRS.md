@@ -1,7 +1,7 @@
 # Software Requirements Specification (SRS)
 
 ## 1. Overview
-CarMirror (working title) is an open-source, Kotlin-based Android application that brings web media playback and phone screen mirroring to Android Auto on modern, non-rooted Android devices.
+DashCast is an open-source, Kotlin-based Android application that brings web media playback and phone screen mirroring to Android Auto on modern, non-rooted Android devices.
 
 It is designed for sideloading and personal use. Nothing needs to be installed on the vehicle itself—the application runs entirely on the phone and projects onto the car's head unit over Android Auto.
 

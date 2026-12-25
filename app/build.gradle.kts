@@ -11,11 +11,11 @@ jacoco {
 }
 
 android {
-    namespace = "dev.carmirror.app"
+    namespace = "dev.dashcast.app"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "dev.carmirror.app"
+        applicationId = "dev.dashcast.app"
         minSdk = 35
         targetSdk = 37
         versionCode = 1

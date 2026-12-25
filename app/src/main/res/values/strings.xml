@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CarMirror</string>
+    <string name="app_name">DashCast</string>
 
     <!-- Car Safety Gate -->
     <string name="car_safety_title">Drive Safely</string>
@@ -16,7 +16,7 @@
     <string name="car_bookmarks_title">Bookmarks</string>
     <string name="car_bookmarks_empty">No bookmarks saved yet</string>
     <string name="car_mirror_waiting_title">Phone Mirroring</string>
-    <string name="car_mirror_waiting_message">Open CarMirror on your phone and tap Start mirroring.</string>
+    <string name="car_mirror_waiting_message">Open DashCast on your phone and tap Start mirroring.</string>
     <string name="car_mirror_locked_title">Mirroring Paused</string>
     <string name="car_mirror_locked_message">Phone locked. Unlock it and tap Start again to resume.</string>
     <string name="car_switch_to_browser">Switch to Car Browser</string>
@@ -25,13 +25,13 @@
     <string name="mirror_notification_channel">Screen Mirroring</string>
     <string name="mirror_notification_title">Mirroring to Android Auto</string>
     <string name="mirror_notification_text">Your phone screen is currently being mirrored.</string>
-    <string name="accessibility_service_label">CarMirror Touch Control</string>
+    <string name="accessibility_service_label">DashCast Touch Control</string>
     <string name="accessibility_service_description">Optional. Forwards taps and swipes from your car display to your phone while mirroring. Never reads screen content.</string>
 
     <!-- Home Stage Status -->
     <string name="stage_chip_off">Not connected</string>
     <string name="stage_head_off">Plug into your car</string>
-    <string name="stage_sub_off">Use a USB cable. CarMirror will appear in Android Auto.</string>
+    <string name="stage_sub_off">Use a USB cable. DashCast will appear in Android Auto.</string>
 
     <string name="stage_chip_waiting">Connected</string>
     <string name="stage_head_waiting">Confirm on your car</string>
@@ -86,7 +86,7 @@
     <string name="settings_title">Settings</string>
     <string name="nav_back">Back</string>
     <string name="settings_slot_title">Place in the car</string>
-    <string name="settings_slot_subtitle">Android Auto lists CarMirror under this category.</string>
+    <string name="settings_slot_subtitle">Android Auto lists DashCast under this category.</string>
     <string name="settings_slot_weather_title">Weather (recommended)</string>
     <string name="settings_slot_weather_sub">Keeps Google Maps, Waze and split screen working.</string>
     <string name="settings_slot_navigation_title">Navigation</string>
@@ -102,7 +102,7 @@
     <string name="language_english">English</string>
     <string name="language_persian">فارسی</string>
     <string name="settings_setup_help">Setup and help</string>
-    <string name="settings_about">About CarMirror</string>
+    <string name="settings_about">About DashCast</string>
     <string name="settings_about_value">Open source</string>
     <string name="about_description">An open-source Android Auto companion for browsing or mirroring your phone screen while parked or as a passenger.</string>
     <string name="about_version">Version %1$s</string>
@@ -120,10 +120,10 @@
     <string name="setup_step2_summary">Menu ⋮, Developer settings, Unknown sources</string>
     <string name="setup_step2_body">In Android Auto settings, tap the menu ⋮ in the top corner, open Developer settings, and turn on Unknown sources.</string>
     <string name="setup_step3_title">3. Plug in with USB</string>
-    <string name="setup_step3_summary">Then open CarMirror on the car display</string>
-    <string name="setup_step3_body">Connect your phone to your car with a USB cable, open CarMirror on the car display, and confirm the safety notice.</string>
+    <string name="setup_step3_summary">Then open DashCast on the car display</string>
+    <string name="setup_step3_body">Connect your phone to your car with a USB cable, open DashCast on the car display, and confirm the safety notice.</string>
     <string name="setup_faq_heading">Common questions</string>
-    <string name="setup_faq1_q">CarMirror isn’t on the car display</string>
+    <string name="setup_faq1_q">DashCast isn’t on the car display</string>
     <string name="setup_faq1_a">Make sure Unknown sources is enabled in Android Auto Developer settings. If your head unit hides Weather apps, switch Place in the car to Navigation in Settings and reconnect USB.</string>
     <string name="setup_faq2_q">Some apps are black on the car display</string>
     <string name="setup_faq2_a">Streaming apps that use hardware DRM block screen capture in Android. Try opening the service in Car Browser instead of Phone Mirror.</string>
@@ -147,7 +147,7 @@
     <string name="sheet_pins_rename_cancel">Cancel</string>
 
     <string name="sheet_awake_title">Dim the phone, not the car</string>
-    <string name="sheet_awake_body">If your phone locks, Android ends mirroring. CarMirror can keep it awake and turn its screen down low. The car display stays bright.</string>
+    <string name="sheet_awake_body">If your phone locks, Android ends mirroring. DashCast can keep it awake and turn its screen down low. The car display stays bright.</string>
     <string name="sheet_awake_hint">Android calls this permission “Display over other apps”.</string>
     <string name="sheet_awake_illustration">A dimmed phone next to a bright car display</string>
     <string name="sheet_open_android_settings">Open Android settings</string>
@@ -163,7 +163,7 @@
     <string name="sheet_touch_blocked_link">Android blocked the setting?</string>
 
     <string name="sheet_restricted_title">One extra step from Android</string>
-    <string name="sheet_restricted_body">Android limits some settings for apps installed outside an app store. You can lift that for CarMirror.</string>
+    <string name="sheet_restricted_body">Android limits some settings for apps installed outside an app store. You can lift that for DashCast.</string>
     <string name="sheet_restricted_step1">Open app info</string>
     <string name="sheet_restricted_step2_prefix">Tap the menu ⋮, then </string>
     <string name="sheet_restricted_step2_bold">Allow restricted settings</string>

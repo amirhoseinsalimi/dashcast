@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CarMirror"
+rootProject.name = "DashCast"
 include(":app")

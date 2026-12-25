@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CarMirror</string>
+    <string name="app_name">DashCast</string>
 
     <!-- Car Safety Gate -->
     <string name="car_safety_title">ایمن رانندگی کنید</string>
@@ -25,13 +25,13 @@
     <string name="mirror_notification_channel">آینهٔ گوشی</string>
     <string name="mirror_notification_title">در حال پخش روی Android Auto</string>
     <string name="mirror_notification_text">صفحهٔ گوشی شما در حال نمایش روی نمایشگر خودرو است.</string>
-    <string name="accessibility_service_label">کنترل لمسی CarMirror</string>
+    <string name="accessibility_service_label">کنترل لمسی DashCast</string>
     <string name="accessibility_service_description">اختیاری. لمس و کشیدن روی نمایشگر خودرو را هنگام نمایش به گوشی منتقل می‌کند و هرگز محتوای صفحه را نمی‌خواند.</string>
 
     <!-- Home Stage Status -->
     <string name="stage_chip_off">متصل نیست</string>
     <string name="stage_head_off">به خودرو وصل کنید</string>
-    <string name="stage_sub_off">با کابل USB وصل کنید تا CarMirror در Android Auto ظاهر شود.</string>
+    <string name="stage_sub_off">با کابل USB وصل کنید تا DashCast در Android Auto ظاهر شود.</string>
 
     <string name="stage_chip_waiting">متصل</string>
     <string name="stage_head_waiting">در خودرو تأیید کنید</string>
@@ -102,7 +102,7 @@
     <string name="language_english">English</string>
     <string name="language_persian">فارسی</string>
     <string name="settings_setup_help">راه‌اندازی و راهنما</string>
-    <string name="settings_about">دربارهٔ CarMirror</string>
+    <string name="settings_about">دربارهٔ DashCast</string>
     <string name="settings_about_value">متن‌باز</string>
     <string name="about_description">همراه متن‌باز Android Auto برای مرور وب یا نمایش صفحهٔ گوشی برای سرنشینان یا هنگام توقف.</string>
     <string name="about_version">نسخهٔ %1$s</string>
@@ -120,10 +120,10 @@
     <string name="setup_step2_summary">منوی ⋮، تنظیمات توسعه‌دهنده، منابع ناشناس</string>
     <string name="setup_step2_body">در تنظیمات Android Auto روی منوی ⋮ بالا بزنید، Developer settings را باز کنید و Unknown sources را روشن کنید.</string>
     <string name="setup_step3_title">۳. اتصال با کابل USB</string>
-    <string name="setup_step3_summary">سپس CarMirror را روی نمایشگر خودرو باز کنید</string>
-    <string name="setup_step3_body">گوشی را با کابل USB به خودرو وصل کنید، CarMirror را روی نمایشگر خودرو باز کنید و پیام ایمنی را تأیید کنید.</string>
+    <string name="setup_step3_summary">سپس DashCast را روی نمایشگر خودرو باز کنید</string>
+    <string name="setup_step3_body">گوشی را با کابل USB به خودرو وصل کنید، DashCast را روی نمایشگر خودرو باز کنید و پیام ایمنی را تأیید کنید.</string>
     <string name="setup_faq_heading">پرسش‌های رایج</string>
-    <string name="setup_faq1_q">CarMirror روی نمایشگر خودرو دیده نمی‌شود</string>
+    <string name="setup_faq1_q">DashCast روی نمایشگر خودرو دیده نمی‌شود</string>
     <string name="setup_faq1_a">مطمئن شوید Unknown sources در تنظیمات توسعه‌دهندهٔ Android Auto روشن است. اگر خودرو برنامه‌های آب‌وهوا را نمایش نمی‌دهد، در تنظیمات، جایگاه در خودرو را روی مسیریابی بگذارید و دوباره وصل کنید.</string>
     <string name="setup_faq2_q">بعضی برنامه‌ها روی نمایشگر خودرو سیاه هستند</string>
     <string name="setup_faq2_a">برنامه‌هایی که از محافظت DRM سخت‌افزاری استفاده می‌کنند اجازهٔ اشتراک صفحه نمی‌دهند. به‌جای آینهٔ گوشی، همان سرویس را در مرورگر خودرو باز کنید.</string>
@@ -147,7 +147,7 @@
     <string name="sheet_pins_rename_cancel">انصراف</string>
 
     <string name="sheet_awake_title">گوشی کم‌نور، نمایشگر خودرو روشن</string>
-    <string name="sheet_awake_body">اگر گوشی قفل شود، اندروید نمایش را قطع می‌کند. CarMirror گوشی را بیدار نگه می‌دارد و نور صفحه‌اش را کم می‌کند، در حالی که نمایشگر خودرو روشن می‌ماند.</string>
+    <string name="sheet_awake_body">اگر گوشی قفل شود، اندروید نمایش را قطع می‌کند. DashCast گوشی را بیدار نگه می‌دارد و نور صفحه‌اش را کم می‌کند، در حالی که نمایشگر خودرو روشن می‌ماند.</string>
     <string name="sheet_awake_hint">نام این مجوز در اندروید «نمایش روی برنامه‌های دیگر» است.</string>
     <string name="sheet_awake_illustration">گوشی کم‌نور کنار نمایشگر روشن خودرو</string>
     <string name="sheet_open_android_settings">باز کردن تنظیمات اندروید</string>
@@ -163,7 +163,7 @@
     <string name="sheet_touch_blocked_link">اندروید این تنظیم را مسدود کرده است؟</string>
 
     <string name="sheet_restricted_title">یک مرحلهٔ اضافه در اندروید</string>
-    <string name="sheet_restricted_body">اندروید بعضی تنظیمات را برای برنامه‌های نصب‌شده بیرون از فروشگاه محدود می‌کند. می‌توانید این محدودیت را برای CarMirror بردارید.</string>
+    <string name="sheet_restricted_body">اندروید بعضی تنظیمات را برای برنامه‌های نصب‌شده بیرون از فروشگاه محدود می‌کند. می‌توانید این محدودیت را برای DashCast بردارید.</string>
     <string name="sheet_restricted_step1">باز کردن اطلاعات برنامه</string>
     <string name="sheet_restricted_step2_prefix">روی منوی ⋮ بزنید و </string>
     <string name="sheet_restricted_step2_bold">Allow restricted settings</string>
