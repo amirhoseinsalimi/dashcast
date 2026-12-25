@@ -20,8 +20,8 @@ android {
         applicationId = "dev.dashcast.app"
         minSdk = 33
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -147,28 +147,33 @@ tasks.register<JacocoReport>("jacocoMergedReport") {
 
 tasks.register("generateReleaseChecksums") {
     group = "distribution"
-    description = "Generates SHA256SUMS.txt for release APK outputs."
+    description = "Packages a versioned universal release APK and generates SHA256SUMS.txt."
     dependsOn("assembleRelease")
     doLast {
         val apkDir = layout.buildDirectory.dir("outputs/apk/release").get().asFile
-        val apks = apkDir.listFiles { file -> file.isFile && file.extension == "apk" }
-            ?.sortedBy { it.name }
-            .orEmpty()
-        require(apks.isNotEmpty()) { "No release APK found in $apkDir" }
-        val lines = apks.map { apk ->
-            val digest = MessageDigest.getInstance("SHA-256")
-            apk.inputStream().use { input ->
-                val buffer = ByteArray(8192)
-                var read = input.read(buffer)
-                while (read > 0) {
-                    digest.update(buffer, 0, read)
-                    read = input.read(buffer)
-                }
-            }
-            val hex = digest.digest().joinToString("") { "%02x".format(it) }
-            "$hex  ${apk.name}"
+        val sourceApk = apkDir.resolve("app-release.apk").takeIf { it.isFile }
+            ?: apkDir.resolve("app-release-unsigned.apk").takeIf { it.isFile }
+            ?: error("No release APK found in $apkDir")
+        val versionName = android.defaultConfig.versionName ?: "0.0.0"
+        val releaseName = if (sourceApk.name.contains("unsigned")) {
+            "dashcast-$versionName-universal-unsigned.apk"
+        } else {
+            "dashcast-$versionName-universal.apk"
         }
-        apkDir.resolve("SHA256SUMS.txt").writeText(lines.joinToString("\n") + "\n")
+        val versionedApk = apkDir.resolve(releaseName)
+        sourceApk.copyTo(versionedApk, overwrite = true)
+
+        val digest = MessageDigest.getInstance("SHA-256")
+        versionedApk.inputStream().use { input ->
+            val buffer = ByteArray(8192)
+            var read = input.read(buffer)
+            while (read > 0) {
+                digest.update(buffer, 0, read)
+                read = input.read(buffer)
+            }
+        }
+        val hex = digest.digest().joinToString("") { "%02x".format(it) }
+        apkDir.resolve("SHA256SUMS.txt").writeText("$hex  ${versionedApk.name}\n")
     }
 }
 
