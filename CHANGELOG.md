@@ -10,6 +10,10 @@ This project adheres to [Semantic Versioning](https://semver.org/) and [Conventi
 
 ## [1.1.0] - 2026-12-25
 
+| Live on Android Auto | Phone Mirror (Light) | Steering-Wheel ±10s Seek |
+| :---: | :---: | :---: |
+| <img src="screenshots/home-connected.png" alt="Live on Android Auto" width="220" /> | <img src="screenshots/home-light.png" alt="Phone Mirror (Light)" width="220" /> | <img src="screenshots/settings-wheel-seek.png" alt="Steering-Wheel ±10s Seek" width="220" /> |
+
 ### Added
 - **Configurable Steering Wheel Next / Prev (`±10s` Seek):** New **Settings → Steering wheel Next / Prev** selector switching between standard **Next / previous track** and deterministic **Seek ±10 seconds** across all 10 supported languages.
   - Works out of the box on any site in **Car Browser** via document-start `navigator.mediaSession` interception (`±10.0s` exact HTML5 `<video>`/`<audio>` seek).
