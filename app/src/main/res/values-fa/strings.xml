@@ -15,77 +15,84 @@
     <string name="car_action_home">خانه</string>
     <string name="car_bookmarks_title">نشانک‌ها</string>
     <string name="car_bookmarks_empty">هنوز نشانکی ذخیره نشده است</string>
-    <string name="car_mirror_waiting_title">پخش صفحه گوشی</string>
-    <string name="car_mirror_waiting_message">برنامه را روی گوشی باز کنید و «شروع پخش صفحه» را بزنید.</string>
-    <string name="car_mirror_locked_title">پخش صفحه متوقف شد</string>
-    <string name="car_mirror_locked_message">گوشی قفل شد. قفل را باز کنید و «شروع پخش صفحه» را بزنید.</string>
+    <string name="car_mirror_waiting_title">آینهٔ گوشی</string>
+    <string name="car_mirror_waiting_message">برنامه را روی گوشی باز کنید و «شروع نمایش» را بزنید.</string>
+    <string name="car_mirror_locked_title">نمایش متوقف شد</string>
+    <string name="car_mirror_locked_message">گوشی قفل شد. قفل را باز کنید و «شروع دوباره» را بزنید.</string>
     <string name="car_switch_to_browser">رفتن به مرورگر خودرو</string>
 
     <!-- Mirror Foreground Service & Accessibility -->
-    <string name="mirror_notification_channel">پخش صفحه گوشی</string>
+    <string name="mirror_notification_channel">آینهٔ گوشی</string>
     <string name="mirror_notification_title">در حال پخش روی Android Auto</string>
-    <string name="mirror_notification_text">صفحه گوشی شما در حال پخش روی نمایشگر خودرو است.</string>
+    <string name="mirror_notification_text">صفحهٔ گوشی شما در حال نمایش روی نمایشگر خودرو است.</string>
     <string name="accessibility_service_label">کنترل لمسی CarMirror</string>
-    <string name="accessibility_service_description">اختیاری. لمس و اسکرول روی نمایشگر خودرو را در حالت پخش صفحه به گوشی منتقل می‌کند. هیچ محتوایی از صفحه خوانده یا جمع‌آوری نمی‌شود.</string>
+    <string name="accessibility_service_description">اختیاری. لمس و کشیدن روی نمایشگر خودرو را هنگام نمایش به گوشی منتقل می‌کند و هرگز محتوای صفحه را نمی‌خواند.</string>
 
-    <!-- Navigation Tabs -->
-    <string name="nav_home">رانندگی</string>
-    <string name="nav_settings">تنظیمات</string>
+    <!-- Home Stage Status -->
+    <string name="stage_chip_off">متصل نیست</string>
+    <string name="stage_head_off">به خودرو وصل کنید</string>
+    <string name="stage_sub_off">با کابل USB وصل کنید تا CarMirror در Android Auto ظاهر شود.</string>
 
-    <!-- Companion Home: Status & Mode -->
-    <string name="status_connected_unlocked">متصل • فعال</string>
-    <string name="status_connected_locked">متصل • روی نمایشگر خودرو تأیید کنید</string>
-    <string name="status_disconnected">آماده اتصال</string>
-    <string name="status_disconnected_hint">گوشی را با کابل USB به خودرو وصل کنید</string>
-    <string name="status_current_url">در حال نمایش %1$s</string>
+    <string name="stage_chip_waiting">متصل</string>
+    <string name="stage_head_waiting">در خودرو تأیید کنید</string>
+    <string name="stage_sub_waiting">برای ادامه، پیام ایمنی را روی نمایشگر خودرو بپذیرید.</string>
 
+    <string name="stage_chip_live">زنده در خودرو</string>
+    <string name="stage_sub_browser">از گوشی استفاده کنید یا قفلش کنید؛ پخش ادامه دارد.</string>
+
+    <string name="stage_chip_ready">متصل</string>
+    <string name="stage_head_ready">آمادهٔ آینه کردن</string>
+    <string name="stage_sub_ready">صفحهٔ گوشی روی نمایشگر خودرو دیده می‌شود.</string>
+
+    <string name="stage_head_mirror">گوشی در حال نمایش است</string>
+    <string name="stage_sub_mirror">تا پایان نمایش، گوشی را قفل نکنید.</string>
+
+    <string name="stage_chip_paused">منتظر شما</string>
+    <string name="stage_head_paused">نمایش متوقف شد</string>
+    <string name="stage_sub_paused">گوشی قفل شد و اندروید اشتراک صفحه را متوقف کرد.</string>
+
+    <string name="stage_preview_description">پیش‌نمایش نمایشگر خودرو</string>
+
+    <!-- Mode Switcher -->
+    <string name="mode_group_label">نمایش در خودرو</string>
     <string name="mode_browser">مرورگر خودرو</string>
     <string name="mode_browser_subtitle">گوشی آزاد می‌ماند</string>
-    <string name="mode_mirror">پخش صفحه</string>
-    <string name="mode_mirror_subtitle">پخش هر برنامه‌ای</string>
+    <string name="mode_mirror">آینهٔ گوشی</string>
+    <string name="mode_mirror_subtitle">همهٔ برنامه‌های گوشی</string>
 
-    <!-- Companion Home: Screen Mirroring -->
-    <string name="mirror_section_title">پخش صفحه گوشی</string>
-    <string name="mirror_start_button">شروع پخش صفحه</string>
-    <string name="mirror_stop_button">توقف پخش صفحه</string>
-    <string name="mirror_status_active">پخش زنده روی خودرو فعال است</string>
-    <string name="mirror_status_locked">متوقف شد — گوشی قفل شد</string>
-    <string name="mirror_aspect_label">نسبت نمایش</string>
-    <string name="mirror_aspect_fit">تناسب کامل</string>
-    <string name="mirror_aspect_fill">پر کردن صفحه</string>
-    <string name="mirror_pill_dim_on">کاهش نور فعال</string>
-    <string name="mirror_pill_dim_setup">فعال‌سازی کاهش نور</string>
-    <string name="mirror_pill_touch_on">لمس خودرو فعال</string>
-    <string name="mirror_pill_touch_setup">فعال‌سازی لمس خودرو</string>
-
-    <!-- Companion Home: Car Browser -->
-    <string name="browser_section_title">مرورگر خودرو</string>
-    <string name="browser_url_placeholder">نشانی وب‌سایت را وارد کنید…</string>
-    <string name="browser_open_button">باز کردن روی خودرو</string>
-    <string name="browser_save_bookmark">ذخیره نشانک</string>
-    <string name="browser_remove_bookmark">حذف نشانک</string>
+    <!-- Browser Panel -->
     <string name="browser_bookmarks_label">سنجاق‌شده‌ها</string>
     <string name="browser_edit_bookmarks">ویرایش</string>
-    <string name="browser_done_bookmarks">انجام شد</string>
+    <string name="browser_add_site">افزودن سایت</string>
+    <string name="browser_address_prompt">جست‌وجو یا نشانی سایت</string>
 
-    <!-- Companion Settings -->
+    <!-- Mirror Panel -->
+    <string name="mirror_start_button">شروع نمایش</string>
+    <string name="mirror_stop_button">توقف نمایش</string>
+    <string name="mirror_start_again_button">شروع دوباره</string>
+    <string name="mirror_picture_label">تصویر</string>
+    <string name="mirror_aspect_fit">کامل</string>
+    <string name="mirror_aspect_fill">پرکردن</string>
+    <string name="mirror_awake_title">بیدار و کم‌نور</string>
+    <string name="mirror_awake_sub_on">قفل نمی‌شود؛ نمایشگر خودرو روشن می‌ماند.</string>
+    <string name="mirror_awake_sub_off">ممکن است گوشی قفل و نمایش متوقف شود.</string>
+    <string name="mirror_awake_sub_no_perm">نمی‌گذارد قفل شدن، نمایش را قطع کند.</string>
+    <string name="mirror_allow_button">اجازه</string>
+    <string name="mirror_touch_title">کنترل لمسی خودرو</string>
+    <string name="mirror_touch_sub_on">فعال؛ فقط لمس و کشیدن.</string>
+    <string name="mirror_touch_sub_off">فقط تماشا؛ برای راه‌اندازی بزنید.</string>
+
+    <!-- Settings Screen -->
     <string name="settings_title">تنظیمات</string>
-    <string name="mirror_keep_awake_title">بیدار نگه داشتن و کاهش نور</string>
-    <string name="mirror_keep_awake_subtitle">از قفل شدن جلوگیری می‌کند و نور صفحه گوشی را بدون تیره کردن نمایشگر خودرو کم می‌کند.</string>
-    <string name="mirror_overlay_permission_action">اعطای مجوز نمایش روی برنامه‌ها</string>
-    <string name="mirror_touch_title">کنترل لمسی از خودرو</string>
-    <string name="mirror_touch_enabled">فعال — کنترل لمسی گوشی از نمایشگر خودرو</string>
-    <string name="mirror_touch_disabled">فقط نمایش — برای کنترل از خودرو دسترسی‌پذیری را فعال کنید</string>
-    <string name="mirror_touch_settings_button">تنظیم</string>
+    <string name="nav_back">بازگشت</string>
+    <string name="settings_slot_title">جایگاه در خودرو</string>
+    <string name="settings_slot_subtitle">Android Auto برنامه را در این دسته نشان می‌دهد.</string>
+    <string name="settings_slot_weather_title">آب‌وهوا (پیشنهادی)</string>
+    <string name="settings_slot_weather_sub">نقشه و Waze و نمای دوبخشی سر جایشان می‌مانند.</string>
+    <string name="settings_slot_navigation_title">مسیریابی</string>
+    <string name="settings_slot_navigation_sub">فقط اگر خودرو برنامه‌های آب‌وهوا را نشان نمی‌دهد.</string>
+    <string name="settings_slot_reconnect">برای اعمال تغییر، گوشی را دوباره وصل کنید.</string>
 
-    <string name="aa_section_title">Android Auto</string>
-    <string name="aa_slot_label">دسته‌بندی برنامه</string>
-    <string name="aa_slot_weather">آب‌وهوا</string>
-    <string name="aa_slot_navigation">مسیریابی</string>
-    <string name="aa_slot_weather_hint">گوگل‌مپ یا ویز را در بخش اصلی حفظ می‌کند و از تقسیم صفحه پشتیبانی می‌کند.</string>
-    <string name="aa_slot_navigation_hint">گزینه جایگزین اگر نمایشگر خودرو آب‌وهوا را نمایش ندهد. پس از تغییر دوباره وصل شوید.</string>
-
-    <string name="appearance_section_title">ظاهر و زبان</string>
     <string name="theme_label">پوسته</string>
     <string name="theme_system">سیستم</string>
     <string name="theme_light">روشن</string>
@@ -94,8 +101,75 @@
     <string name="language_label">زبان</string>
     <string name="language_english">English</string>
     <string name="language_persian">فارسی</string>
+    <string name="settings_setup_help">راه‌اندازی و راهنما</string>
+    <string name="settings_about">دربارهٔ CarMirror</string>
+    <string name="settings_about_value">متن‌باز</string>
+    <string name="about_description">همراه متن‌باز Android Auto برای مرور وب یا نمایش صفحهٔ گوشی برای سرنشینان یا هنگام توقف.</string>
+    <string name="about_version">نسخهٔ %1$s</string>
+    <string name="action_close">بستن</string>
 
-    <string name="setup_section_title">راهنمای راه‌اندازی</string>
-    <string name="setup_steps">۱. در تنظیمات Android Auto ده بار روی نسخه بزنید تا حالت توسعه‌دهنده باز شود.\n۲. گزینه Unknown Sources را در تنظیمات توسعه‌دهنده فعال کنید.\n۳. با کابل USB به خودرو وصل شوید و CarMirror را روی نمایشگر خودرو باز کنید.</string>
-    <string name="safety_footer">فقط برای سرنشینان یا هنگام توقف. همیشه تمرکز خود را روی جاده نگه دارید.</string>
+    <!-- Setup and Help Screen -->
+    <string name="setup_title">راه‌اندازی Android Auto</string>
+    <string name="setup_subtitle">فقط یک بار لازم است و حدود دو دقیقه زمان می‌برد.</string>
+    <string name="setup_step1_title">۱. فعال‌سازی تنظیمات توسعه‌دهنده</string>
+    <string name="setup_step1_body">در تنظیمات Android Auto به پایین بروید و روی Version بزنید. سپس ۱۰ بار روی Version and permission info بزنید و OK را انتخاب کنید.</string>
+    <string name="setup_step1_summary">۱۰ بار روی نسخه در تنظیمات Android Auto بزنید</string>
+    <string name="setup_open_aa_settings">باز کردن تنظیمات Android Auto</string>
+    <string name="setup_step_done">انجام دادم</string>
+    <string name="setup_step2_title">۲. اجازه به منابع ناشناس</string>
+    <string name="setup_step2_summary">منوی ⋮، تنظیمات توسعه‌دهنده، منابع ناشناس</string>
+    <string name="setup_step2_body">در تنظیمات Android Auto روی منوی ⋮ بالا بزنید، Developer settings را باز کنید و Unknown sources را روشن کنید.</string>
+    <string name="setup_step3_title">۳. اتصال با کابل USB</string>
+    <string name="setup_step3_summary">سپس CarMirror را روی نمایشگر خودرو باز کنید</string>
+    <string name="setup_step3_body">گوشی را با کابل USB به خودرو وصل کنید، CarMirror را روی نمایشگر خودرو باز کنید و پیام ایمنی را تأیید کنید.</string>
+    <string name="setup_faq_heading">پرسش‌های رایج</string>
+    <string name="setup_faq1_q">CarMirror روی نمایشگر خودرو دیده نمی‌شود</string>
+    <string name="setup_faq1_a">مطمئن شوید Unknown sources در تنظیمات توسعه‌دهندهٔ Android Auto روشن است. اگر خودرو برنامه‌های آب‌وهوا را نمایش نمی‌دهد، در تنظیمات، جایگاه در خودرو را روی مسیریابی بگذارید و دوباره وصل کنید.</string>
+    <string name="setup_faq2_q">بعضی برنامه‌ها روی نمایشگر خودرو سیاه هستند</string>
+    <string name="setup_faq2_a">برنامه‌هایی که از محافظت DRM سخت‌افزاری استفاده می‌کنند اجازهٔ اشتراک صفحه نمی‌دهند. به‌جای آینهٔ گوشی، همان سرویس را در مرورگر خودرو باز کنید.</string>
+    <string name="setup_faq3_q">با قفل شدن گوشی، نمایش متوقف می‌شود</string>
+    <string name="setup_faq3_a">اندروید با قفل شدن گوشی اشتراک صفحه را قطع می‌کند. گزینهٔ بیدار و کم‌نور را در آینهٔ گوشی روشن کنید تا گوشی قفل نشود و نورش کم بماند.</string>
+
+    <!-- Modal Sheets -->
+    <string name="sheet_send_title">باز کردن در خودرو</string>
+    <string name="sheet_send_field_label">نشانی سایت یا جست‌وجو</string>
+    <string name="sheet_send_paste">چسباندن</string>
+    <string name="sheet_send_pin">سنجاق کردن این سایت</string>
+    <string name="sheet_send_cta">باز کردن در خودرو</string>
+
+    <string name="sheet_pins_title">سایت‌های سنجاق‌شده</string>
+    <string name="sheet_pins_subtitle">برای جابه‌جایی بکشید؛ برای تغییر نام روی آن بزنید.</string>
+    <string name="sheet_pins_remove">حذف %1$s</string>
+    <string name="sheet_pins_move">جابه‌جایی %1$s</string>
+    <string name="sheet_pins_done">انجام شد</string>
+    <string name="sheet_pins_rename_title">تغییر نام سایت</string>
+    <string name="sheet_pins_rename_save">ذخیره</string>
+    <string name="sheet_pins_rename_cancel">انصراف</string>
+
+    <string name="sheet_awake_title">گوشی کم‌نور، نمایشگر خودرو روشن</string>
+    <string name="sheet_awake_body">اگر گوشی قفل شود، اندروید نمایش را قطع می‌کند. CarMirror گوشی را بیدار نگه می‌دارد و نور صفحه‌اش را کم می‌کند، در حالی که نمایشگر خودرو روشن می‌ماند.</string>
+    <string name="sheet_awake_hint">نام این مجوز در اندروید «نمایش روی برنامه‌های دیگر» است.</string>
+    <string name="sheet_awake_illustration">گوشی کم‌نور کنار نمایشگر روشن خودرو</string>
+    <string name="sheet_open_android_settings">باز کردن تنظیمات اندروید</string>
+    <string name="sheet_not_now">فعلاً نه</string>
+
+    <string name="sheet_touch_title">کنترل گوشی از نمایشگر خودرو</string>
+    <string name="sheet_touch_body">لمس و کشیدن روی نمایشگر خودرو به گوشی منتقل می‌شود. این ویژگی اختیاری است و آینه کردن بدون آن هم کار می‌کند.</string>
+    <string name="sheet_touch_bullet1">هرگز محتوای صفحهٔ شما را نمی‌خواند</string>
+    <string name="sheet_touch_bullet2">فقط هنگام آینه کردن فعال است</string>
+    <string name="sheet_touch_bullet3">هر زمان بخواهید از تنظیمات اندروید خاموش می‌شود</string>
+    <string name="sheet_touch_hint">اندروید همین هشدار کلی را برای تمام برنامه‌هایی که از این تنظیم استفاده می‌کنند نشان می‌دهد.</string>
+    <string name="sheet_touch_keep_view_only">فقط تماشا بماند</string>
+    <string name="sheet_touch_blocked_link">اندروید این تنظیم را مسدود کرده است؟</string>
+
+    <string name="sheet_restricted_title">یک مرحلهٔ اضافه در اندروید</string>
+    <string name="sheet_restricted_body">اندروید بعضی تنظیمات را برای برنامه‌های نصب‌شده بیرون از فروشگاه محدود می‌کند. می‌توانید این محدودیت را برای CarMirror بردارید.</string>
+    <string name="sheet_restricted_step1">باز کردن اطلاعات برنامه</string>
+    <string name="sheet_restricted_step2_prefix">روی منوی ⋮ بزنید و </string>
+    <string name="sheet_restricted_step2_bold">Allow restricted settings</string>
+    <string name="sheet_restricted_step3">به اینجا برگردید و دوباره امتحان کنید</string>
+    <string name="sheet_restricted_cta">باز کردن اطلاعات برنامه</string>
+
+    <!-- Safety Footer -->
+    <string name="safety_footer">فقط برای سرنشینان یا هنگام توقف. حواستان به جاده باشد.</string>
 </resources>

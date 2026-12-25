@@ -80,10 +80,11 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
+            var useLightStatusBarIcons by remember { mutableStateOf(isDark) }
 
-            LaunchedEffect(isDark) {
+            LaunchedEffect(isDark, useLightStatusBarIcons) {
                 enableEdgeToEdge(
-                    statusBarStyle = if (isDark) {
+                    statusBarStyle = if (useLightStatusBarIcons) {
                         SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                     } else {
                         SystemBarStyle.light(
@@ -139,6 +140,14 @@ class MainActivity : ComponentActivity() {
                     onOpenAccessibilitySettings = {
                         runCatching { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
                     },
+                    onOpenAndroidAutoSettings = { openAndroidAutoSettings() },
+                    onOpenAppInfo = {
+                        val intent = Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:$packageName")
+                        )
+                        runCatching { startActivity(intent) }
+                    },
                     onOpenUrlOnCar = { url ->
                         app.sessionRepository.sendCommand(BrowserCommand.LoadUrl(url))
                     },
@@ -147,6 +156,12 @@ class MainActivity : ComponentActivity() {
                     },
                     onRemoveBookmark = { url ->
                         scope.launch { app.preferences.removeBookmark(url) }
+                    },
+                    onRenameBookmark = { url, newTitle ->
+                        scope.launch { app.preferences.renameBookmark(url, newTitle) }
+                    },
+                    onReorderBookmarks = { reordered ->
+                        scope.launch { app.preferences.reorderBookmarks(reordered) }
                     },
                     onThemeModeSelected = { mode ->
                         scope.launch { app.preferences.setThemeMode(mode) }
@@ -158,6 +173,9 @@ class MainActivity : ComponentActivity() {
                     onLanguageSelected = { language ->
                         currentLanguage = language
                         applyLanguage(language)
+                    },
+                    onStatusBarContrastChanged = { useLightIcons ->
+                        useLightStatusBarIcons = useLightIcons
                     }
                 )
             }
@@ -179,6 +197,20 @@ class MainActivity : ComponentActivity() {
             MirrorConsentActivity.launch(this)
         } else {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun openAndroidAutoSettings() {
+        val candidates = listOf(
+            Intent("com.google.android.projection.gearhead.SETTINGS").apply {
+                setPackage("com.google.android.projection.gearhead")
+            },
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:com.google.android.projection.gearhead")),
+            Intent(Settings.ACTION_SETTINGS)
+        )
+        for (intent in candidates) {
+            val launched = runCatching { startActivity(intent) }.isSuccess
+            if (launched) return
         }
     }
 

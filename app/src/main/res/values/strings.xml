@@ -16,9 +16,9 @@
     <string name="car_bookmarks_title">Bookmarks</string>
     <string name="car_bookmarks_empty">No bookmarks saved yet</string>
     <string name="car_mirror_waiting_title">Phone Mirroring</string>
-    <string name="car_mirror_waiting_message">Open CarMirror on your phone and tap Start Mirroring.</string>
+    <string name="car_mirror_waiting_message">Open CarMirror on your phone and tap Start mirroring.</string>
     <string name="car_mirror_locked_title">Mirroring Paused</string>
-    <string name="car_mirror_locked_message">Phone locked. Unlock it and tap Start Mirroring to resume.</string>
+    <string name="car_mirror_locked_message">Phone locked. Unlock it and tap Start again to resume.</string>
     <string name="car_switch_to_browser">Switch to Car Browser</string>
 
     <!-- Mirror Foreground Service & Accessibility -->
@@ -26,66 +26,73 @@
     <string name="mirror_notification_title">Mirroring to Android Auto</string>
     <string name="mirror_notification_text">Your phone screen is currently being mirrored.</string>
     <string name="accessibility_service_label">CarMirror Touch Control</string>
-    <string name="accessibility_service_description">Optional. Forwards taps and scrolls from your car touchscreen to your phone while in Phone Mirror mode. No screen content is read or collected.</string>
+    <string name="accessibility_service_description">Optional. Forwards taps and swipes from your car display to your phone while mirroring. Never reads screen content.</string>
 
-    <!-- Navigation Tabs -->
-    <string name="nav_home">Drive</string>
-    <string name="nav_settings">Settings</string>
+    <!-- Home Stage Status -->
+    <string name="stage_chip_off">Not connected</string>
+    <string name="stage_head_off">Plug into your car</string>
+    <string name="stage_sub_off">Use a USB cable. CarMirror will appear in Android Auto.</string>
 
-    <!-- Companion Home: Status & Mode -->
-    <string name="status_connected_unlocked">Connected • Active</string>
-    <string name="status_connected_locked">Connected • Confirm on car display</string>
-    <string name="status_disconnected">Ready to connect</string>
-    <string name="status_disconnected_hint">Plug into your car over USB to project</string>
-    <string name="status_current_url">Now viewing %1$s</string>
+    <string name="stage_chip_waiting">Connected</string>
+    <string name="stage_head_waiting">Confirm on your car</string>
+    <string name="stage_sub_waiting">Accept the safety message on the car display to continue.</string>
 
+    <string name="stage_chip_live">Live on your car</string>
+    <string name="stage_sub_browser">Go ahead and use or lock your phone. This keeps playing.</string>
+
+    <string name="stage_chip_ready">Connected</string>
+    <string name="stage_head_ready">Ready to mirror</string>
+    <string name="stage_sub_ready">Your phone’s screen will show on the car display.</string>
+
+    <string name="stage_head_mirror">Mirroring your phone</string>
+    <string name="stage_sub_mirror">Keep your phone unlocked while you mirror.</string>
+
+    <string name="stage_chip_paused">Needs you</string>
+    <string name="stage_head_paused">Mirroring paused</string>
+    <string name="stage_sub_paused">Your phone was locked, so Android stopped sharing its screen.</string>
+
+    <string name="stage_preview_description">Preview of the car display</string>
+
+    <!-- Mode Switcher -->
+    <string name="mode_group_label">What to show in the car</string>
     <string name="mode_browser">Car Browser</string>
-    <string name="mode_browser_subtitle">Phone stays free</string>
+    <string name="mode_browser_subtitle">Your phone stays free</string>
     <string name="mode_mirror">Phone Mirror</string>
-    <string name="mode_mirror_subtitle">Cast any app</string>
+    <string name="mode_mirror_subtitle">Casts any phone app</string>
 
-    <!-- Companion Home: Screen Mirroring -->
-    <string name="mirror_section_title">Phone Mirror</string>
-    <string name="mirror_start_button">Start Mirroring</string>
-    <string name="mirror_stop_button">Stop Mirroring</string>
-    <string name="mirror_status_active">Mirroring live to car</string>
-    <string name="mirror_status_locked">Paused — phone was locked</string>
-    <string name="mirror_aspect_label">Display Scaling</string>
-    <string name="mirror_aspect_fit">Fit</string>
-    <string name="mirror_aspect_fill">Fill</string>
-    <string name="mirror_pill_dim_on">OLED Dim On</string>
-    <string name="mirror_pill_dim_setup">Enable OLED Dim</string>
-    <string name="mirror_pill_touch_on">Car Touch On</string>
-    <string name="mirror_pill_touch_setup">Enable Car Touch</string>
-
-    <!-- Companion Home: Car Browser -->
-    <string name="browser_section_title">Car Browser</string>
-    <string name="browser_url_placeholder">Enter a link or website…</string>
-    <string name="browser_open_button">Open on Car</string>
-    <string name="browser_save_bookmark">Save bookmark</string>
-    <string name="browser_remove_bookmark">Remove bookmark</string>
+    <!-- Browser Panel -->
     <string name="browser_bookmarks_label">Pinned</string>
     <string name="browser_edit_bookmarks">Edit</string>
-    <string name="browser_done_bookmarks">Done</string>
+    <string name="browser_add_site">Add site</string>
+    <string name="browser_address_prompt">Search or enter a site</string>
 
-    <!-- Companion Settings -->
+    <!-- Mirror Panel -->
+    <string name="mirror_start_button">Start mirroring</string>
+    <string name="mirror_stop_button">Stop mirroring</string>
+    <string name="mirror_start_again_button">Start again</string>
+    <string name="mirror_picture_label">Picture</string>
+    <string name="mirror_aspect_fit">Fit</string>
+    <string name="mirror_aspect_fill">Fill</string>
+    <string name="mirror_awake_title">Keep awake and dim</string>
+    <string name="mirror_awake_sub_on">Won’t lock. Car display stays bright.</string>
+    <string name="mirror_awake_sub_off">Your phone may lock and stop mirroring.</string>
+    <string name="mirror_awake_sub_no_perm">Stops locking from ending the mirror.</string>
+    <string name="mirror_allow_button">Allow</string>
+    <string name="mirror_touch_title">Car touch control</string>
+    <string name="mirror_touch_sub_on">Active. Taps and swipes only.</string>
+    <string name="mirror_touch_sub_off">View only. Tap to set up.</string>
+
+    <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
-    <string name="mirror_keep_awake_title">Keep Awake &amp; Dim Screen</string>
-    <string name="mirror_keep_awake_subtitle">Prevents screen lock and dims phone brightness without darkening the car display.</string>
-    <string name="mirror_overlay_permission_action">Grant Overlay Permission</string>
-    <string name="mirror_touch_title">Car Touch Control</string>
-    <string name="mirror_touch_enabled">Active — control your phone from the car screen</string>
-    <string name="mirror_touch_disabled">View-only — enable Accessibility for car touch</string>
-    <string name="mirror_touch_settings_button">Configure</string>
+    <string name="nav_back">Back</string>
+    <string name="settings_slot_title">Place in the car</string>
+    <string name="settings_slot_subtitle">Android Auto lists CarMirror under this category.</string>
+    <string name="settings_slot_weather_title">Weather (recommended)</string>
+    <string name="settings_slot_weather_sub">Keeps Google Maps, Waze and split screen working.</string>
+    <string name="settings_slot_navigation_title">Navigation</string>
+    <string name="settings_slot_navigation_sub">Use this only if your car hides weather apps.</string>
+    <string name="settings_slot_reconnect">Unplug and reconnect your phone to finish switching.</string>
 
-    <string name="aa_section_title">Android Auto</string>
-    <string name="aa_slot_label">App Category Slot</string>
-    <string name="aa_slot_weather">Weather</string>
-    <string name="aa_slot_navigation">Navigation</string>
-    <string name="aa_slot_weather_hint">Keeps Google Maps or Waze in the main slot and supports split-screen.</string>
-    <string name="aa_slot_navigation_hint">Fallback if your head unit does not list Weather apps. Reconnect after switching.</string>
-
-    <string name="appearance_section_title">Appearance</string>
     <string name="theme_label">Theme</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
@@ -94,8 +101,75 @@
     <string name="language_label">Language</string>
     <string name="language_english">English</string>
     <string name="language_persian">فارسی</string>
+    <string name="settings_setup_help">Setup and help</string>
+    <string name="settings_about">About CarMirror</string>
+    <string name="settings_about_value">Open source</string>
+    <string name="about_description">An open-source Android Auto companion for browsing or mirroring your phone screen while parked or as a passenger.</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="action_close">Close</string>
 
-    <string name="setup_section_title">Setup Guide</string>
-    <string name="setup_steps">1. Open Android Auto settings and tap Version 10 times to unlock Developer settings.\n2. Enable Unknown Sources in Developer settings.\n3. Connect via USB and open CarMirror on your car display.</string>
-    <string name="safety_footer">Intended for passengers or parked use. Always keep your eyes on the road.</string>
+    <!-- Setup and Help Screen -->
+    <string name="setup_title">Set up Android Auto</string>
+    <string name="setup_subtitle">Do this once. It takes about two minutes.</string>
+    <string name="setup_step1_title">1. Unlock developer settings</string>
+    <string name="setup_step1_body">In Android Auto settings, scroll down and tap Version. Then tap Version and permission info 10 times and choose OK.</string>
+    <string name="setup_step1_summary">Tap Version 10 times in Android Auto settings</string>
+    <string name="setup_open_aa_settings">Open Android Auto settings</string>
+    <string name="setup_step_done">I’ve done this</string>
+    <string name="setup_step2_title">2. Allow unknown sources</string>
+    <string name="setup_step2_summary">Menu ⋮, Developer settings, Unknown sources</string>
+    <string name="setup_step2_body">In Android Auto settings, tap the menu ⋮ in the top corner, open Developer settings, and turn on Unknown sources.</string>
+    <string name="setup_step3_title">3. Plug in with USB</string>
+    <string name="setup_step3_summary">Then open CarMirror on the car display</string>
+    <string name="setup_step3_body">Connect your phone to your car with a USB cable, open CarMirror on the car display, and confirm the safety notice.</string>
+    <string name="setup_faq_heading">Common questions</string>
+    <string name="setup_faq1_q">CarMirror isn’t on the car display</string>
+    <string name="setup_faq1_a">Make sure Unknown sources is enabled in Android Auto Developer settings. If your head unit hides Weather apps, switch Place in the car to Navigation in Settings and reconnect USB.</string>
+    <string name="setup_faq2_q">Some apps are black on the car display</string>
+    <string name="setup_faq2_a">Streaming apps that use hardware DRM block screen capture in Android. Try opening the service in Car Browser instead of Phone Mirror.</string>
+    <string name="setup_faq3_q">Mirroring stops when my phone locks</string>
+    <string name="setup_faq3_a">Android stops screen sharing whenever a device locks. Turn on Keep awake and dim in Phone Mirror so your phone stays unlocked with a low screen brightness.</string>
+
+    <!-- Modal Sheets -->
+    <string name="sheet_send_title">Open on your car</string>
+    <string name="sheet_send_field_label">Site or search</string>
+    <string name="sheet_send_paste">Paste</string>
+    <string name="sheet_send_pin">Pin this site</string>
+    <string name="sheet_send_cta">Open in car</string>
+
+    <string name="sheet_pins_title">Pinned sites</string>
+    <string name="sheet_pins_subtitle">Drag to reorder. Tap a name to rename it.</string>
+    <string name="sheet_pins_remove">Remove %1$s</string>
+    <string name="sheet_pins_move">Move %1$s</string>
+    <string name="sheet_pins_done">Done</string>
+    <string name="sheet_pins_rename_title">Rename site</string>
+    <string name="sheet_pins_rename_save">Save</string>
+    <string name="sheet_pins_rename_cancel">Cancel</string>
+
+    <string name="sheet_awake_title">Dim the phone, not the car</string>
+    <string name="sheet_awake_body">If your phone locks, Android ends mirroring. CarMirror can keep it awake and turn its screen down low. The car display stays bright.</string>
+    <string name="sheet_awake_hint">Android calls this permission “Display over other apps”.</string>
+    <string name="sheet_awake_illustration">A dimmed phone next to a bright car display</string>
+    <string name="sheet_open_android_settings">Open Android settings</string>
+    <string name="sheet_not_now">Not now</string>
+
+    <string name="sheet_touch_title">Use your phone from the car display</string>
+    <string name="sheet_touch_body">Taps and swipes on the car display are passed to your phone. This is optional. Mirroring works without it.</string>
+    <string name="sheet_touch_bullet1">Never reads what’s on your screen</string>
+    <string name="sheet_touch_bullet2">Works only while you mirror</string>
+    <string name="sheet_touch_bullet3">Turn it off any time in Android settings</string>
+    <string name="sheet_touch_hint">Android shows the same broad warning for every app that uses this setting.</string>
+    <string name="sheet_touch_keep_view_only">Keep view only</string>
+    <string name="sheet_touch_blocked_link">Android blocked the setting?</string>
+
+    <string name="sheet_restricted_title">One extra step from Android</string>
+    <string name="sheet_restricted_body">Android limits some settings for apps installed outside an app store. You can lift that for CarMirror.</string>
+    <string name="sheet_restricted_step1">Open app info</string>
+    <string name="sheet_restricted_step2_prefix">Tap the menu ⋮, then </string>
+    <string name="sheet_restricted_step2_bold">Allow restricted settings</string>
+    <string name="sheet_restricted_step3">Come back here and try again</string>
+    <string name="sheet_restricted_cta">Open app info</string>
+
+    <!-- Safety Footer -->
+    <string name="safety_footer">For passengers or parked use only. Keep your eyes on the road.</string>
 </resources>

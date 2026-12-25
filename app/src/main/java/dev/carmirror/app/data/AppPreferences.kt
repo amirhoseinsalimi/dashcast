@@ -93,6 +93,25 @@ class AppPreferences(
         }
     }
 
+    suspend fun renameBookmark(url: String, newTitle: String) {
+        val cleaned = newTitle.trim()
+        if (cleaned.isEmpty()) return
+        dataStore.edit { prefs ->
+            val current = prefs[KEY_BOOKMARKS]?.let(::decodeBookmarks) ?: DEFAULT_BOOKMARKS
+            val updated = current.map { bookmark ->
+                if (bookmark.url == url) bookmark.copy(title = cleaned) else bookmark
+            }
+            prefs[KEY_BOOKMARKS] = encodeBookmarks(updated)
+        }
+    }
+
+    suspend fun reorderBookmarks(reordered: List<Bookmark>) {
+        if (reordered.isEmpty()) return
+        dataStore.edit { prefs ->
+            prefs[KEY_BOOKMARKS] = encodeBookmarks(reordered.take(MAX_BOOKMARKS))
+        }
+    }
+
     companion object {
         const val DEFAULT_HOME_URL = "https://m.youtube.com"
         private const val MAX_BOOKMARKS = 12
