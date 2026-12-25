@@ -67,4 +67,4 @@ It is designed for sideloading and personal use. Nothing needs to be installed o
 ## 6. Release & Contribution Standards
 - Commit history follows **Conventional Commits** (`feat`, `fix`, `docs`, `refactor`, `build`, `chore`).
 - Versioning follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`).
-- Every GitHub release page and changelog entry must include the driving safety and experimental-software disclaimer prominently near the top.
+- Every GitHub release page and changelog entry must include the driving safety and user-responsibility disclaimer prominently near the top.

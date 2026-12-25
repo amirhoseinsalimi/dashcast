@@ -6,9 +6,9 @@ Open-source **Car Browser** and **Phone Mirror** for Android Auto — built for 
 [![How It Works](https://img.shields.io/badge/Docs-Architecture-53565E)](ARCHITECTURE.md)
 
 > [!CAUTION]
-> **Drive Safely — Experimental Software**
+> **Drive Safely — Use Responsibly**
 >
-> DashCast was created as an experimental project. **Never watch video or interact with distracting content while driving.** This app is intended strictly for **passengers or parked use only**. You are solely responsible for your driving, your passengers' safety, and complying with all local traffic laws.
+> DashCast is an independent open-source project provided as-is and is not affiliated with Google or Android Auto. **Never watch video or interact with distracting content while driving.** This app is intended strictly for **passengers or parked use only**. You are solely responsible for your driving, your passengers' safety, and complying with all local traffic laws.
 
 ---
 
