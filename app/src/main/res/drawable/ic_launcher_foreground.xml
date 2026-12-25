@@ -4,13 +4,18 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="0.52"
-        android:scaleY="0.52"
-        android:translateX="25.92"
-        android:translateY="25.92">
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M20,24h68c4.42,0 8,3.58 8,8v40c0,4.42 -3.58,8 -8,8H20c-4.42,0 -8,-3.58 -8,-8V32c0,-4.42 3.58,-8 8,-8zM20,32v40h68V32H20zM46,42l22,10 -22,10V42zM36,86h36v6H36v-6z" />
-    </group>
+    <!-- High-beam D lamp housing -->
+    <path
+        android:fillColor="#201500"
+        android:pathData="M55,33h4a21,21 0 0,1 0,42h-4a4,4 0 0,1 -4,-4V37a4,4 0 0,1 4,-4z" />
+    <!-- Three blue casting dashes -->
+    <path
+        android:fillColor="#1F4FD8"
+        android:pathData="M30,36h12a4,4 0 0,1 0,8H30a4,4 0 0,1 0,-8z" />
+    <path
+        android:fillColor="#1F4FD8"
+        android:pathData="M30,50h12a4,4 0 0,1 0,8H30a4,4 0 0,1 0,-8z" />
+    <path
+        android:fillColor="#1F4FD8"
+        android:pathData="M30,64h12a4,4 0 0,1 0,8H30a4,4 0 0,1 0,-8z" />
 </vector>
