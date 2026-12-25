@@ -51,9 +51,9 @@ It is designed for sideloading and personal use. Nothing needs to be installed o
 - **Themes:** Supports **Light**, **Dark**, and **System** (default) modes on the phone, while respecting Android Auto's automatic day/night theming on the car display.
 
 ### 4.2 Internationalization (i18n)
-- Ships with **English** (default) and **Persian (`fa`)** with full right-to-left (RTL) layout support.
-- Includes an in-app language switcher backed by Android's per-app language preferences.
-- All user-facing strings are externalized in standard Android XML resources (`res/values/strings.xml`, `res/values-fa/strings.xml`) so additional languages can be contributed without code changes.
+- Ships with **English (US)** (default), **English (UK)**, **French**, **Spanish**, **German**, **Dutch**, **Italian**, **Ukrainian**, **Arabic (RTL)**, and **Persian (RTL)**.
+- Includes an in-app language switcher backed by Android's per-app language preferences (`LocaleManager`).
+- All user-facing strings are externalized in standard Android XML resources (`res/values-<locale>/strings.xml`) so additional languages can be contributed without code changes.
 
 ---
 

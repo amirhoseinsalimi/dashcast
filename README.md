@@ -22,11 +22,11 @@ Nothing needs to be installed on your car — DashCast runs entirely on your pho
 
 ## Screenshots
 
-Browse captures in the **[`screenshots/`](screenshots/)** folder.
+Browse all 8 captures in the **[`screenshots/`](screenshots/)** folder.
 
-<p align="center">
-  <img src="screenshots/home-browser.png" alt="DashCast Home — Car Browser" width="280" />
-</p>
+| Live on Android Auto | Phone Mirror (Light) | Settings |
+| :---: | :---: | :---: |
+| <img src="screenshots/home-connected.png" alt="Live on Android Auto" width="240" /> | <img src="screenshots/home-light.png" alt="Phone Mirror (Light)" width="240" /> | <img src="screenshots/settings.png" alt="Settings" width="240" /> |
 
 ---
 
@@ -36,7 +36,7 @@ Browse captures in the **[`screenshots/`](screenshots/)** folder.
 - **Car Browser (Phone Stays Free):** Runs an independent Chromium browser on a private virtual display projected to your car. Use or lock your phone freely while playback continues, send links or searches from your phone, and manage pinned sites.
 - **Phone Mirror (Cast Any App):** Mirrors your phone screen to Android Auto with smooth **Fit / Fill** OpenGL scaling, optional **Keep awake and dim** (prevents screen lock while dimming your phone screen without darkening the car display), and optional **Car touch control**.
 - **Works Alongside Navigation:** Uses Android Auto's **Weather** category by default so Google Maps, Waze, and split-screen keep working, with a **Navigation** fallback toggle in Settings if your car hides weather apps.
-- **Themes & Languages:** Supports **System**, **Light**, and **Dark** themes, plus **English** and **Persian (`فارسی`)** with full RTL layout support.
+- **Themes & Languages:** Supports **System**, **Light**, and **Dark** themes, plus **10 languages**: English (US & UK), French, Spanish, German, Dutch, Italian, Ukrainian, Arabic (RTL), and Persian (RTL).
 - **Zero-Permission Debug Logs:** Records filterable local `.jsonl` logs (with automatic URL query redaction) in **Settings → Debug logs** so you or an AI agent can trace device-specific issues easily.
 
 ---
