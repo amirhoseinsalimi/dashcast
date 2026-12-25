@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+import java.util.Properties
 import org.gradle.testing.jacoco.tasks.JacocoReport
 
 plugins {
@@ -30,17 +32,51 @@ android {
         }
     }
 
+    val keystoreProps = Properties().apply {
+        val file = rootProject.file("keystore.properties")
+        if (file.isFile) {
+            file.inputStream().use(::load)
+        }
+    }
+    val releaseStorePath = System.getenv("DASHCAST_KEYSTORE_PATH")
+        ?: keystoreProps.getProperty("storeFile")
+    val releaseStorePassword = System.getenv("DASHCAST_KEYSTORE_PASSWORD")
+        ?: keystoreProps.getProperty("storePassword")
+    val releaseKeyAlias = System.getenv("DASHCAST_KEY_ALIAS")
+        ?: keystoreProps.getProperty("keyAlias")
+    val releaseKeyPassword = System.getenv("DASHCAST_KEY_PASSWORD")
+        ?: keystoreProps.getProperty("keyPassword")
+    val hasReleaseSigning = !releaseStorePath.isNullOrBlank() &&
+        !releaseStorePassword.isNullOrBlank() &&
+        !releaseKeyAlias.isNullOrBlank() &&
+        !releaseKeyPassword.isNullOrBlank()
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseStorePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         debug {
             enableUnitTestCoverage = true
             enableAndroidTestCoverage = true
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
@@ -107,6 +143,33 @@ tasks.register<JacocoReport>("jacocoMergedReport") {
             )
         }
     )
+}
+
+tasks.register("generateReleaseChecksums") {
+    group = "distribution"
+    description = "Generates SHA256SUMS.txt for release APK outputs."
+    dependsOn("assembleRelease")
+    doLast {
+        val apkDir = layout.buildDirectory.dir("outputs/apk/release").get().asFile
+        val apks = apkDir.listFiles { file -> file.isFile && file.extension == "apk" }
+            ?.sortedBy { it.name }
+            .orEmpty()
+        require(apks.isNotEmpty()) { "No release APK found in $apkDir" }
+        val lines = apks.map { apk ->
+            val digest = MessageDigest.getInstance("SHA-256")
+            apk.inputStream().use { input ->
+                val buffer = ByteArray(8192)
+                var read = input.read(buffer)
+                while (read > 0) {
+                    digest.update(buffer, 0, read)
+                    read = input.read(buffer)
+                }
+            }
+            val hex = digest.digest().joinToString("") { "%02x".format(it) }
+            "$hex  ${apk.name}"
+        }
+        apkDir.resolve("SHA256SUMS.txt").writeText(lines.joinToString("\n") + "\n")
+    }
 }
 
 dependencies {

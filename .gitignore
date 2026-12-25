@@ -15,6 +15,7 @@ captures/
 # Signing & Secrets
 *.jks
 *.keystore
+keystore.properties
 
 # OS
 .DS_Store
