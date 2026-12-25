@@ -730,7 +730,8 @@ fun RestrictedSettingsSheet(
             NumberedStepRow(number = "2") {
                 Text(
                     text = buildAnnotatedString {
-                        append(step2Prefix)
+                        append(step2Prefix.trimEnd())
+                        append(' ')
                         withStyle(SpanStyle(fontWeight = FontWeight(650))) {
                             append(step2Bold)
                         }

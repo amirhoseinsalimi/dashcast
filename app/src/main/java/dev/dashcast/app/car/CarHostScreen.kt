@@ -53,6 +53,7 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
 
     private var activeSurfaceContainer: SurfaceContainer? = null
     private var browserSurfaceAttached = false
+    private var lastTemplateKind: String = ""
 
     // Debounced scroll accumulator for smooth AccessibilityService swipe gestures in Mirror mode
     private var pendingScrollDx = 0f
@@ -165,6 +166,12 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
         }
 
         lifecycleScope.launch {
+            app.preferences.wheelButtonMode.collect { mode ->
+                browserRenderer.setWheelButtonMode(mode)
+            }
+        }
+
+        lifecycleScope.launch {
             repository.commands.collect { command ->
                 when (command) {
                     is BrowserCommand.LoadUrl -> browserRenderer.loadUrl(command.url)
@@ -189,6 +196,16 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
     override fun onGetTemplate(): Template {
         val mode = repository.activeMode.value
         val mirrorState = repository.mirrorState.value
+
+        val kind = when {
+            mode == CarMode.MIRROR && mirrorState != MirrorState.ACTIVE -> "MIRROR_WAITING_${mirrorState.name}"
+            mode == CarMode.BROWSER -> "BROWSER"
+            else -> "MIRROR"
+        }
+        if (kind != lastTemplateKind) {
+            lastTemplateKind = kind
+            DashCastLogger.i(LogCategory.CAR, "template_rendered", mapOf("kind" to kind))
+        }
 
         if (mode == CarMode.MIRROR && mirrorState != MirrorState.ACTIVE) {
             return buildMirrorWaitingTemplate(mirrorState)

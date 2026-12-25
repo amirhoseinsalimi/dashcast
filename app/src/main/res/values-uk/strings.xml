@@ -31,6 +31,7 @@
     <string name="mirror_notification_text">Екран вашого телефону транслюється на дисплей авто.</string>
     <string name="accessibility_service_label">Сенсорне керування DashCast</string>
     <string name="accessibility_service_description">Необов’язково. Передає дотики й свайпи з екрана авто на телефон під час показу. Ніколи не читає вміст екрана.</string>
+    <string name="media_listener_service_label">Керування медіа з керма DashCast</string>
 
     <!-- Home Stage Status -->
     <string name="stage_chip_off">Не під’єднано</string>
@@ -96,6 +97,17 @@
     <string name="settings_slot_navigation_title">Навігація</string>
     <string name="settings_slot_navigation_sub">Лише якщо ваше авто приховує погодні застосунки.</string>
     <string name="settings_slot_reconnect">Від’єднайте та під’єднайте телефон знову, щоб завершити.</string>
+
+    <string name="settings_wheel_title">Кнопки Далі / Назад на кермі</string>
+    <string name="settings_wheel_subtitle">Оберіть дію кнопок наступного та попереднього треку під час відтворення.</string>
+    <string name="settings_wheel_track_title">Наступний / попередній трек</string>
+    <string name="settings_wheel_track_sub">Стандартно — перемикає на наступне або попереднє відео чи пісню.</string>
+    <string name="settings_wheel_seek_title">Перемотування ±10 секунд</string>
+    <string name="settings_wheel_seek_sub">Перемотує на 10 секунд вперед або назад у браузері авто та медіа-застосунках.</string>
+    <string name="settings_wheel_perm_title">Увімкнути для всіх медіа-застосунків</string>
+    <string name="settings_wheel_perm_body">Браузер авто працює одразу. Надайте доступ до сповіщень для YouTube, Spotify та інших застосунків.</string>
+    <string name="settings_wheel_perm_granted">Активно для браузера авто та всіх медіа-застосунків.</string>
+    <string name="settings_wheel_perm_button">Дозволити доступ до сповіщень</string>
 
     <string name="theme_label">Тема</string>
     <string name="theme_system">Системна</string>

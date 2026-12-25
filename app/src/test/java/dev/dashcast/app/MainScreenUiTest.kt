@@ -22,6 +22,7 @@ import dev.dashcast.app.data.CarConnectionState
 import dev.dashcast.app.data.CarMode
 import dev.dashcast.app.data.MirrorState
 import dev.dashcast.app.data.ThemeMode
+import dev.dashcast.app.data.WheelButtonMode
 import dev.dashcast.app.ui.AppLanguage
 import dev.dashcast.app.ui.MainScreen
 import dev.dashcast.app.ui.resolveSiteOrSearchUrl
@@ -58,6 +59,8 @@ class MainScreenUiTest {
         var reorderedBookmarks: List<Bookmark>? = null
         var selectedTheme: ThemeMode? = null
         var selectedSlot: CarCategorySlot? = null
+        var wheelModeState by mutableStateOf(WheelButtonMode.TRACK_SKIP)
+        var openedNotificationAccess = false
         var selectedLanguage: AppLanguage? = null
         var debugLoggingToggled: Boolean? = null
         var logsShared = false
@@ -80,6 +83,8 @@ class MainScreenUiTest {
                     bookmarks = bookmarksState,
                     themeMode = ThemeMode.LIGHT,
                     categorySlot = CarCategorySlot.WEATHER,
+                    wheelButtonMode = wheelModeState,
+                    hasNotificationAccess = false,
                     currentLanguage = AppLanguage.ENGLISH_US,
                     onModeSelected = { modeState = it },
                     onStartMirroring = { startMirrorClicked = true },
@@ -105,6 +110,8 @@ class MainScreenUiTest {
                     onReorderBookmarks = { reorderedBookmarks = it },
                     onThemeModeSelected = { selectedTheme = it },
                     onCategorySlotSelected = { selectedSlot = it },
+                    onWheelButtonModeSelected = { wheelModeState = it },
+                    onOpenNotificationAccessSettings = { openedNotificationAccess = true },
                     onLanguageSelected = { selectedLanguage = it }
                 )
             }
@@ -204,6 +211,13 @@ class MainScreenUiTest {
         composeRule.onNodeWithText("Unplug and reconnect your phone to finish switching.")
             .performScrollTo()
             .assertIsDisplayed()
+
+        // Switch Steering wheel Next / Prev -> Seek ±10 seconds shows notification access prompt
+        composeRule.onNodeWithText("Seek ±10 seconds").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals(WheelButtonMode.SEEK_10S, wheelModeState)
+        composeRule.onNodeWithText("Allow notification access").performScrollTo().performClick()
+        assertTrue(openedNotificationAccess)
 
         // Select Dark theme
         composeRule.onNodeWithText("Dark").performScrollTo().performClick()

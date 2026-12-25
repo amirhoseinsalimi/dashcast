@@ -31,6 +31,7 @@
     <string name="mirror_notification_text">Dein Handybildschirm wird gerade gespiegelt.</string>
     <string name="accessibility_service_label">DashCast Touch-Steuerung</string>
     <string name="accessibility_service_description">Optional. Leitet Tippen und Wischen vom Autodisplay während der Spiegelung weiter. Liest niemals Bildschirminhalte.</string>
+    <string name="media_listener_service_label">DashCast Lenkrad-Mediensteuerung</string>
 
     <!-- Home Stage Status -->
     <string name="stage_chip_off">Nicht verbunden</string>
@@ -96,6 +97,17 @@
     <string name="settings_slot_navigation_title">Navigation</string>
     <string name="settings_slot_navigation_sub">Nur nutzen, wenn dein Auto Wetter-Apps ausblendet.</string>
     <string name="settings_slot_reconnect">Handy trennen und neu verbinden, um zu wechseln.</string>
+
+    <string name="settings_wheel_title">Lenkradtasten Weiter / Zurück</string>
+    <string name="settings_wheel_subtitle">Wähle aus, was die Weiter- und Zurück-Tasten am Lenkrad bei der Wiedergabe tun.</string>
+    <string name="settings_wheel_track_title">Nächster / vorheriger Titel</string>
+    <string name="settings_wheel_track_sub">Standardverhalten — springt zum nächsten oder vorherigen Video bzw. Song.</string>
+    <string name="settings_wheel_seek_title">±10 Sekunden spulen</string>
+    <string name="settings_wheel_seek_sub">Springt 10 Sekunden vor oder zurück im Auto-Browser und in aktiven Medien-Apps.</string>
+    <string name="settings_wheel_perm_title">Für alle Medien-Apps aktivieren</string>
+    <string name="settings_wheel_perm_body">Der Auto-Browser funktioniert sofort. Gewähre Benachrichtigungszugriff, damit DashCast auch in YouTube, Spotify usw. ±10s spulen kann.</string>
+    <string name="settings_wheel_perm_granted">Aktiv für Auto-Browser und alle Medien-Apps.</string>
+    <string name="settings_wheel_perm_button">Benachrichtigungszugriff erlauben</string>
 
     <string name="theme_label">Design</string>
     <string name="theme_system">System</string>

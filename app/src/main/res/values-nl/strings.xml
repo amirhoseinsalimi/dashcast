@@ -31,6 +31,7 @@
     <string name="mirror_notification_text">Je telefoonscherm wordt nu gespiegeld.</string>
     <string name="accessibility_service_label">DashCast aanraakbediening</string>
     <string name="accessibility_service_description">Optioneel. Stuurt tikken en vegen vanaf je autoscherm door tijdens spiegelen. Leest nooit scherminhoud.</string>
+    <string name="media_listener_service_label">DashCast stuurwiel-mediabediening</string>
 
     <!-- Home Stage Status -->
     <string name="stage_chip_off">Niet verbonden</string>
@@ -96,6 +97,17 @@
     <string name="settings_slot_navigation_title">Navigatie</string>
     <string name="settings_slot_navigation_sub">Gebruik dit alleen als je auto weer-apps verbergt.</string>
     <string name="settings_slot_reconnect">Koppel je telefoon los en sluit opnieuw aan om te wisselen.</string>
+
+    <string name="settings_wheel_title">Stuurknoppen Volgende / Vorige</string>
+    <string name="settings_wheel_subtitle">Kies wat de knoppen voor volgend en vorig nummer doen tijdens afspelen.</string>
+    <string name="settings_wheel_track_title">Volgend / vorig nummer</string>
+    <string name="settings_wheel_track_sub">Standaardgedrag — gaat naar de volgende of vorige video of track.</string>
+    <string name="settings_wheel_seek_title">±10 seconden spoelen</string>
+    <string name="settings_wheel_seek_sub">Springt 10 seconden vooruit of terug in de autobrowser en actieve media-apps.</string>
+    <string name="settings_wheel_perm_title">Inschakelen voor alle media-apps</string>
+    <string name="settings_wheel_perm_body">De autobrowser werkt direct. Geef meldingstoegang om ook ±10s te spoelen in YouTube, Spotify en andere apps.</string>
+    <string name="settings_wheel_perm_granted">Actief voor autobrowser en alle media-apps.</string>
+    <string name="settings_wheel_perm_button">Meldingstoegang toestaan</string>
 
     <string name="theme_label">Thema</string>
     <string name="theme_system">Systeem</string>

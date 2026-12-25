@@ -31,6 +31,7 @@
     <string name="mirror_notification_text">L’écran de votre téléphone est en cours de diffusion.</string>
     <string name="accessibility_service_label">Contrôle tactile DashCast</string>
     <string name="accessibility_service_description">Optionnel. Transmet les touchers et glissements de l’écran voiture au téléphone pendant la diffusion. Ne lit jamais le contenu de l’écran.</string>
+    <string name="media_listener_service_label">Contrôle média au volant DashCast</string>
 
     <!-- Home Stage Status -->
     <string name="stage_chip_off">Non connecté</string>
@@ -96,6 +97,17 @@
     <string name="settings_slot_navigation_title">Navigation</string>
     <string name="settings_slot_navigation_sub">À utiliser uniquement si votre voiture masque les applis météo.</string>
     <string name="settings_slot_reconnect">Débranchez puis rebranchez votre téléphone pour terminer.</string>
+
+    <string name="settings_wheel_title">Boutons Suivant / Précédent au volant</string>
+    <string name="settings_wheel_subtitle">Choisissez l’action des boutons piste suivante et précédente pendant la lecture.</string>
+    <string name="settings_wheel_track_title">Piste suivante / précédente</string>
+    <string name="settings_wheel_track_sub">Comportement standard — passe à la vidéo ou au morceau suivant/précédent.</string>
+    <string name="settings_wheel_seek_title">Avance / retour ±10 s</string>
+    <string name="settings_wheel_seek_sub">Avance ou recule de 10 secondes dans le navigateur voiture et les applis média.</string>
+    <string name="settings_wheel_perm_title">Activer pour toutes les applis média</string>
+    <string name="settings_wheel_perm_body">Le navigateur voiture fonctionne immédiatement. Autorisez l’accès aux notifications pour YouTube, Spotify et autres applis.</string>
+    <string name="settings_wheel_perm_granted">Actif pour le navigateur voiture et toutes les applis média.</string>
+    <string name="settings_wheel_perm_button">Autoriser l’accès aux notifications</string>
 
     <string name="theme_label">Thème</string>
     <string name="theme_system">Système</string>

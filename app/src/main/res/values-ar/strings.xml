@@ -31,6 +31,7 @@
     <string name="mirror_notification_text">يتم عرض شاشة هاتفك حالياً على شاشة السيارة.</string>
     <string name="accessibility_service_label">التحكم باللمس DashCast</string>
     <string name="accessibility_service_description">اختياري. ينقل النقرات والسحب من شاشة السيارة إلى هاتفك أثناء العرض. لا يقرأ محتوى الشاشة أبداً.</string>
+    <string name="media_listener_service_label">التحكم بالوسائط من عجلة القيادة DashCast</string>
 
     <!-- Home Stage Status -->
     <string name="stage_chip_off">غير متصل</string>
@@ -96,6 +97,17 @@
     <string name="settings_slot_navigation_title">الملاحة</string>
     <string name="settings_slot_navigation_sub">استخدمه فقط إذا كانت سيارتك تخفي تطبيقات الطقس.</string>
     <string name="settings_slot_reconnect">افصل الهاتف وأعد توصيله لإتمام التبديل.</string>
+
+    <string name="settings_wheel_title">أزرار التالي / السابق في المقود</string>
+    <string name="settings_wheel_subtitle">اختر وظيفة أزرار التالي والسابق على عجلة القيادة أثناء التشغيل.</string>
+    <string name="settings_wheel_track_title">المقطع التالي / السابق</string>
+    <string name="settings_wheel_track_sub">السلوك القياسي — ينتقل إلى الفيديو أو الأغنية التالية أو السابقة.</string>
+    <string name="settings_wheel_seek_title">تقديم / ترجيع ±10 ثوانٍ</string>
+    <string name="settings_wheel_seek_sub">يقفز 10 ثوانٍ للأمام أو الخلف في متصفح السيارة وتطبيقات الوسائط.</string>
+    <string name="settings_wheel_perm_title">تفعيل لجميع تطبيقات الوسائط</string>
+    <string name="settings_wheel_perm_body">يعمل متصفح السيارة فوراً. امنح إذن الوصول إلى الإشعارات لدعم YouTube وSpotify وغيرها.</string>
+    <string name="settings_wheel_perm_granted">نشط لمتصفح السيارة وجميع تطبيقات الوسائط.</string>
+    <string name="settings_wheel_perm_button">السماح بالوصول للإشعارات</string>
 
     <string name="theme_label">المظهر</string>
     <string name="theme_system">النظام</string>

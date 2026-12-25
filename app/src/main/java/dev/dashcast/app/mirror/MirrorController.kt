@@ -16,6 +16,7 @@ class MirrorController(
     private var engine: MirrorRendererEngine? = null
     private var activeMode: CarMode = CarMode.BROWSER
     private var aspectMode: AspectMode = AspectMode.FIT
+    private var carSurfaceSize: Pair<Int, Int>? = null
 
     private fun getOrCreateEngine(): MirrorRendererEngine {
         synchronized(lock) {
@@ -29,12 +30,18 @@ class MirrorController(
 
     fun attachCarSurface(surface: Surface, width: Int, height: Int) {
         if (!surface.isValid || width <= 0 || height <= 0) return
+        synchronized(lock) { carSurfaceSize = width to height }
         getOrCreateEngine().attachOutputSurface(surface, width, height)
     }
 
     fun detachCarSurface() {
-        synchronized(lock) { engine }?.detachOutputSurface()
+        synchronized(lock) {
+            carSurfaceSize = null
+            engine
+        }?.detachOutputSurface()
     }
+
+    fun currentCarSurfaceSize(): Pair<Int, Int>? = synchronized(lock) { carSurfaceSize }
 
     fun acquireBrowserInputSurface(width: Int, height: Int): Surface? {
         return getOrCreateEngine().acquireInputSurface(CarMode.BROWSER, width, height)
@@ -44,16 +51,30 @@ class MirrorController(
         synchronized(lock) { engine }?.releaseInputSurface(CarMode.BROWSER)
     }
 
-    fun acquireMirrorInputSurface(width: Int, height: Int): Surface? {
-        return getOrCreateEngine().acquireInputSurface(CarMode.MIRROR, width, height)
+    fun acquireMirrorInputSurface(
+        width: Int,
+        height: Int,
+        physicalWidth: Int = width,
+        physicalHeight: Int = height
+    ): Surface? {
+        val currentEngine = getOrCreateEngine()
+        currentEngine.setMirrorPhysicalSize(physicalWidth, physicalHeight)
+        return currentEngine.acquireInputSurface(CarMode.MIRROR, width, height)
     }
 
     fun releaseMirrorInputSurface() {
         synchronized(lock) { engine }?.releaseInputSurface(CarMode.MIRROR)
     }
 
-    fun updateMirrorSourceSize(width: Int, height: Int) {
-        synchronized(lock) { engine }?.updateSourceSize(CarMode.MIRROR, width, height)
+    fun updateMirrorSourceSize(
+        width: Int,
+        height: Int,
+        physicalWidth: Int = width,
+        physicalHeight: Int = height
+    ) {
+        val currentEngine = synchronized(lock) { engine } ?: return
+        currentEngine.setMirrorPhysicalSize(physicalWidth, physicalHeight)
+        currentEngine.updateSourceSize(CarMode.MIRROR, width, height)
     }
 
     fun setActiveMode(mode: CarMode) {

@@ -10,6 +10,7 @@ import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
 import dev.dashcast.app.data.AspectMode
@@ -32,6 +33,7 @@ interface MirrorRendererEngine {
     fun acquireInputSurface(channel: CarMode, width: Int, height: Int): Surface?
     fun releaseInputSurface(channel: CarMode)
     fun updateSourceSize(channel: CarMode, width: Int, height: Int)
+    fun setMirrorPhysicalSize(width: Int, height: Int) {}
     fun setActiveChannel(channel: CarMode)
     fun setAspectMode(mode: AspectMode)
     fun attachOutputSurface(surface: Surface, width: Int, height: Int)
@@ -43,8 +45,12 @@ interface MirrorRendererEngine {
  * Single-producer OpenGL ES 2.0 compositor for Android Auto's Surface.
  *
  * Owns one EGL window surface per Android Auto SurfaceContainer and composites two
- * independent OES SurfaceTexture inputs (Car Browser and Phone Mirror). Switching modes
- * only selects which texture is drawn, eliminating BufferQueue producer handoff errors.
+ * independent OES SurfaceTexture inputs (Car Browser and Phone Mirror).
+ *
+ * Always drains incoming SurfaceTexture buffers immediately so SurfaceFlinger's
+ * MediaProjection VirtualDisplay never stalls on backpressure, while pacing output
+ * draws (30 FPS in Mirror mode, 60 FPS in Browser mode) and monitoring eglSwapBuffers
+ * health so slow or dead car surfaces can never freeze the phone.
  */
 class EglMirrorRenderer : MirrorRendererEngine {
 
@@ -66,6 +72,7 @@ class EglMirrorRenderer : MirrorRendererEngine {
     private var eglConfig: EGLConfig? = null
     private var pbufferSurface: EGLSurface = EGL14.EGL_NO_SURFACE
     private var outputEglSurface: EGLSurface = EGL14.EGL_NO_SURFACE
+    private var currentBoundSurface: EGLSurface = EGL14.EGL_NO_SURFACE
 
     private var programId = 0
     private var positionHandle = 0
@@ -81,8 +88,30 @@ class EglMirrorRenderer : MirrorRendererEngine {
     private var activeChannel: CarMode = CarMode.BROWSER
     private var destWidth = 0
     private var destHeight = 0
+    private var mirrorPhysicalWidth = 0
+    private var mirrorPhysicalHeight = 0
     private var aspectMode = AspectMode.FIT
     private var released = false
+
+    // Frame pacing and health telemetry (accessed exclusively on glThread)
+    private var lastDrawNanos = 0L
+    private var deferredDrawScheduled = false
+    private var statsWindowStartMs = 0L
+    private var statsFramesIn = 0L
+    private var statsFramesDrawn = 0L
+    private var statsFramesDropped = 0L
+    private var statsSwapErrors = 0L
+    private var statsTotalSwapMs = 0L
+    private var statsMaxSwapMs = 0L
+    private var lastFrameErrorLogMs = 0L
+    private var lastSlowSwapLogMs = 0L
+
+    private val deferredDrawRunnable = Runnable {
+        deferredDrawScheduled = false
+        if (!released && outputEglSurface != EGL14.EGL_NO_SURFACE) {
+            drawActiveChannelLocked()
+        }
+    }
 
     private val currentMappingRef = AtomicReference<ViewportMapping?>(null)
 
@@ -150,7 +179,7 @@ class EglMirrorRenderer : MirrorRendererEngine {
             }
         }
 
-        latch.await(3, TimeUnit.SECONDS)
+        awaitLatch(latch, LATCH_TIMEOUT_MS, "acquireInputSurface_${channel.name}")
         return result
     }
 
@@ -159,31 +188,57 @@ class EglMirrorRenderer : MirrorRendererEngine {
         glHandler.post {
             try {
                 val state = channels.getValue(channel)
+                val hadSurface = state.surfaceTexture != null || state.inputSurface != null
                 releaseChannelLocked(state)
                 if (channel == CarMode.MIRROR) {
+                    mirrorPhysicalWidth = 0
+                    mirrorPhysicalHeight = 0
                     currentMappingRef.set(null)
+                }
+                if (hadSurface) {
+                    DashCastLogger.i(
+                        LogCategory.EGL,
+                        "input_released",
+                        mapOf("channel" to channel.name)
+                    )
                 }
             } finally {
                 latch.countDown()
             }
         }
-        latch.await(2, TimeUnit.SECONDS)
+        awaitLatch(latch, LATCH_TIMEOUT_SHORT_MS, "releaseInputSurface_${channel.name}")
     }
 
     override fun updateSourceSize(channel: CarMode, width: Int, height: Int) {
         if (width <= 0 || height <= 0) return
+        val latch = CountDownLatch(1)
+        glHandler.post {
+            try {
+                if (released) return@post
+                val state = channels.getValue(channel)
+                state.width = width
+                state.height = height
+                state.surfaceTexture?.setDefaultBufferSize(width, height)
+                if (channel == CarMode.MIRROR) {
+                    updateMirrorMappingLocked()
+                }
+                if (activeChannel == channel && state.hasFrame) {
+                    scheduleOrDrawLocked(forceNow = true)
+                }
+            } finally {
+                latch.countDown()
+            }
+        }
+        awaitLatch(latch, LATCH_TIMEOUT_SHORT_MS, "updateSourceSize_${channel.name}")
+    }
+
+    override fun setMirrorPhysicalSize(width: Int, height: Int) {
+        if (width <= 0 || height <= 0) return
         glHandler.post {
             if (released) return@post
-            val state = channels.getValue(channel)
-            state.width = width
-            state.height = height
-            state.surfaceTexture?.setDefaultBufferSize(width, height)
-            if (channel == CarMode.MIRROR) {
-                updateMirrorMappingLocked()
-            }
-            if (activeChannel == channel && state.hasFrame) {
-                drawActiveChannelLocked()
-            }
+            mirrorPhysicalWidth = width
+            mirrorPhysicalHeight = height
+            updateMirrorMappingLocked()
         }
     }
 
@@ -194,7 +249,7 @@ class EglMirrorRenderer : MirrorRendererEngine {
             if (channel == CarMode.MIRROR) {
                 updateMirrorMappingLocked()
             }
-            drawActiveChannelLocked()
+            scheduleOrDrawLocked(forceNow = true)
         }
     }
 
@@ -204,7 +259,7 @@ class EglMirrorRenderer : MirrorRendererEngine {
             aspectMode = mode
             updateMirrorMappingLocked()
             if (activeChannel == CarMode.MIRROR) {
-                drawActiveChannelLocked()
+                scheduleOrDrawLocked(forceNow = true)
             }
         }
     }
@@ -236,6 +291,11 @@ class EglMirrorRenderer : MirrorRendererEngine {
                     return@post
                 }
                 outputEglSurface = created
+                if (makeCurrentLocked(outputEglSurface)) {
+                    // Disable EGL vsync blocking; frame rate is explicitly paced on glThread.
+                    EGL14.eglSwapInterval(eglDisplay, 0)
+                }
+                resetStatsWindowLocked()
                 DashCastLogger.i(
                     LogCategory.EGL,
                     "output_attached",
@@ -254,22 +314,29 @@ class EglMirrorRenderer : MirrorRendererEngine {
                 latch.countDown()
             }
         }
-        latch.await(3, TimeUnit.SECONDS)
+        awaitLatch(latch, LATCH_TIMEOUT_MS, "attachOutputSurface")
     }
 
     override fun detachOutputSurface() {
         val latch = CountDownLatch(1)
         glHandler.post {
             try {
+                flushStatsIfNeededLocked(force = true)
+                val hadOutput = outputEglSurface != EGL14.EGL_NO_SURFACE
+                glHandler.removeCallbacks(deferredDrawRunnable)
+                deferredDrawScheduled = false
                 destroyOutputEglSurfaceLocked()
                 destWidth = 0
                 destHeight = 0
                 currentMappingRef.set(null)
+                if (hadOutput) {
+                    DashCastLogger.i(LogCategory.EGL, "output_detached")
+                }
             } finally {
                 latch.countDown()
             }
         }
-        latch.await(2, TimeUnit.SECONDS)
+        awaitLatch(latch, LATCH_TIMEOUT_SHORT_MS, "detachOutputSurface")
     }
 
     override fun release() {
@@ -277,6 +344,8 @@ class EglMirrorRenderer : MirrorRendererEngine {
         glHandler.post {
             try {
                 released = true
+                glHandler.removeCallbacks(deferredDrawRunnable)
+                deferredDrawScheduled = false
                 destroyOutputEglSurfaceLocked()
                 channels.values.forEach(::releaseChannelLocked)
 
@@ -287,6 +356,7 @@ class EglMirrorRenderer : MirrorRendererEngine {
                         EGL14.EGL_NO_SURFACE,
                         EGL14.EGL_NO_CONTEXT
                     )
+                    currentBoundSurface = EGL14.EGL_NO_SURFACE
                     if (pbufferSurface != EGL14.EGL_NO_SURFACE) {
                         EGL14.eglDestroySurface(eglDisplay, pbufferSurface)
                         pbufferSurface = EGL14.EGL_NO_SURFACE
@@ -305,7 +375,7 @@ class EglMirrorRenderer : MirrorRendererEngine {
                 latch.countDown()
             }
         }
-        latch.await(2, TimeUnit.SECONDS)
+        awaitLatch(latch, LATCH_TIMEOUT_SHORT_MS, "release")
         glThread.quitSafely()
     }
 
@@ -314,23 +384,70 @@ class EglMirrorRenderer : MirrorRendererEngine {
         val state = channels.getValue(channel)
         if (state.surfaceTexture !== st) return
         try {
-            makeCurrentLocked(
-                if (outputEglSurface != EGL14.EGL_NO_SURFACE) outputEglSurface else pbufferSurface
-            )
+            val targetSurface = if (outputEglSurface != EGL14.EGL_NO_SURFACE) {
+                outputEglSurface
+            } else {
+                pbufferSurface
+            }
+            if (!makeCurrentLocked(targetSurface)) return
+
+            // Always drain the latest buffer immediately so SurfaceFlinger's VirtualDisplay
+            // never backs up or stalls the phone display pipeline.
             st.updateTexImage()
             st.getTransformMatrix(state.stMatrix)
             state.hasFrame = true
+
             if (activeChannel == channel && outputEglSurface != EGL14.EGL_NO_SURFACE) {
-                drawActiveChannelLocked()
+                statsFramesIn++
+                scheduleOrDrawLocked(forceNow = false)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error processing frame for $channel", e)
+            val nowMs = SystemClock.elapsedRealtime()
+            if (nowMs - lastFrameErrorLogMs >= ERROR_LOG_THROTTLE_MS) {
+                lastFrameErrorLogMs = nowMs
+                DashCastLogger.e(
+                    LogCategory.EGL,
+                    "frame_error",
+                    mapOf("channel" to channel.name),
+                    e
+                )
+            }
+        }
+    }
+
+    private fun scheduleOrDrawLocked(forceNow: Boolean) {
+        if (outputEglSurface == EGL14.EGL_NO_SURFACE || destWidth <= 0 || destHeight <= 0) return
+
+        val nowNanos = SystemClock.elapsedRealtimeNanos()
+        val minIntervalNanos = if (activeChannel == CarMode.MIRROR) {
+            MIRROR_MIN_FRAME_INTERVAL_NANOS
+        } else {
+            BROWSER_MIN_FRAME_INTERVAL_NANOS
+        }
+        val elapsedNanos = nowNanos - lastDrawNanos
+
+        if (forceNow || lastDrawNanos == 0L || elapsedNanos >= minIntervalNanos) {
+            if (deferredDrawScheduled) {
+                glHandler.removeCallbacks(deferredDrawRunnable)
+                deferredDrawScheduled = false
+            }
+            drawActiveChannelLocked()
+        } else {
+            statsFramesDropped++
+            if (!deferredDrawScheduled) {
+                val delayMs = ((minIntervalNanos - elapsedNanos) / 1_000_000L).coerceAtLeast(1L)
+                deferredDrawScheduled = true
+                glHandler.postDelayed(deferredDrawRunnable, delayMs)
+            }
         }
     }
 
     private fun drawActiveChannelLocked() {
         if (outputEglSurface == EGL14.EGL_NO_SURFACE || destWidth <= 0 || destHeight <= 0) return
-        makeCurrentLocked(outputEglSurface)
+        if (!makeCurrentLocked(outputEglSurface)) return
+
+        lastDrawNanos = SystemClock.elapsedRealtimeNanos()
 
         GLES20.glViewport(0, 0, destWidth, destHeight)
         GLES20.glClearColor(0f, 0f, 0f, 1f)
@@ -338,7 +455,7 @@ class EglMirrorRenderer : MirrorRendererEngine {
 
         val state = channels.getValue(activeChannel)
         if (!state.hasFrame || state.textureId == 0) {
-            EGL14.eglSwapBuffers(eglDisplay, outputEglSurface)
+            swapOutputBuffersLocked()
             return
         }
 
@@ -372,16 +489,113 @@ class EglMirrorRenderer : MirrorRendererEngine {
         GLES20.glDisableVertexAttribArray(texCoordHandle)
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, 0)
 
-        EGL14.eglSwapBuffers(eglDisplay, outputEglSurface)
+        swapOutputBuffersLocked()
+    }
+
+    private fun swapOutputBuffersLocked() {
+        val swapStartNs = SystemClock.elapsedRealtimeNanos()
+        val ok = EGL14.eglSwapBuffers(eglDisplay, outputEglSurface)
+        val swapMs = (SystemClock.elapsedRealtimeNanos() - swapStartNs) / 1_000_000L
+
+        statsFramesDrawn++
+        statsTotalSwapMs += swapMs
+        if (swapMs > statsMaxSwapMs) {
+            statsMaxSwapMs = swapMs
+        }
+
+        if (!ok) {
+            val eglError = EGL14.eglGetError()
+            statsSwapErrors++
+            Log.e(TAG, "eglSwapBuffers failed: 0x${Integer.toHexString(eglError)}")
+            DashCastLogger.e(
+                LogCategory.EGL,
+                "egl_swap_failed",
+                mapOf(
+                    "eglError" to eglError,
+                    "eglErrorHex" to "0x${Integer.toHexString(eglError)}",
+                    "channel" to activeChannel.name,
+                    "swapMs" to swapMs
+                )
+            )
+            if (eglError == EGL14.EGL_BAD_SURFACE ||
+                eglError == EGL14.EGL_CONTEXT_LOST ||
+                eglError == EGL14.EGL_BAD_NATIVE_WINDOW
+            ) {
+                destroyOutputEglSurfaceLocked()
+            }
+            return
+        }
+
+        if (swapMs >= SLOW_SWAP_WARN_MS) {
+            val nowMs = SystemClock.elapsedRealtime()
+            if (nowMs - lastSlowSwapLogMs >= ERROR_LOG_THROTTLE_MS) {
+                lastSlowSwapLogMs = nowMs
+                DashCastLogger.w(
+                    LogCategory.EGL,
+                    "egl_swap_slow",
+                    mapOf("swapMs" to swapMs, "channel" to activeChannel.name)
+                )
+            }
+        }
+
+        flushStatsIfNeededLocked(force = false)
+    }
+
+    private fun resetStatsWindowLocked() {
+        statsWindowStartMs = SystemClock.elapsedRealtime()
+        statsFramesIn = 0L
+        statsFramesDrawn = 0L
+        statsFramesDropped = 0L
+        statsSwapErrors = 0L
+        statsTotalSwapMs = 0L
+        statsMaxSwapMs = 0L
+    }
+
+    private fun flushStatsIfNeededLocked(force: Boolean) {
+        val nowMs = SystemClock.elapsedRealtime()
+        if (statsWindowStartMs == 0L) {
+            statsWindowStartMs = nowMs
+            return
+        }
+        val elapsedMs = nowMs - statsWindowStartMs
+        if (!force && elapsedMs < STATS_INTERVAL_MS) return
+        if (statsFramesDrawn == 0L && statsFramesIn == 0L && statsSwapErrors == 0L) {
+            statsWindowStartMs = nowMs
+            return
+        }
+
+        val state = channels.getValue(activeChannel)
+        val avgSwapMs = if (statsFramesDrawn > 0L) statsTotalSwapMs / statsFramesDrawn else 0L
+        DashCastLogger.i(
+            LogCategory.EGL,
+            "render_stats",
+            mapOf(
+                "channel" to activeChannel.name,
+                "windowMs" to elapsedMs,
+                "framesIn" to statsFramesIn,
+                "framesDrawn" to statsFramesDrawn,
+                "framesDropped" to statsFramesDropped,
+                "avgSwapMs" to avgSwapMs,
+                "maxSwapMs" to statsMaxSwapMs,
+                "swapErrors" to statsSwapErrors,
+                "srcW" to state.width,
+                "srcH" to state.height,
+                "dstW" to destWidth,
+                "dstH" to destHeight
+            )
+        )
+        resetStatsWindowLocked()
     }
 
     private fun updateMirrorMappingLocked() {
         val mirror = channels.getValue(CarMode.MIRROR)
-        if (mirror.width > 0 && mirror.height > 0 && destWidth > 0 && destHeight > 0) {
+        val mapWidth = if (mirrorPhysicalWidth > 0) mirrorPhysicalWidth else mirror.width
+        val mapHeight = if (mirrorPhysicalHeight > 0) mirrorPhysicalHeight else mirror.height
+        if (mapWidth > 0 && mapHeight > 0 && destWidth > 0 && destHeight > 0) {
             currentMappingRef.set(
                 MirrorCoordinateMapper.compute(
-                    sourceWidth = mirror.width,
-                    sourceHeight = mirror.height,
+                    sourceWidth = mapWidth,
+                    sourceHeight = mapHeight,
                     destWidth = destWidth,
                     destHeight = destHeight,
                     aspectMode = aspectMode
@@ -398,6 +612,7 @@ class EglMirrorRenderer : MirrorRendererEngine {
             true
         } catch (e: Exception) {
             Log.e(TAG, "EGL initialization failed", e)
+            DashCastLogger.e(LogCategory.EGL, "egl_init_failed", throwable = e)
             false
         }
     }
@@ -557,14 +772,49 @@ class EglMirrorRenderer : MirrorRendererEngine {
         }
     }
 
-    private fun makeCurrentLocked(surface: EGLSurface) {
-        if (eglDisplay != EGL14.EGL_NO_DISPLAY && eglContext != EGL14.EGL_NO_CONTEXT) {
-            EGL14.eglMakeCurrent(eglDisplay, surface, surface, eglContext)
+    private fun makeCurrentLocked(surface: EGLSurface): Boolean {
+        if (eglDisplay == EGL14.EGL_NO_DISPLAY || eglContext == EGL14.EGL_NO_CONTEXT) return false
+        if (surface == EGL14.EGL_NO_SURFACE) return false
+        if (currentBoundSurface == surface) return true
+        val ok = EGL14.eglMakeCurrent(eglDisplay, surface, surface, eglContext)
+        if (ok) {
+            currentBoundSurface = surface
+        } else {
+            val eglError = EGL14.eglGetError()
+            currentBoundSurface = EGL14.EGL_NO_SURFACE
+            val nowMs = SystemClock.elapsedRealtime()
+            if (nowMs - lastFrameErrorLogMs >= ERROR_LOG_THROTTLE_MS) {
+                lastFrameErrorLogMs = nowMs
+                DashCastLogger.e(
+                    LogCategory.EGL,
+                    "egl_make_current_failed",
+                    mapOf("eglError" to eglError, "eglErrorHex" to "0x${Integer.toHexString(eglError)}")
+                )
+            }
+        }
+        return ok
+    }
+
+    private fun awaitLatch(latch: CountDownLatch, timeoutMs: Long, operation: String) {
+        val completed = runCatching { latch.await(timeoutMs, TimeUnit.MILLISECONDS) }.getOrDefault(false)
+        if (!completed) {
+            DashCastLogger.w(
+                LogCategory.EGL,
+                "gl_latch_timeout",
+                mapOf("op" to operation, "timeoutMs" to timeoutMs)
+            )
         }
     }
 
     companion object {
         private const val TAG = "EglMirrorRenderer"
+        private const val MIRROR_MIN_FRAME_INTERVAL_NANOS = 33_333_333L // ~30 FPS cap for MediaProjection
+        private const val BROWSER_MIN_FRAME_INTERVAL_NANOS = 16_666_666L // ~60 FPS cap for Car Browser
+        private const val STATS_INTERVAL_MS = 15_000L
+        private const val SLOW_SWAP_WARN_MS = 100L
+        private const val ERROR_LOG_THROTTLE_MS = 5_000L
+        private const val LATCH_TIMEOUT_MS = 2_000L
+        private const val LATCH_TIMEOUT_SHORT_MS = 1_200L
 
         private val QUAD_VERTICES = floatArrayOf(
             -1f, -1f,

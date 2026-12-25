@@ -27,8 +27,10 @@ import dev.dashcast.app.data.AppPreferences
 import dev.dashcast.app.data.AspectMode
 import dev.dashcast.app.data.BrowserCommand
 import dev.dashcast.app.data.ThemeMode
+import dev.dashcast.app.data.WheelButtonMode
 import dev.dashcast.app.logging.DashCastLogger
 import dev.dashcast.app.logging.LogCategory
+import dev.dashcast.app.media.DashCastMediaListenerService
 import dev.dashcast.app.mirror.MirrorConsentActivity
 import dev.dashcast.app.mirror.MirrorTouchBridge
 import dev.dashcast.app.mirror.ScreenMirrorService
@@ -40,6 +42,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private var overlayPermissionGranted by mutableStateOf(false)
+    private var notificationAccessGranted by mutableStateOf(false)
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -67,6 +70,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         overlayPermissionGranted = Settings.canDrawOverlays(this)
+        notificationAccessGranted = DashCastMediaListenerService.isPermissionGranted(this)
         val app = application as DashCastApplication
 
         setContent {
@@ -81,6 +85,9 @@ class MainActivity : ComponentActivity() {
             )
             val debugLoggingEnabled by app.preferences.debugLoggingEnabled.collectAsStateWithLifecycle(
                 initialValue = true
+            )
+            val wheelButtonMode by app.preferences.wheelButtonMode.collectAsStateWithLifecycle(
+                initialValue = WheelButtonMode.TRACK_SKIP
             )
             val bookmarks by app.preferences.bookmarks.collectAsStateWithLifecycle(
                 initialValue = AppPreferences.DEFAULT_BOOKMARKS
@@ -139,6 +146,8 @@ class MainActivity : ComponentActivity() {
                     bookmarks = bookmarks,
                     themeMode = themeMode,
                     categorySlot = categorySlot,
+                    wheelButtonMode = wheelButtonMode,
+                    hasNotificationAccess = notificationAccessGranted,
                     currentLanguage = currentLanguage,
                     onModeSelected = { mode ->
                         DashCastLogger.i(LogCategory.UI, "mode_selected", mapOf("mode" to mode.name))
@@ -259,6 +268,14 @@ class MainActivity : ComponentActivity() {
                         app.categoryManager.selectSlot(slot)
                         categorySlot = slot
                     },
+                    onWheelButtonModeSelected = { mode ->
+                        DashCastLogger.i(LogCategory.UI, "wheel_mode_selected", mapOf("mode" to mode.name))
+                        scope.launch { app.preferences.setWheelButtonMode(mode) }
+                    },
+                    onOpenNotificationAccessSettings = {
+                        DashCastLogger.i(LogCategory.UI, "notification_access_settings_opened")
+                        runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                    },
                     onLanguageSelected = { language ->
                         DashCastLogger.i(LogCategory.UI, "language_selected", mapOf("lang" to language.tag))
                         currentLanguage = language
@@ -275,6 +292,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         overlayPermissionGranted = Settings.canDrawOverlays(this)
+        notificationAccessGranted = DashCastMediaListenerService.isPermissionGranted(this)
+        (application as DashCastApplication).wheelMediaController.onPermissionChanged()
     }
 
     private fun shareDebugLogs() {

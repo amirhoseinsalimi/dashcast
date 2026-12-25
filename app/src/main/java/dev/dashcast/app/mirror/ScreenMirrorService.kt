@@ -40,6 +40,14 @@ import kotlinx.coroutines.launch
  */
 class ScreenMirrorService : Service() {
 
+    private data class CaptureMetrics(
+        val captureWidth: Int,
+        val captureHeight: Int,
+        val captureDpi: Int,
+        val physicalWidth: Int,
+        val physicalHeight: Int
+    )
+
     private val app by lazy { application as DashCastApplication }
     private val mainHandler = Handler(Looper.getMainLooper())
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -53,7 +61,10 @@ class ScreenMirrorService : Service() {
     private var stopRequestedByUser = false
     private var lastWidth = 0
     private var lastHeight = 0
-    private var keepAwakeDimPreference = true
+    private var keepAwakeDimPreference = false
+    private var keepAwakePreferenceLoaded = false
+
+    private val resizeDebounceRunnable = Runnable { updateCaptureMetricsIfChanged() }
 
     internal var projectionFactory: (Int, Intent) -> MediaProjection? = { code, data ->
         getSystemService(MediaProjectionManager::class.java).getMediaProjection(code, data)
@@ -68,11 +79,21 @@ class ScreenMirrorService : Service() {
     private val projectionCallback = object : MediaProjection.Callback() {
         override fun onStop() {
             mainHandler.post {
-                val nextState = if (!stopRequestedByUser && isLockedProvider()) {
+                val locked = isLockedProvider()
+                val nextState = if (!stopRequestedByUser && locked) {
                     MirrorState.STOPPED_BY_LOCK
                 } else {
                     MirrorState.STOPPED
                 }
+                DashCastLogger.i(
+                    LogCategory.MIRROR,
+                    "projection_on_stop",
+                    mapOf(
+                        "stopRequestedByUser" to stopRequestedByUser,
+                        "locked" to locked,
+                        "nextState" to nextState.name
+                    )
+                )
                 teardownCapture(nextState)
                 stopSelf()
             }
@@ -84,7 +105,8 @@ class ScreenMirrorService : Service() {
         override fun onDisplayRemoved(displayId: Int) = Unit
         override fun onDisplayChanged(displayId: Int) {
             if (displayId == Display.DEFAULT_DISPLAY) {
-                updateCaptureMetricsIfChanged()
+                mainHandler.removeCallbacks(resizeDebounceRunnable)
+                mainHandler.postDelayed(resizeDebounceRunnable, DISPLAY_CHANGE_DEBOUNCE_MS)
             }
         }
     }
@@ -99,6 +121,7 @@ class ScreenMirrorService : Service() {
         serviceScope.launch {
             app.preferences.keepAwakeDimEnabled.collectLatest { enabled ->
                 keepAwakeDimPreference = enabled
+                keepAwakePreferenceLoaded = true
                 keepAwakeDimController.setActive(enabled && mediaProjection != null)
             }
         }
@@ -158,6 +181,7 @@ class ScreenMirrorService : Service() {
 
     override fun onDestroy() {
         stopRequestedByUser = true
+        mainHandler.removeCallbacks(resizeDebounceRunnable)
         val finalState = if (app.sessionRepository.mirrorState.value == MirrorState.STOPPED_BY_LOCK) {
             MirrorState.STOPPED_BY_LOCK
         } else {
@@ -176,19 +200,31 @@ class ScreenMirrorService : Service() {
             projectionFactory(resultCode, resultData)
         }.onFailure { error ->
             Log.e(TAG, "MediaProjection acquisition failed", error)
+            DashCastLogger.e(LogCategory.MIRROR, "projection_acquire_failed", throwable = error)
         }.getOrNull()
 
         if (projection == null) {
+            DashCastLogger.w(LogCategory.MIRROR, "projection_null")
             stopSelf()
             return
         }
 
-        val (width, height, dpi) = currentPhoneMetrics()
-        lastWidth = width
-        lastHeight = height
+        val metrics = currentPhoneMetrics()
+        lastWidth = metrics.captureWidth
+        lastHeight = metrics.captureHeight
 
-        val inputSurface = app.mirrorController.acquireMirrorInputSurface(width, height)
+        val inputSurface = app.mirrorController.acquireMirrorInputSurface(
+            width = metrics.captureWidth,
+            height = metrics.captureHeight,
+            physicalWidth = metrics.physicalWidth,
+            physicalHeight = metrics.physicalHeight
+        )
         if (inputSurface == null) {
+            DashCastLogger.e(
+                LogCategory.MIRROR,
+                "input_surface_acquire_failed",
+                mapOf("w" to metrics.captureWidth, "h" to metrics.captureHeight)
+            )
             runCatching { projection.stop() }
             stopSelf()
             return
@@ -199,9 +235,9 @@ class ScreenMirrorService : Service() {
         val vd = runCatching {
             projection.createVirtualDisplay(
                 VIRTUAL_DISPLAY_NAME,
-                width,
-                height,
-                dpi,
+                metrics.captureWidth,
+                metrics.captureHeight,
+                metrics.captureDpi,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 inputSurface,
                 null,
@@ -209,6 +245,12 @@ class ScreenMirrorService : Service() {
             )
         }.onFailure { error ->
             Log.e(TAG, "Failed to create MediaProjection VirtualDisplay", error)
+            DashCastLogger.e(
+                LogCategory.MIRROR,
+                "virtual_display_failed",
+                mapOf("w" to metrics.captureWidth, "h" to metrics.captureHeight, "dpi" to metrics.captureDpi),
+                error
+            )
         }.getOrNull()
 
         if (vd == null) {
@@ -226,32 +268,61 @@ class ScreenMirrorService : Service() {
         app.mirrorController.setActiveMode(CarMode.MIRROR)
         app.sessionRepository.setMirrorState(MirrorState.ACTIVE)
         app.sessionRepository.setActiveMode(CarMode.MIRROR)
-        keepAwakeDimController.setActive(keepAwakeDimPreference)
+
+        val shouldKeepAwake = keepAwakePreferenceLoaded && keepAwakeDimPreference
+        keepAwakeDimController.setActive(shouldKeepAwake)
         DashCastLogger.i(
             LogCategory.MIRROR,
             "capture_started",
-            mapOf("w" to width, "h" to height, "dpi" to dpi, "keepAwake" to keepAwakeDimPreference)
+            mapOf(
+                "w" to metrics.captureWidth,
+                "h" to metrics.captureHeight,
+                "physW" to metrics.physicalWidth,
+                "physH" to metrics.physicalHeight,
+                "dpi" to metrics.captureDpi,
+                "keepAwake" to shouldKeepAwake,
+                "overlayGranted" to keepAwakeDimController.isPermissionGranted()
+            )
         )
     }
 
     private fun updateCaptureMetricsIfChanged() {
         val vd = virtualDisplay ?: return
-        val (width, height, dpi) = currentPhoneMetrics()
-        if (width <= 0 || height <= 0 || (width == lastWidth && height == lastHeight)) return
+        val metrics = currentPhoneMetrics()
+        if (metrics.captureWidth <= 0 || metrics.captureHeight <= 0 ||
+            (metrics.captureWidth == lastWidth && metrics.captureHeight == lastHeight)
+        ) {
+            return
+        }
 
-        lastWidth = width
-        lastHeight = height
-        app.mirrorController.updateMirrorSourceSize(width, height)
-        runCatching { vd.resize(width, height, dpi) }
+        lastWidth = metrics.captureWidth
+        lastHeight = metrics.captureHeight
+        app.mirrorController.updateMirrorSourceSize(
+            width = metrics.captureWidth,
+            height = metrics.captureHeight,
+            physicalWidth = metrics.physicalWidth,
+            physicalHeight = metrics.physicalHeight
+        )
+        runCatching { vd.resize(metrics.captureWidth, metrics.captureHeight, metrics.captureDpi) }
+            .onFailure { error ->
+                DashCastLogger.e(LogCategory.MIRROR, "virtual_display_resize_failed", throwable = error)
+            }
         DashCastLogger.i(
             LogCategory.MIRROR,
             "capture_resized",
-            mapOf("w" to width, "h" to height, "dpi" to dpi)
+            mapOf(
+                "w" to metrics.captureWidth,
+                "h" to metrics.captureHeight,
+                "physW" to metrics.physicalWidth,
+                "physH" to metrics.physicalHeight,
+                "dpi" to metrics.captureDpi
+            )
         )
     }
 
     private fun teardownCapture(finalState: MirrorState) {
         val wasRunning = mediaProjection != null || virtualDisplay != null
+        mainHandler.removeCallbacks(resizeDebounceRunnable)
         keepAwakeDimController.hide()
         runCatching { displayManager.unregisterDisplayListener(displayListener) }
 
@@ -276,21 +347,36 @@ class ScreenMirrorService : Service() {
         }
     }
 
-    private fun currentPhoneMetrics(): Triple<Int, Int, Int> {
+    private fun currentPhoneMetrics(): CaptureMetrics {
         val bounds = windowManager.maximumWindowMetrics.bounds
         val rawW = bounds.width().coerceAtLeast(1)
         val rawH = bounds.height().coerceAtLeast(1)
         val dpi = resources.displayMetrics.densityDpi.coerceAtLeast(160)
+        val carSize = app.mirrorController.currentCarSurfaceSize()
+        val targetLongEdge = computeAdaptiveLongEdge(
+            carWidth = carSize?.first ?: 0,
+            carHeight = carSize?.second ?: 0
+        )
         val longEdge = maxOf(rawW, rawH)
-        return if (longEdge > MAX_CAPTURE_LONG_EDGE) {
-            val scale = MAX_CAPTURE_LONG_EDGE.toFloat() / longEdge.toFloat()
-            Triple(
-                (rawW * scale).toInt().coerceAtLeast(1),
-                (rawH * scale).toInt().coerceAtLeast(1),
-                (dpi * scale).toInt().coerceAtLeast(160)
+        return if (longEdge > targetLongEdge) {
+            val scale = targetLongEdge.toFloat() / longEdge.toFloat()
+            val capW = ((rawW * scale).toInt() and 1.inv()).coerceAtLeast(2)
+            val capH = ((rawH * scale).toInt() and 1.inv()).coerceAtLeast(2)
+            CaptureMetrics(
+                captureWidth = capW,
+                captureHeight = capH,
+                captureDpi = (dpi * scale).toInt().coerceAtLeast(160),
+                physicalWidth = rawW,
+                physicalHeight = rawH
             )
         } else {
-            Triple(rawW, rawH, dpi)
+            CaptureMetrics(
+                captureWidth = rawW,
+                captureHeight = rawH,
+                captureDpi = dpi,
+                physicalWidth = rawW,
+                physicalHeight = rawH
+            )
         }
     }
 
@@ -340,12 +426,23 @@ class ScreenMirrorService : Service() {
         private const val VIRTUAL_DISPLAY_NAME = "DashCastPhoneCapture"
         private const val CHANNEL_ID = "screen_mirror_channel"
         private const val NOTIFICATION_ID = 1001
+        private const val DEFAULT_CAPTURE_LONG_EDGE = 1280
         private const val MAX_CAPTURE_LONG_EDGE = 1920
+        private const val DISPLAY_CHANGE_DEBOUNCE_MS = 150L
 
         const val ACTION_START = "dev.dashcast.app.action.START_MIRROR"
         const val ACTION_STOP = "dev.dashcast.app.action.STOP_MIRROR"
         const val EXTRA_RESULT_CODE = "extra_result_code"
         const val EXTRA_RESULT_DATA = "extra_result_data"
+
+        internal fun computeAdaptiveLongEdge(carWidth: Int, carHeight: Int): Int {
+            val carLongEdge = maxOf(carWidth, carHeight)
+            return if (carLongEdge <= 0) {
+                DEFAULT_CAPTURE_LONG_EDGE
+            } else {
+                carLongEdge.coerceIn(DEFAULT_CAPTURE_LONG_EDGE, MAX_CAPTURE_LONG_EDGE)
+            }
+        }
 
         fun start(context: Context, resultCode: Int, data: Intent) {
             val intent = Intent(context, ScreenMirrorService::class.java).apply {

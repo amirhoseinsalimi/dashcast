@@ -27,7 +27,10 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import dev.dashcast.app.data.AppPreferences
+import dev.dashcast.app.data.WheelButtonMode
 import dev.dashcast.app.logging.DashCastLogger
 import dev.dashcast.app.logging.LogCategory
 
@@ -50,6 +53,7 @@ class VirtualWebViewRenderer(
     private var surfaceWidth = 0
     private var surfaceHeight = 0
     private var currentUrl = normalizeUrl(initialUrl)
+    private var wheelButtonMode = WheelButtonMode.TRACK_SKIP
 
     // Continuous scroll gesture state for smooth dragging on car touchscreens
     private var scrollActive = false
@@ -99,6 +103,7 @@ class VirtualWebViewRenderer(
                 outerContext = windowContext,
                 display = display,
                 initialUrl = currentUrl,
+                initialWheelMode = wheelButtonMode,
                 onUrlLoaded = { url ->
                     currentUrl = url
                     onUrlChanged(url)
@@ -264,6 +269,13 @@ class VirtualWebViewRenderer(
         loadUrl(AppPreferences.DEFAULT_HOME_URL)
     }
 
+    fun setWheelButtonMode(mode: WheelButtonMode) {
+        runOnMain {
+            wheelButtonMode = mode
+            presentation?.setWheelButtonMode(mode)
+        }
+    }
+
     fun destroy() {
         runOnMain { teardownSurface() }
     }
@@ -320,6 +332,7 @@ private class BrowserPresentation(
     outerContext: Context,
     display: Display,
     private val initialUrl: String,
+    initialWheelMode: WheelButtonMode,
     private val onUrlLoaded: (String) -> Unit
 ) : Presentation(outerContext, display) {
 
@@ -327,6 +340,7 @@ private class BrowserPresentation(
     private var webView: WebView? = null
     private var customVideoView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
+    private var wheelButtonMode: WheelButtonMode = initialWheelMode
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -390,6 +404,7 @@ private class BrowserPresentation(
                             )
                             onUrlLoaded(url)
                         }
+                        injectWheelSeekShim(view, wheelButtonMode)
                     }
 
                     override fun onReceivedError(
@@ -479,10 +494,31 @@ private class BrowserPresentation(
 
         webView = wv
         if (wv != null) {
+            runCatching {
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                    WebViewCompat.addDocumentStartJavaScript(
+                        wv,
+                        buildWheelSeekBootstrapJs(wheelButtonMode),
+                        setOf("*")
+                    )
+                }
+            }
             rootContainer.addView(wv)
             wv.loadUrl(initialUrl)
         }
         setContentView(rootContainer)
+    }
+
+    fun setWheelButtonMode(mode: WheelButtonMode) {
+        wheelButtonMode = mode
+        injectWheelSeekShim(webView, mode)
+    }
+
+    private fun injectWheelSeekShim(view: WebView?, mode: WheelButtonMode) {
+        if (view == null) return
+        runCatching {
+            view.evaluateJavascript(buildWheelSeekBootstrapJs(mode), null)
+        }
     }
 
     fun touchTarget(): View? = customVideoView ?: webView ?: window?.decorView
@@ -522,5 +558,120 @@ private class BrowserPresentation(
 
     companion object {
         private const val TAG = "BrowserPresentation"
+
+        fun buildWheelSeekBootstrapJs(mode: WheelButtonMode): String {
+            val modeName = mode.name
+            return """
+                (function() {
+                  var SEEK_DELTA_SEC = 10;
+                  if (!window.__dashcastMediaHooked) {
+                    window.__dashcastMediaHooked = true;
+                    window.__dashcastWheelMode = '$modeName';
+                    var origHandlers = { nexttrack: null, previoustrack: null };
+
+                    function findActiveMedia() {
+                      var candidates = [];
+                      function collect(root) {
+                        if (!root || !root.querySelectorAll) return;
+                        var media = root.querySelectorAll('video, audio');
+                        for (var i = 0; i < media.length; i++) {
+                          var el = media[i];
+                          if (el.readyState > 0 || el.currentTime > 0 || !el.paused) {
+                            candidates.push(el);
+                          }
+                        }
+                        var all = root.querySelectorAll('*');
+                        for (var j = 0; j < all.length; j++) {
+                          if (all[j].shadowRoot) collect(all[j].shadowRoot);
+                        }
+                      }
+                      collect(document);
+                      if (candidates.length === 0) return null;
+                      candidates.sort(function(a, b) {
+                        var aPlaying = (!a.paused && !a.ended) ? 1 : 0;
+                        var bPlaying = (!b.paused && !b.ended) ? 1 : 0;
+                        if (aPlaying !== bPlaying) return bPlaying - aPlaying;
+                        return ((b.clientWidth || 0) * (b.clientHeight || 0)) - ((a.clientWidth || 0) * (a.clientHeight || 0));
+                      });
+                      return candidates[0];
+                    }
+
+                    function seekActiveMedia(deltaSec) {
+                      var el = findActiveMedia();
+                      if (!el) return false;
+                      var cur = Number.isFinite(el.currentTime) ? el.currentTime : 0;
+                      var dur = (Number.isFinite(el.duration) && el.duration > 0) ? el.duration : Infinity;
+                      var next = Math.max(0, Math.min(dur, cur + deltaSec));
+                      try {
+                        el.currentTime = next;
+                        if (navigator.mediaSession && navigator.mediaSession.setPositionState && Number.isFinite(el.duration) && el.duration > 0) {
+                          navigator.mediaSession.setPositionState({
+                            duration: el.duration,
+                            playbackRate: el.playbackRate || 1,
+                            position: Math.min(el.duration, next)
+                          });
+                        }
+                      } catch (e) {}
+                      return true;
+                    }
+
+                    if (typeof MediaSession !== 'undefined' && MediaSession.prototype && MediaSession.prototype.setActionHandler) {
+                      var nativeSet = MediaSession.prototype.setActionHandler;
+                      function makeProxy(action, deltaSec) {
+                        return function(details) {
+                          if (window.__dashcastWheelMode === 'SEEK_10S') {
+                            if (seekActiveMedia(deltaSec)) return;
+                          }
+                          if (typeof origHandlers[action] === 'function') {
+                            return origHandlers[action].call(this, details);
+                          }
+                        };
+                      }
+                      var nextProxy = makeProxy('nexttrack', SEEK_DELTA_SEC);
+                      var prevProxy = makeProxy('previoustrack', -SEEK_DELTA_SEC);
+
+                      MediaSession.prototype.setActionHandler = function(action, handler) {
+                        if (action === 'nexttrack' || action === 'previoustrack') {
+                          origHandlers[action] = handler;
+                          var eff = (window.__dashcastWheelMode === 'SEEK_10S' || handler != null)
+                            ? (action === 'nexttrack' ? nextProxy : prevProxy)
+                            : null;
+                          return nativeSet.call(this, action, eff);
+                        }
+                        return nativeSet.call(this, action, handler);
+                      };
+
+                      window.__dashcastSyncWheelMode = function(nextMode) {
+                        window.__dashcastWheelMode = nextMode;
+                        if (!navigator.mediaSession) return;
+                        try {
+                          if (nextMode === 'SEEK_10S') {
+                            nativeSet.call(navigator.mediaSession, 'nexttrack', nextProxy);
+                            nativeSet.call(navigator.mediaSession, 'previoustrack', prevProxy);
+                          } else {
+                            nativeSet.call(navigator.mediaSession, 'nexttrack', origHandlers.nexttrack);
+                            nativeSet.call(navigator.mediaSession, 'previoustrack', origHandlers.previoustrack);
+                          }
+                        } catch (e) {}
+                      };
+
+                      document.addEventListener('play', function() {
+                        if (window.__dashcastWheelMode === 'SEEK_10S' && navigator.mediaSession) {
+                          try {
+                            nativeSet.call(navigator.mediaSession, 'nexttrack', nextProxy);
+                            nativeSet.call(navigator.mediaSession, 'previoustrack', prevProxy);
+                          } catch (e) {}
+                        }
+                      }, true);
+                    }
+                  }
+                  if (typeof window.__dashcastSyncWheelMode === 'function') {
+                    window.__dashcastSyncWheelMode('$modeName');
+                  } else {
+                    window.__dashcastWheelMode = '$modeName';
+                  }
+                })();
+            """.trimIndent()
+        }
     }
 }

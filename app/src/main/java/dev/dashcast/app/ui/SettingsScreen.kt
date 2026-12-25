@@ -48,15 +48,20 @@ import androidx.compose.ui.unit.sp
 import dev.dashcast.app.R
 import dev.dashcast.app.data.CarCategorySlot
 import dev.dashcast.app.data.ThemeMode
+import dev.dashcast.app.data.WheelButtonMode
 
 @Composable
 fun SettingsScreen(
     categorySlot: CarCategorySlot,
+    wheelButtonMode: WheelButtonMode = WheelButtonMode.TRACK_SKIP,
+    hasNotificationAccess: Boolean = false,
     themeMode: ThemeMode,
     currentLanguage: AppLanguage,
     debugLoggingEnabled: Boolean,
     onBack: () -> Unit,
     onCategorySlotSelected: (CarCategorySlot) -> Unit,
+    onWheelButtonModeSelected: (WheelButtonMode) -> Unit = {},
+    onOpenNotificationAccessSettings: () -> Unit = {},
     onThemeModeSelected: (ThemeMode) -> Unit,
     onOpenLanguageSheet: () -> Unit,
     onOpenSetupHelp: () -> Unit,
@@ -155,6 +160,102 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 10.dp)
             )
+        }
+
+        // Steering wheel Next / Prev behavior
+        Text(
+            text = stringResource(R.string.settings_wheel_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 24.dp, bottom = 2.dp)
+        )
+        Text(
+            text = stringResource(R.string.settings_wheel_subtitle),
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 10.dp)
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            SlotRadioCard(
+                title = stringResource(R.string.settings_wheel_track_title),
+                subtitle = stringResource(R.string.settings_wheel_track_sub),
+                selected = wheelButtonMode == WheelButtonMode.TRACK_SKIP,
+                onClick = {
+                    if (wheelButtonMode != WheelButtonMode.TRACK_SKIP) {
+                        onWheelButtonModeSelected(WheelButtonMode.TRACK_SKIP)
+                    }
+                }
+            )
+            SlotRadioCard(
+                title = stringResource(R.string.settings_wheel_seek_title),
+                subtitle = stringResource(R.string.settings_wheel_seek_sub),
+                selected = wheelButtonMode == WheelButtonMode.SEEK_10S,
+                onClick = {
+                    if (wheelButtonMode != WheelButtonMode.SEEK_10S) {
+                        onWheelButtonModeSelected(WheelButtonMode.SEEK_10S)
+                    }
+                }
+            )
+        }
+
+        AnimatedVisibility(visible = wheelButtonMode == WheelButtonMode.SEEK_10S) {
+            if (hasNotificationAccess) {
+                Text(
+                    text = stringResource(R.string.settings_wheel_perm_granted),
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 10.dp)
+                )
+            } else {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_wheel_perm_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_wheel_perm_body),
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Surface(
+                            onClick = onOpenNotificationAccessSettings,
+                            color = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            shape = RoundedCornerShape(22.dp),
+                            modifier = Modifier.height(44.dp)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = 18.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.settings_wheel_perm_button),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         // Theme selector

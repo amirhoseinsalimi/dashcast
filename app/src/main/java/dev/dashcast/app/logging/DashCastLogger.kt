@@ -29,6 +29,7 @@ enum class LogCategory {
     BROWSER,
     MIRROR,
     EGL,
+    MEDIA,
     UI,
     CRASH
 }
@@ -150,9 +151,24 @@ object DashCastLogger {
         )
 
         val dir = logsDir ?: return
+        val shouldSync = level == LogLevel.WARN || level == LogLevel.ERROR
         writerExecutor.execute {
-            appendLineLocked(dir, line)
+            appendLineLocked(dir, line, syncToDisk = shouldSync)
         }
+    }
+
+    /**
+     * Writes a log entry synchronously on the calling thread with `fsync`, used by crash
+     * handlers and the main-thread freeze watchdog so diagnostics survive a hard reboot.
+     */
+    fun logSync(
+        level: LogLevel,
+        category: LogCategory,
+        event: String,
+        data: Map<String, Any?> = emptyMap(),
+        throwable: Throwable? = null
+    ) {
+        writeSynchronously(level, category, event, data, throwable)
     }
 
     fun totalLogBytes(): Long {
@@ -323,10 +339,10 @@ object DashCastLogger {
             data = data,
             throwable = throwable
         )
-        appendLineLocked(dir, line)
+        appendLineLocked(dir, line, syncToDisk = true)
     }
 
-    private fun appendLineLocked(dir: File, line: String) {
+    private fun appendLineLocked(dir: File, line: String, syncToDisk: Boolean = false) {
         synchronized(fileLock) {
             runCatching {
                 if (!dir.exists()) dir.mkdirs()
@@ -338,6 +354,9 @@ object DashCastLogger {
                 FileOutputStream(current, true).use { out ->
                     out.write(bytes)
                     out.flush()
+                    if (syncToDisk) {
+                        runCatching { out.fd.sync() }
+                    }
                 }
             }.onFailure { error ->
                 Log.w(TAG, "Unable to write debug log entry", error)

@@ -31,6 +31,7 @@
     <string name="mirror_notification_text">Lo schermo del telefono è attualmente proiettato.</string>
     <string name="accessibility_service_label">Controllo touch DashCast</string>
     <string name="accessibility_service_description">Opzionale. Inoltra tocchi e scorrimenti dallo schermo auto al telefono durante il mirror. Non legge mai i contenuti.</string>
+    <string name="media_listener_service_label">Controllo media al volante DashCast</string>
 
     <!-- Home Stage Status -->
     <string name="stage_chip_off">Non connesso</string>
@@ -96,6 +97,17 @@
     <string name="settings_slot_navigation_title">Navigazione</string>
     <string name="settings_slot_navigation_sub">Usalo solo se l’auto nasconde le app meteo.</string>
     <string name="settings_slot_reconnect">Scollega e ricollega il telefono per completare il cambio.</string>
+
+    <string name="settings_wheel_title">Tasti Avanti / Indietro al volante</string>
+    <string name="settings_wheel_subtitle">Scegli cosa fanno i tasti traccia successiva e precedente durante la riproduzione.</string>
+    <string name="settings_wheel_track_title">Traccia successiva / precedente</string>
+    <string name="settings_wheel_track_sub">Comportamento standard — passa al video o brano successivo/precedente.</string>
+    <string name="settings_wheel_seek_title">Salta ±10 secondi</string>
+    <string name="settings_wheel_seek_sub">Avanza o torna indietro di 10 secondi nel browser auto e nelle app multimediali.</string>
+    <string name="settings_wheel_perm_title">Attiva per tutte le app multimediali</string>
+    <string name="settings_wheel_perm_body">Il browser auto funziona subito. Consenti l’accesso alle notifiche per YouTube, Spotify e altre app.</string>
+    <string name="settings_wheel_perm_granted">Attivo per il browser auto e tutte le app multimediali.</string>
+    <string name="settings_wheel_perm_button">Consenti accesso alle notifiche</string>
 
     <string name="theme_label">Tema</string>
     <string name="theme_system">Sistema</string>

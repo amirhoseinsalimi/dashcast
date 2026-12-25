@@ -8,3 +8,4 @@
 -keep class dev.dashcast.app.mirror.ScreenMirrorService { *; }
 -keep class dev.dashcast.app.mirror.MirrorAccessibilityService { *; }
 -keep class dev.dashcast.app.mirror.MirrorConsentActivity { *; }
+-keep class dev.dashcast.app.media.DashCastMediaListenerService { *; }

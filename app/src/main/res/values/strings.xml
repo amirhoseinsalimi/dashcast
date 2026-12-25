@@ -31,6 +31,7 @@
     <string name="mirror_notification_text">Your phone screen is currently being mirrored.</string>
     <string name="accessibility_service_label">DashCast Touch Control</string>
     <string name="accessibility_service_description">Optional. Forwards taps and swipes from your car display to your phone while mirroring. Never reads screen content.</string>
+    <string name="media_listener_service_label">DashCast Steering Wheel Media Control</string>
 
     <!-- Home Stage Status -->
     <string name="stage_chip_off">Not connected</string>
@@ -96,6 +97,17 @@
     <string name="settings_slot_navigation_title">Navigation</string>
     <string name="settings_slot_navigation_sub">Use this only if your car hides weather apps.</string>
     <string name="settings_slot_reconnect">Unplug and reconnect your phone to finish switching.</string>
+
+    <string name="settings_wheel_title">Steering wheel Next / Prev</string>
+    <string name="settings_wheel_subtitle">Choose what the car’s next and previous track buttons do during playback.</string>
+    <string name="settings_wheel_track_title">Next / previous track</string>
+    <string name="settings_wheel_track_sub">Standard behavior — skips to the next or previous video or song.</string>
+    <string name="settings_wheel_seek_title">Seek ±10 seconds</string>
+    <string name="settings_wheel_seek_sub">Jumps forward or back 10 seconds in Car Browser and active media apps.</string>
+    <string name="settings_wheel_perm_title">Enable for all phone media apps</string>
+    <string name="settings_wheel_perm_body">Car Browser works right away. Grant Notification access so DashCast can also seek ±10s in YouTube, Spotify, and other apps.</string>
+    <string name="settings_wheel_perm_granted">Active for Car Browser and all media apps.</string>
+    <string name="settings_wheel_perm_button">Allow notification access</string>
 
     <string name="theme_label">Theme</string>
     <string name="theme_system">System</string>

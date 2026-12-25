@@ -67,6 +67,17 @@
                 android:resource="@xml/mirror_accessibility_service" />
         </service>
 
+        <!-- Optional: enables deterministic ±10s steering-wheel seek across third-party media apps -->
+        <service
+            android:name=".media.DashCastMediaListenerService"
+            android:exported="false"
+            android:label="@string/media_listener_service_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <!-- Enabled by default: preserves Google Maps / Waze in the primary navigation slot -->
         <service
             android:name=".car.WeatherCarAppService"

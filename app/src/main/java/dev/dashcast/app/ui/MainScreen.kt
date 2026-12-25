@@ -23,6 +23,7 @@ import dev.dashcast.app.data.CarConnectionState
 import dev.dashcast.app.data.CarMode
 import dev.dashcast.app.data.MirrorState
 import dev.dashcast.app.data.ThemeMode
+import dev.dashcast.app.data.WheelButtonMode
 import dev.dashcast.app.logging.DashCastLogger
 import dev.dashcast.app.logging.LogCategory
 import dev.dashcast.app.ui.theme.LocalDashCastColors
@@ -90,6 +91,8 @@ fun MainScreen(
     bookmarks: List<Bookmark>,
     themeMode: ThemeMode,
     categorySlot: CarCategorySlot,
+    wheelButtonMode: WheelButtonMode = WheelButtonMode.TRACK_SKIP,
+    hasNotificationAccess: Boolean = false,
     currentLanguage: AppLanguage,
     onModeSelected: (CarMode) -> Unit,
     onStartMirroring: () -> Unit,
@@ -112,6 +115,8 @@ fun MainScreen(
     onReorderBookmarks: (List<Bookmark>) -> Unit = {},
     onThemeModeSelected: (ThemeMode) -> Unit,
     onCategorySlotSelected: (CarCategorySlot) -> Unit,
+    onWheelButtonModeSelected: (WheelButtonMode) -> Unit = {},
+    onOpenNotificationAccessSettings: () -> Unit = {},
     onLanguageSelected: (AppLanguage) -> Unit,
     onStatusBarContrastChanged: (useLightStatusBarIcons: Boolean) -> Unit = {}
 ) {
@@ -180,11 +185,15 @@ fun MainScreen(
 
             AppRoute.SETTINGS -> SettingsScreen(
                 categorySlot = categorySlot,
+                wheelButtonMode = wheelButtonMode,
+                hasNotificationAccess = hasNotificationAccess,
                 themeMode = themeMode,
                 currentLanguage = currentLanguage,
                 debugLoggingEnabled = debugLoggingEnabled,
                 onBack = { route = AppRoute.HOME },
                 onCategorySlotSelected = onCategorySlotSelected,
+                onWheelButtonModeSelected = onWheelButtonModeSelected,
+                onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
                 onThemeModeSelected = onThemeModeSelected,
                 onOpenLanguageSheet = { activeSheet = ActiveSheet.LANGUAGE },
                 onOpenSetupHelp = { route = AppRoute.SETUP_HELP },

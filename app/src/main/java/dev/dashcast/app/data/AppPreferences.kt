@@ -28,6 +28,11 @@ enum class AspectMode {
     FILL
 }
 
+enum class WheelButtonMode {
+    TRACK_SKIP,
+    SEEK_10S
+}
+
 data class Bookmark(
     val title: String,
     val url: String
@@ -56,6 +61,11 @@ class AppPreferences(
         prefs[KEY_DEBUG_LOGGING] ?: true
     }
 
+    val wheelButtonMode: Flow<WheelButtonMode> = dataStore.data.map { prefs ->
+        val raw = prefs[KEY_WHEEL_BUTTON_MODE] ?: WheelButtonMode.TRACK_SKIP.name
+        runCatching { WheelButtonMode.valueOf(raw) }.getOrDefault(WheelButtonMode.TRACK_SKIP)
+    }
+
     val homeUrl: Flow<String> = dataStore.data.map { prefs ->
         prefs[KEY_HOME_URL] ?: DEFAULT_HOME_URL
     }
@@ -79,6 +89,10 @@ class AppPreferences(
 
     suspend fun setDebugLoggingEnabled(enabled: Boolean) {
         dataStore.edit { it[KEY_DEBUG_LOGGING] = enabled }
+    }
+
+    suspend fun setWheelButtonMode(mode: WheelButtonMode) {
+        dataStore.edit { it[KEY_WHEEL_BUTTON_MODE] = mode.name }
     }
 
     suspend fun setHomeUrl(url: String) {
@@ -136,6 +150,7 @@ class AppPreferences(
         private val KEY_ASPECT_MODE = stringPreferencesKey("aspect_mode")
         private val KEY_KEEP_AWAKE_DIM = booleanPreferencesKey("keep_awake_dim")
         private val KEY_DEBUG_LOGGING = booleanPreferencesKey("debug_logging")
+        private val KEY_WHEEL_BUTTON_MODE = stringPreferencesKey("wheel_button_mode")
         private val KEY_HOME_URL = stringPreferencesKey("home_url")
         private val KEY_BOOKMARKS = stringPreferencesKey("bookmarks")
 
