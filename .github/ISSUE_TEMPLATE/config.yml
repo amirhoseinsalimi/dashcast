@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Architecture & Troubleshooting Guide
+    url: https://github.com/amirhoseinsalimi/dashcast/blob/master/ARCHITECTURE.md
+    about: Read how DashCast works and how to filter local .jsonl debug logs.

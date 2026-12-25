@@ -1,0 +1,62 @@
+name: Bug report
+description: Report a crash, projection issue, or UI bug in DashCast
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Attaching an exported **`.jsonl` debug log** (Settings → Debug logs → Share logs / Save copy) helps diagnose head-unit and device-specific issues much faster. URL query strings are already stripped automatically.
+
+  - type: input
+    id: app-version
+    attributes:
+      label: DashCast version
+      placeholder: e.g. 1.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Phone model & Android version
+      placeholder: e.g. Pixel 9 (Android 16) / Galaxy S24 (Android 15)
+    validations:
+      required: true
+
+  - type: input
+    id: head-unit
+    attributes:
+      label: Car / Head unit & connection type
+      placeholder: e.g. 2023 Civic (Wired USB) / DHU 2.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Affected area
+      options:
+        - Car Browser
+        - Phone Mirror
+        - Car Touch Control (Accessibility)
+        - Android Auto connection / Launcher slot
+        - Phone Companion UI / Settings
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear steps to reproduce and what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Debug logs (dashcast-logs.jsonl)
+      description: Drag and drop your exported `.jsonl` file here or paste relevant lines.
+      render: json

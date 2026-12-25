@@ -3,6 +3,7 @@
 Open-source **Car Browser** and **Phone Mirror** for Android Auto — built for modern, non-rooted Android devices (Android 13+).
 
 [![Latest Release](https://img.shields.io/github/v/release/amirhoseinsalimi/dashcast?include_prereleases&label=Download%20APK&color=1F4FD8)](https://github.com/amirhoseinsalimi/dashcast/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-53565E)](LICENSE)
 [![How It Works](https://img.shields.io/badge/Docs-Architecture-53565E)](ARCHITECTURE.md)
 
 > [!CAUTION]
@@ -86,5 +87,7 @@ Android stops screen mirroring whenever your phone locks. To keep the phone unlo
 ## Technical Details & Docs
 
 - **[ARCHITECTURE.md](ARCHITECTURE.md)** — Plain-English guide to how DashCast works under the hood (OpenGL compositor, Android 13+ compatibility, privacy guardrails, and `.jsonl` debug log filtering).
+- **[CHANGELOG.md](CHANGELOG.md)** — Version history and release notes.
 - **[docs/SRS.md](docs/SRS.md)** — Software Requirements Specification.
+- **License:** Released under the **[MIT License](LICENSE)**.
 - **Protected content note:** Apps that use hardware DRM (`FLAG_SECURE`) show a black screen in Phone Mirror mode on unrooted devices. Try opening the service in **Car Browser** instead.
