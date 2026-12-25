@@ -15,6 +15,10 @@
     <string name="car_action_home">Додому</string>
     <string name="car_bookmarks_title">Закладки</string>
     <string name="car_bookmarks_empty">Закладок ще немає</string>
+    <string name="car_search_hint">Пошук на YouTube або адреса сайту</string>
+    <string name="car_search_empty">Введіть або продиктуйте запит для YouTube чи сайту</string>
+    <string name="car_search_youtube">Шукати «%1$s» на YouTube</string>
+    <string name="car_search_web">Відкрити або знайти в мережі «%1$s»</string>
     <string name="car_mirror_waiting_title">Дзеркало телефону</string>
     <string name="car_mirror_waiting_message">Відкрийте DashCast на телефоні та натисніть Почати показ.</string>
     <string name="car_mirror_locked_title">Показ призупинено</string>

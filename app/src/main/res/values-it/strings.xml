@@ -15,6 +15,10 @@
     <string name="car_action_home">Home</string>
     <string name="car_bookmarks_title">Preferiti</string>
     <string name="car_bookmarks_empty">Nessun preferito salvato</string>
+    <string name="car_search_hint">Cerca su YouTube o inserisci un sito</string>
+    <string name="car_search_empty">Digita o usa la voce per cercare su YouTube o aprire un sito</string>
+    <string name="car_search_youtube">Cerca «%1$s» su YouTube</string>
+    <string name="car_search_web">Apri o cerca sul web «%1$s»</string>
     <string name="car_mirror_waiting_title">Mirror del telefono</string>
     <string name="car_mirror_waiting_message">Apri DashCast sul telefono e tocca Avvia mirror.</string>
     <string name="car_mirror_locked_title">Mirror in pausa</string>

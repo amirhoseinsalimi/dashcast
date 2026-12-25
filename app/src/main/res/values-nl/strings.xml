@@ -15,6 +15,10 @@
     <string name="car_action_home">Start</string>
     <string name="car_bookmarks_title">Bladwijzers</string>
     <string name="car_bookmarks_empty">Nog geen bladwijzers opgeslagen</string>
+    <string name="car_search_hint">Zoek op YouTube of voer een site in</string>
+    <string name="car_search_empty">Typ of spreek om op YouTube te zoeken of een site te openen</string>
+    <string name="car_search_youtube">Zoek op YouTube naar ‘%1$s’</string>
+    <string name="car_search_web">Open of zoek op het web: ‘%1$s’</string>
     <string name="car_mirror_waiting_title">Telefoon spiegelen</string>
     <string name="car_mirror_waiting_message">Open DashCast op je telefoon en tik op Spiegelen starten.</string>
     <string name="car_mirror_locked_title">Spiegelen gepauzeerd</string>

@@ -15,6 +15,10 @@
     <string name="car_action_home">خانه</string>
     <string name="car_bookmarks_title">نشانک‌ها</string>
     <string name="car_bookmarks_empty">هنوز نشانکی ذخیره نشده است</string>
+    <string name="car_search_hint">جست‌وجو در یوتیوب یا نشانی سایت</string>
+    <string name="car_search_empty">برای جست‌وجو در یوتیوب یا باز کردن سایت تایپ کنید یا بگویید</string>
+    <string name="car_search_youtube">جست‌وجو در یوتیوب: «%1$s»</string>
+    <string name="car_search_web">باز کردن یا جست‌وجوی وب: «%1$s»</string>
     <string name="car_mirror_waiting_title">آینهٔ گوشی</string>
     <string name="car_mirror_waiting_message">برنامه را روی گوشی باز کنید و «شروع نمایش» را بزنید.</string>
     <string name="car_mirror_locked_title">نمایش متوقف شد</string>

@@ -15,6 +15,10 @@
     <string name="car_action_home">Start</string>
     <string name="car_bookmarks_title">Lesezeichen</string>
     <string name="car_bookmarks_empty">Noch keine Lesezeichen</string>
+    <string name="car_search_hint">YouTube suchen oder Website eingeben</string>
+    <string name="car_search_empty">Tippen oder sprechen, um YouTube zu durchsuchen oder eine Seite zu öffnen</string>
+    <string name="car_search_youtube">Auf YouTube nach „%1$s“ suchen</string>
+    <string name="car_search_web">Im Web öffnen oder suchen: „%1$s“</string>
     <string name="car_mirror_waiting_title">Handy-Spiegelung</string>
     <string name="car_mirror_waiting_message">Öffne DashCast auf deinem Handy und tippe auf Spiegelung starten.</string>
     <string name="car_mirror_locked_title">Spiegelung pausiert</string>

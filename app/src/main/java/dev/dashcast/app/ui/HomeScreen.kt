@@ -55,6 +55,8 @@ import dev.dashcast.app.data.CarConnectionState
 import dev.dashcast.app.data.CarMode
 import dev.dashcast.app.data.MirrorState
 
+private val StopMirrorRed = Color(0xFFC8372D)
+
 @Composable
 fun HomeScreen(
     connectionState: CarConnectionState,
@@ -475,12 +477,12 @@ private fun MirrorPanel(
     val isLive = mirrorState == MirrorState.ACTIVE
     val ctaRadius by animateDpAsState(if (isLive) 22.dp else 32.dp, tween(300), label = "cta_r")
     val ctaBg by animateColorAsState(
-        targetValue = if (isLive) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.primary,
+        targetValue = if (isLive) StopMirrorRed else MaterialTheme.colorScheme.primary,
         animationSpec = tween(260),
         label = "cta_bg"
     )
     val ctaFg by animateColorAsState(
-        targetValue = if (isLive) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimary,
+        targetValue = if (isLive) Color.White else MaterialTheme.colorScheme.onPrimary,
         animationSpec = tween(260),
         label = "cta_fg"
     )

@@ -15,6 +15,10 @@
     <string name="car_action_home">الرئيسية</string>
     <string name="car_bookmarks_title">الإشارات المرجعية</string>
     <string name="car_bookmarks_empty">لا توجد مواقع محفوظة بعد</string>
+    <string name="car_search_hint">ابحث في YouTube أو أدخل موقعاً</string>
+    <string name="car_search_empty">اكتب أو استخدم الصوت للبحث في YouTube أو فتح موقع</string>
+    <string name="car_search_youtube">ابحث في YouTube عن «%1$s»</string>
+    <string name="car_search_web">افتح أو ابحث في الويب عن «%1$s»</string>
     <string name="car_mirror_waiting_title">عكس شاشة الهاتف</string>
     <string name="car_mirror_waiting_message">افتح DashCast على هاتفك واضغط بدء العرض.</string>
     <string name="car_mirror_locked_title">توقف العرض مؤقتاً</string>

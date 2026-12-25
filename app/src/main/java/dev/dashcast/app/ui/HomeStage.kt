@@ -169,7 +169,7 @@ fun HeroStageHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp)
+                .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 20.dp)
         ) {
             // Top bar: status chip + Settings icon
             Row(
@@ -261,7 +261,7 @@ fun CarHeadUnitPreview(
         Row(
             modifier = modifier
                 .fillMaxWidth()
-                .height(178.dp)
+                .height(164.dp)
                 .clip(RoundedCornerShape(26.dp))
                 .background(ext.previewBezel)
                 .padding(8.dp)

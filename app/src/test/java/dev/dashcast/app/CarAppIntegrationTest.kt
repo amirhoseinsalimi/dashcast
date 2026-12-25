@@ -9,6 +9,7 @@ import androidx.car.app.SurfaceContainer
 import androidx.car.app.model.Action
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.MessageTemplate
+import androidx.car.app.model.SearchTemplate
 import androidx.car.app.navigation.model.NavigationTemplate
 import androidx.car.app.testing.ScreenController
 import androidx.car.app.testing.SessionController
@@ -19,6 +20,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import dev.dashcast.app.car.CarBookmarksScreen
 import dev.dashcast.app.car.CarHostScreen
+import dev.dashcast.app.car.CarSearchScreen
 import dev.dashcast.app.car.DashCastSession
 import dev.dashcast.app.car.NavigationCarAppService
 import dev.dashcast.app.car.SafetyGateScreen
@@ -148,7 +150,7 @@ class CarAppIntegrationTest {
         // Default Browser NavigationTemplate
         val browserTemplate = hostScreen.onGetTemplate() as NavigationTemplate
         assertEquals(4, browserTemplate.actionStrip!!.actions.size)
-        assertEquals(2, browserTemplate.mapActionStrip!!.actions.size)
+        assertEquals(3, browserTemplate.mapActionStrip!!.actions.size)
         assertEquals(Action.PAN, browserTemplate.mapActionStrip!!.actions[0])
 
         // Trigger Browser toolbar buttons (Back, Reload, Home)
@@ -156,8 +158,21 @@ class CarAppIntegrationTest {
         browserTemplate.actionStrip!!.actions[1].onClickDelegate!!.sendClick(NoOpOnDoneCallback)
         browserTemplate.actionStrip!!.actions[2].onClickDelegate!!.sendClick(NoOpOnDoneCallback)
 
-        // Open Bookmarks screen
+        // Open native Car Search screen -> type query -> submit -> pops back to CarHostScreen
         browserTemplate.mapActionStrip!!.actions[1].onClickDelegate!!.sendClick(NoOpOnDoneCallback)
+        assertTrue(screenManager.top is CarSearchScreen)
+        val searchScreen = screenManager.top as CarSearchScreen
+        ScreenController(searchScreen).moveToState(Lifecycle.State.RESUMED)
+        val initialSearchTemplate = searchScreen.onGetTemplate() as SearchTemplate
+        initialSearchTemplate.searchCallbackDelegate.sendSearchTextChanged("jazz", NoOpOnDoneCallback)
+        val populatedSearchTemplate = searchScreen.onGetTemplate() as SearchTemplate
+        assertEquals(2, populatedSearchTemplate.itemList!!.items.size)
+        populatedSearchTemplate.searchCallbackDelegate.sendSearchSubmitted("jazz", NoOpOnDoneCallback)
+        assertTrue(screenManager.top is CarHostScreen)
+        assertEquals("https://m.youtube.com/results?search_query=jazz", app.sessionRepository.currentUrl.value)
+
+        // Open Bookmarks screen
+        browserTemplate.mapActionStrip!!.actions[2].onClickDelegate!!.sendClick(NoOpOnDoneCallback)
         assertTrue(screenManager.top is CarBookmarksScreen)
         val bookmarksScreen = screenManager.top as CarBookmarksScreen
         ScreenController(bookmarksScreen).moveToState(Lifecycle.State.RESUMED)

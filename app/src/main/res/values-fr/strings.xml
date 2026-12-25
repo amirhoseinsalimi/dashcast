@@ -15,6 +15,10 @@
     <string name="car_action_home">Accueil</string>
     <string name="car_bookmarks_title">Favoris</string>
     <string name="car_bookmarks_empty">Aucun favori enregistré</string>
+    <string name="car_search_hint">Rechercher sur YouTube ou saisir un site</string>
+    <string name="car_search_empty">Saisissez ou dictez une recherche YouTube ou une adresse</string>
+    <string name="car_search_youtube">Rechercher « %1$s » sur YouTube</string>
+    <string name="car_search_web">Ouvrir ou chercher « %1$s » sur le Web</string>
     <string name="car_mirror_waiting_title">Miroir du téléphone</string>
     <string name="car_mirror_waiting_message">Ouvrez DashCast sur votre téléphone et touchez Démarrer le miroir.</string>
     <string name="car_mirror_locked_title">Miroir en pause</string>

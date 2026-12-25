@@ -215,6 +215,13 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
         val mapActionStrip = ActionStrip.Builder()
             .addAction(Action.PAN)
             .addAction(
+                iconAction(R.drawable.ic_car_search) {
+                    if (lifecycle.currentState != Lifecycle.State.DESTROYED) {
+                        screenManager.push(CarSearchScreen(carContext))
+                    }
+                }
+            )
+            .addAction(
                 iconAction(R.drawable.ic_car_bookmarks) {
                     if (lifecycle.currentState != Lifecycle.State.DESTROYED) {
                         screenManager.push(CarBookmarksScreen(carContext))
