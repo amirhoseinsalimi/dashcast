@@ -59,6 +59,11 @@ class MainScreenUiTest {
         var selectedTheme: ThemeMode? = null
         var selectedSlot: CarCategorySlot? = null
         var selectedLanguage: AppLanguage? = null
+        var debugLoggingToggled: Boolean? = null
+        var logsShared = false
+        var logsSaved = false
+        var logsCleared = false
+        var repoOpened = false
 
         composeRule.setContent {
             DashCastTheme(themeMode = ThemeMode.LIGHT) {
@@ -68,6 +73,7 @@ class MainScreenUiTest {
                     mirrorState = MirrorState.STOPPED,
                     aspectMode = AspectMode.FIT,
                     keepAwakeDimEnabled = true,
+                    debugLoggingEnabled = true,
                     hasOverlayPermission = false,
                     isAccessibilityEnabled = false,
                     currentUrl = AppPreferences.DEFAULT_HOME_URL,
@@ -80,6 +86,11 @@ class MainScreenUiTest {
                     onStopMirroring = {},
                     onAspectModeSelected = { selectedAspect = it },
                     onKeepAwakeDimChanged = {},
+                    onDebugLoggingChanged = { debugLoggingToggled = it },
+                    onShareLogs = { logsShared = true },
+                    onSaveLogsCopy = { logsSaved = true },
+                    onClearLogs = { logsCleared = true },
+                    onOpenRepository = { repoOpened = true },
                     onRequestOverlayPermission = { requestedOverlay = true },
                     onOpenAccessibilitySettings = { openedAccessibility = true },
                     onOpenAndroidAutoSettings = { openedAndroidAutoSettings = true },
@@ -205,9 +216,12 @@ class MainScreenUiTest {
         composeRule.waitForIdle()
         assertEquals(AppLanguage.PERSIAN, selectedLanguage)
 
-        // About sheet -> close
+        // About sheet -> View on GitHub -> Close
         composeRule.onNodeWithText("About DashCast").performScrollTo().performClick()
         composeRule.waitForIdle()
+        composeRule.onNodeWithText("https://github.com/amirhoseinsalimi/dashcast").assertIsDisplayed()
+        composeRule.onNodeWithText("View on GitHub").performClick()
+        assertTrue(repoOpened)
         composeRule.onNodeWithText("Close").performClick()
         composeRule.waitForIdle()
 
@@ -224,13 +238,20 @@ class MainScreenUiTest {
         composeRule.onNodeWithText("DashCast isn’t on the car display").performScrollTo().performClick()
         composeRule.waitForIdle()
 
-        // Back to Settings -> Back to Home
+        // Back to Settings -> open Debug logs sheet -> toggle, share, save, clear
         composeRule.onNodeWithContentDescription("Back").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Settings").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Back").performScrollTo().performClick()
+        composeRule.onNodeWithText("Debug logs").performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Plug into your car").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Record debug logs").performClick()
+        assertEquals(false, debugLoggingToggled)
+        composeRule.onNodeWithText("Share logs").performClick()
+        assertTrue(logsShared)
+        composeRule.onNodeWithText("Save copy").performClick()
+        assertTrue(logsSaved)
+        composeRule.onNodeWithText("Clear logs").performClick()
+        assertTrue(logsCleared)
     }
 
     @Test

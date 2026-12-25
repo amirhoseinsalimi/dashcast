@@ -39,18 +39,21 @@ class DataLayerIntegrationTest {
         assertEquals(ThemeMode.SYSTEM, prefs.themeMode.first())
         assertEquals(AspectMode.FIT, prefs.aspectMode.first())
         assertTrue(prefs.keepAwakeDimEnabled.first())
+        assertTrue(prefs.debugLoggingEnabled.first())
         assertEquals(AppPreferences.DEFAULT_HOME_URL, prefs.homeUrl.first())
         assertEquals(AppPreferences.DEFAULT_BOOKMARKS, prefs.bookmarks.first())
 
         prefs.setThemeMode(ThemeMode.DARK)
         prefs.setAspectMode(AspectMode.FILL)
         prefs.setKeepAwakeDimEnabled(false)
+        prefs.setDebugLoggingEnabled(false)
         prefs.setHomeUrl("https://example.org")
         prefs.addBookmark(Bookmark("Example", "https://example.org"))
 
         assertEquals(ThemeMode.DARK, prefs.themeMode.first())
         assertEquals(AspectMode.FILL, prefs.aspectMode.first())
         assertFalse(prefs.keepAwakeDimEnabled.first())
+        assertFalse(prefs.debugLoggingEnabled.first())
         assertEquals("https://example.org", prefs.homeUrl.first())
         assertTrue(prefs.bookmarks.first().any { it.url == "https://example.org" })
 
