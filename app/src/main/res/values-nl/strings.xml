@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DashCast</string>
+
+    <!-- Car Safety Gate -->
+    <string name="car_safety_title">Rijd veilig</string>
+    <string name="car_safety_message">Alleen voor passagiers of geparkeerd. Kijk nooit video tijdens het rijden.</string>
+    <string name="car_safety_confirm">Bevestigen — Doorgaan</string>
+    <string name="car_safety_cancel">Sluiten</string>
+
+    <!-- Car Browser & Mirror Controls -->
+    <string name="car_action_back">Terug</string>
+    <string name="car_action_forward">Vooruit</string>
+    <string name="car_action_reload">Vernieuwen</string>
+    <string name="car_action_home">Start</string>
+    <string name="car_bookmarks_title">Bladwijzers</string>
+    <string name="car_bookmarks_empty">Nog geen bladwijzers opgeslagen</string>
+    <string name="car_mirror_waiting_title">Telefoon spiegelen</string>
+    <string name="car_mirror_waiting_message">Open DashCast op je telefoon en tik op Spiegelen starten.</string>
+    <string name="car_mirror_locked_title">Spiegelen gepauzeerd</string>
+    <string name="car_mirror_locked_message">Telefoon vergrendeld. Ontgrendel en tik op Opnieuw starten.</string>
+    <string name="car_switch_to_browser">Naar Autobrowser</string>
+
+    <!-- Mirror Foreground Service & Accessibility -->
+    <string name="mirror_notification_channel">Scherm spiegelen</string>
+    <string name="mirror_notification_title">Spiegelen naar Android Auto</string>
+    <string name="mirror_notification_text">Je telefoonscherm wordt nu gespiegeld.</string>
+    <string name="accessibility_service_label">DashCast aanraakbediening</string>
+    <string name="accessibility_service_description">Optioneel. Stuurt tikken en vegen vanaf je autoscherm door tijdens spiegelen. Leest nooit scherminhoud.</string>
+
+    <!-- Home Stage Status -->
+    <string name="stage_chip_off">Niet verbonden</string>
+    <string name="stage_head_off">Sluit aan op je auto</string>
+    <string name="stage_sub_off">Gebruik een USB-kabel. DashCast verschijnt in Android Auto.</string>
+
+    <string name="stage_chip_waiting">Verbonden</string>
+    <string name="stage_head_waiting">Bevestig in je auto</string>
+    <string name="stage_sub_waiting">Accepteer de veiligheidsmelding op het autoscherm om door te gaan.</string>
+
+    <string name="stage_chip_live">Live in je auto</string>
+    <string name="stage_sub_browser">Gebruik of vergrendel je telefoon gerust. Afspelen gaat gewoon door.</string>
+
+    <string name="stage_chip_ready">Verbonden</string>
+    <string name="stage_head_ready">Klaar om te spiegelen</string>
+    <string name="stage_sub_ready">Je telefoonscherm wordt getoond op het autoscherm.</string>
+
+    <string name="stage_head_mirror">Telefoon wordt gespiegeld</string>
+    <string name="stage_sub_mirror">Houd je telefoon ontgrendeld tijdens het spiegelen.</string>
+
+    <string name="stage_chip_paused">Actie nodig</string>
+    <string name="stage_head_paused">Spiegelen gepauzeerd</string>
+    <string name="stage_sub_paused">Je telefoon werd vergrendeld, dus Android stopte het delen van het scherm.</string>
+
+    <string name="stage_preview_description">Voorbeeld van het autoscherm</string>
+
+    <!-- Mode Switcher -->
+    <string name="mode_group_label">Wat te tonen in de auto</string>
+    <string name="mode_browser">Autobrowser</string>
+    <string name="mode_browser_subtitle">Telefoon blijft vrij</string>
+    <string name="mode_mirror">Telefoonspiegel</string>
+    <string name="mode_mirror_subtitle">Cast elke app</string>
+
+    <!-- Browser Panel -->
+    <string name="browser_bookmarks_label">Vastgezet</string>
+    <string name="browser_edit_bookmarks">Bewerken</string>
+    <string name="browser_add_site">Site toevoegen</string>
+    <string name="browser_address_prompt">Zoek of voer een site in</string>
+
+    <!-- Mirror Panel -->
+    <string name="mirror_start_button">Spiegelen starten</string>
+    <string name="mirror_stop_button">Spiegelen stoppen</string>
+    <string name="mirror_start_again_button">Opnieuw starten</string>
+    <string name="mirror_picture_label">Beeld</string>
+    <string name="mirror_aspect_fit">Passend</string>
+    <string name="mirror_aspect_fill">Vullen</string>
+    <string name="mirror_awake_title">Wakker houden en dimmen</string>
+    <string name="mirror_awake_sub_on">Vergrendelt niet. Autoscherm blijft helder.</string>
+    <string name="mirror_awake_sub_off">Je telefoon kan vergrendelen en spiegelen stoppen.</string>
+    <string name="mirror_awake_sub_no_perm">Voorkomt dat vergrendelen het spiegelen stopt.</string>
+    <string name="mirror_allow_button">Toestaan</string>
+    <string name="mirror_touch_title">Aanraakbediening auto</string>
+    <string name="mirror_touch_sub_on">Actief. Alleen tikken en vegen.</string>
+    <string name="mirror_touch_sub_off">Alleen kijken. Tik om in te stellen.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Instellingen</string>
+    <string name="nav_back">Terug</string>
+    <string name="settings_slot_title">Plek in de auto</string>
+    <string name="settings_slot_subtitle">Android Auto plaatst DashCast in deze categorie.</string>
+    <string name="settings_slot_weather_title">Weer (aanbevolen)</string>
+    <string name="settings_slot_weather_sub">Houdt Google Maps, Waze en split-screen werkend.</string>
+    <string name="settings_slot_navigation_title">Navigatie</string>
+    <string name="settings_slot_navigation_sub">Gebruik dit alleen als je auto weer-apps verbergt.</string>
+    <string name="settings_slot_reconnect">Koppel je telefoon los en sluit opnieuw aan om te wisselen.</string>
+
+    <string name="theme_label">Thema</string>
+    <string name="theme_system">Systeem</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_dark">Donker</string>
+
+    <string name="language_label">Taal</string>
+    <string name="settings_setup_help">Instellen en hulp</string>
+    <string name="settings_debug_logs">Debuglogboeken</string>
+    <string name="settings_debug_logs_on">Aan</string>
+    <string name="settings_debug_logs_off">Uit</string>
+    <string name="settings_about">Over DashCast</string>
+    <string name="settings_about_value">Open source</string>
+    <string name="about_description">Een open-source Android Auto-app om te browsen of je scherm te spiegelen als passagier of geparkeerd.</string>
+    <string name="about_version">Versie %1$s</string>
+    <string name="about_view_github">Bekijk op GitHub</string>
+    <string name="action_close">Sluiten</string>
+
+    <!-- Debug Logs Sheet -->
+    <string name="sheet_logs_title">Debuglogboeken</string>
+    <string name="sheet_logs_subtitle">Slaat acties lokaal op in JSON Lines (.jsonl) zodat jij of een AI-agent fouten kan opsporen. Nooit geüpload.</string>
+    <string name="sheet_logs_toggle_title">Debuglogs vastleggen</string>
+    <string name="sheet_logs_toggle_sub">URL-queryparameters worden automatisch verwijderd.</string>
+    <string name="sheet_logs_share">Logs delen</string>
+    <string name="sheet_logs_save_copy">Kopie opslaan</string>
+    <string name="sheet_logs_clear">Logs wissen</string>
+    <string name="sheet_logs_size_kb">%1$d KB · %2$s</string>
+
+    <!-- Setup and Help Screen -->
+    <string name="setup_title">Android Auto instellen</string>
+    <string name="setup_subtitle">Doe dit één keer. Het duurt ongeveer twee minuten.</string>
+    <string name="setup_step1_title">1. Ontwikkelaarsopties openen</string>
+    <string name="setup_step1_body">Tik in Android Auto op Versie, tik daarna 10 keer op Versie- en machtigingsinfo en kies OK.</string>
+    <string name="setup_step1_summary">Tik 10 keer op Versie in Android Auto</string>
+    <string name="setup_open_aa_settings">Android Auto openen</string>
+    <string name="setup_step_done">Gedaan</string>
+    <string name="setup_step2_title">2. Onbekende bronnen toestaan</string>
+    <string name="setup_step2_summary">Menu ⋮, Ontwikkelaarsinstellingen, Onbekende bronnen</string>
+    <string name="setup_step2_body">Tik in Android Auto bovenaan op ⋮, open Ontwikkelaarsinstellingen en zet Onbekende bronnen aan.</string>
+    <string name="setup_step3_title">3. Verbinden met USB</string>
+    <string name="setup_step3_summary">Open daarna DashCast op het autoscherm</string>
+    <string name="setup_step3_body">Sluit je telefoon met USB aan op je auto, open DashCast op het autoscherm en bevestig de melding.</string>
+    <string name="setup_faq_heading">Veelgestelde vragen</string>
+    <string name="setup_faq1_q">DashCast staat niet op het autoscherm</string>
+    <string name="setup_faq1_a">Controleer of Onbekende bronnen aan staat in Android Auto. Verbergt je auto Weer-apps? Kies dan Navigatie in Instellingen en sluit USB opnieuw aan.</string>
+    <string name="setup_faq2_q">Sommige apps zijn zwart</string>
+    <string name="setup_faq2_a">Streaming-apps met hardware-DRM blokkeren schermopname in Android. Open de dienst in de Autobrowser in plaats van Telefoonspiegel.</string>
+    <string name="setup_faq3_q">Spiegelen stopt bij vergrendelen</string>
+    <string name="setup_faq3_a">Android stopt schermdelen bij vergrendeling. Zet Wakker houden en dimmen aan in Telefoonspiegel.</string>
+
+    <!-- Modal Sheets -->
+    <string name="sheet_send_title">Openen in je auto</string>
+    <string name="sheet_send_field_label">Site of zoekopdracht</string>
+    <string name="sheet_send_paste">Plakken</string>
+    <string name="sheet_send_pin">Deze site vastzetten</string>
+    <string name="sheet_send_cta">Openen in auto</string>
+
+    <string name="sheet_pins_title">Vastgezette sites</string>
+    <string name="sheet_pins_subtitle">Sleep om te ordenen. Tik op een naam om te hernoemen.</string>
+    <string name="sheet_pins_remove">%1$s verwijderen</string>
+    <string name="sheet_pins_move">%1$s verplaatsen</string>
+    <string name="sheet_pins_done">Klaar</string>
+    <string name="sheet_pins_rename_title">Site hernoemen</string>
+    <string name="sheet_pins_rename_save">Opslaan</string>
+    <string name="sheet_pins_rename_cancel">Annuleren</string>
+
+    <string name="sheet_awake_title">Dim de telefoon, niet de auto</string>
+    <string name="sheet_awake_body">Als je telefoon vergrendelt, stopt Android het spiegelen. DashCast houdt hem wakker op lage helderheid terwijl het autoscherm helder blijft.</string>
+    <string name="sheet_awake_hint">Android noemt deze toestemming ‘Weergeven over andere apps’.</string>
+    <string name="sheet_awake_illustration">Gedimde telefoon naast een helder autoscherm</string>
+    <string name="sheet_open_android_settings">Android-instellingen openen</string>
+    <string name="sheet_not_now">Niet nu</string>
+
+    <string name="sheet_touch_title">Bedien je telefoon vanaf de auto</string>
+    <string name="sheet_touch_body">Tikken en vegen op het autoscherm gaan door naar je telefoon. Optioneel — spiegelen werkt ook zonder.</string>
+    <string name="sheet_touch_bullet1">Leest nooit wat er op je scherm staat</string>
+    <string name="sheet_touch_bullet2">Werkt alleen tijdens het spiegelen</string>
+    <string name="sheet_touch_bullet3">Altijd uit te schakelen in Android</string>
+    <string name="sheet_touch_hint">Android toont dezelfde brede waarschuwing voor elke app met deze instelling.</string>
+    <string name="sheet_touch_keep_view_only">Alleen kijken behouden</string>
+    <string name="sheet_touch_blocked_link">Heeft Android de instelling geblokkeerd?</string>
+
+    <string name="sheet_restricted_title">Een extra stap van Android</string>
+    <string name="sheet_restricted_body">Android beperkt sommige instellingen voor apps buiten een appwinkel. Je kunt dat voor DashCast opheffen.</string>
+    <string name="sheet_restricted_step1">Open app-info</string>
+    <string name="sheet_restricted_step2_prefix">Tik op menu ⋮ en dan </string>
+    <string name="sheet_restricted_step2_bold">Beperkte instellingen toestaan</string>
+    <string name="sheet_restricted_step3">Kom hier terug en probeer opnieuw</string>
+    <string name="sheet_restricted_cta">App-info openen</string>
+
+    <!-- Safety Footer -->
+    <string name="safety_footer">Alleen voor passagiers of geparkeerd. Houd je ogen op de weg.</string>
+</resources>

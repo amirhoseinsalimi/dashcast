@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DashCast</string>
+
+    <!-- Car Safety Gate -->
+    <string name="car_safety_title">Drive Safely</string>
+    <string name="car_safety_message">Passengers or parked use only. Never watch video while driving.</string>
+    <string name="car_safety_confirm">I Confirm — Continue</string>
+    <string name="car_safety_cancel">Exit</string>
+
+    <!-- Car Browser & Mirror Controls -->
+    <string name="car_action_back">Back</string>
+    <string name="car_action_forward">Forward</string>
+    <string name="car_action_reload">Reload</string>
+    <string name="car_action_home">Home</string>
+    <string name="car_bookmarks_title">Bookmarks</string>
+    <string name="car_bookmarks_empty">No bookmarks saved yet</string>
+    <string name="car_mirror_waiting_title">Phone Mirroring</string>
+    <string name="car_mirror_waiting_message">Open DashCast on your phone and tap Start mirroring.</string>
+    <string name="car_mirror_locked_title">Mirroring Paused</string>
+    <string name="car_mirror_locked_message">Phone locked. Unlock it and tap Start again to resume.</string>
+    <string name="car_switch_to_browser">Switch to Car Browser</string>
+
+    <!-- Mirror Foreground Service & Accessibility -->
+    <string name="mirror_notification_channel">Screen Mirroring</string>
+    <string name="mirror_notification_title">Mirroring to Android Auto</string>
+    <string name="mirror_notification_text">Your phone screen is currently being mirrored.</string>
+    <string name="accessibility_service_label">DashCast Touch Control</string>
+    <string name="accessibility_service_description">Optional. Forwards taps and swipes from your car display to your phone whilst mirroring. Never reads screen content.</string>
+
+    <!-- Home Stage Status -->
+    <string name="stage_chip_off">Not connected</string>
+    <string name="stage_head_off">Plug into your car</string>
+    <string name="stage_sub_off">Use a USB cable. DashCast will appear in Android Auto.</string>
+
+    <string name="stage_chip_waiting">Connected</string>
+    <string name="stage_head_waiting">Confirm on your car</string>
+    <string name="stage_sub_waiting">Accept the safety message on the car display to continue.</string>
+
+    <string name="stage_chip_live">Live on your car</string>
+    <string name="stage_sub_browser">Go ahead and use or lock your phone. This keeps playing.</string>
+
+    <string name="stage_chip_ready">Connected</string>
+    <string name="stage_head_ready">Ready to mirror</string>
+    <string name="stage_sub_ready">Your phone’s screen will show on the car display.</string>
+
+    <string name="stage_head_mirror">Mirroring your phone</string>
+    <string name="stage_sub_mirror">Keep your phone unlocked whilst you mirror.</string>
+
+    <string name="stage_chip_paused">Needs you</string>
+    <string name="stage_head_paused">Mirroring paused</string>
+    <string name="stage_sub_paused">Your phone was locked, so Android stopped sharing its screen.</string>
+
+    <string name="stage_preview_description">Preview of the car display</string>
+
+    <!-- Mode Switcher -->
+    <string name="mode_group_label">What to show in the car</string>
+    <string name="mode_browser">Car Browser</string>
+    <string name="mode_browser_subtitle">Your phone stays free</string>
+    <string name="mode_mirror">Phone Mirror</string>
+    <string name="mode_mirror_subtitle">Casts any phone app</string>
+
+    <!-- Browser Panel -->
+    <string name="browser_bookmarks_label">Pinned</string>
+    <string name="browser_edit_bookmarks">Edit</string>
+    <string name="browser_add_site">Add site</string>
+    <string name="browser_address_prompt">Search or enter a site</string>
+
+    <!-- Mirror Panel -->
+    <string name="mirror_start_button">Start mirroring</string>
+    <string name="mirror_stop_button">Stop mirroring</string>
+    <string name="mirror_start_again_button">Start again</string>
+    <string name="mirror_picture_label">Picture</string>
+    <string name="mirror_aspect_fit">Fit</string>
+    <string name="mirror_aspect_fill">Fill</string>
+    <string name="mirror_awake_title">Keep awake and dim</string>
+    <string name="mirror_awake_sub_on">Won’t lock. Car display stays bright.</string>
+    <string name="mirror_awake_sub_off">Your phone may lock and stop mirroring.</string>
+    <string name="mirror_awake_sub_no_perm">Stops locking from ending the mirror.</string>
+    <string name="mirror_allow_button">Allow</string>
+    <string name="mirror_touch_title">Car touch control</string>
+    <string name="mirror_touch_sub_on">Active. Taps and swipes only.</string>
+    <string name="mirror_touch_sub_off">View only. Tap to set up.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="nav_back">Back</string>
+    <string name="settings_slot_title">Place in the car</string>
+    <string name="settings_slot_subtitle">Android Auto lists DashCast under this category.</string>
+    <string name="settings_slot_weather_title">Weather (recommended)</string>
+    <string name="settings_slot_weather_sub">Keeps Google Maps, Waze and split screen working.</string>
+    <string name="settings_slot_navigation_title">Navigation</string>
+    <string name="settings_slot_navigation_sub">Use this only if your car hides weather apps.</string>
+    <string name="settings_slot_reconnect">Unplug and reconnect your phone to finish switching.</string>
+
+    <string name="theme_label">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <string name="language_label">Language</string>
+    <string name="settings_setup_help">Setup and help</string>
+    <string name="settings_debug_logs">Debug logs</string>
+    <string name="settings_debug_logs_on">On</string>
+    <string name="settings_debug_logs_off">Off</string>
+    <string name="settings_about">About DashCast</string>
+    <string name="settings_about_value">Open source</string>
+    <string name="about_description">An open-source Android Auto companion for browsing or mirroring your phone screen whilst parked or as a passenger.</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_view_github">View on GitHub</string>
+    <string name="action_close">Close</string>
+
+    <!-- Debug Logs Sheet -->
+    <string name="sheet_logs_title">Debug logs</string>
+    <string name="sheet_logs_subtitle">Records app actions locally in JSON Lines (.jsonl) so you or an AI agent can trace bugs. Never uploaded.</string>
+    <string name="sheet_logs_toggle_title">Record debug logs</string>
+    <string name="sheet_logs_toggle_sub">URL query strings are stripped automatically.</string>
+    <string name="sheet_logs_share">Share logs</string>
+    <string name="sheet_logs_save_copy">Save copy</string>
+    <string name="sheet_logs_clear">Clear logs</string>
+    <string name="sheet_logs_size_kb">%1$d KB · %2$s</string>
+
+    <!-- Setup and Help Screen -->
+    <string name="setup_title">Set up Android Auto</string>
+    <string name="setup_subtitle">Do this once. It takes about two minutes.</string>
+    <string name="setup_step1_title">1. Unlock developer settings</string>
+    <string name="setup_step1_body">In Android Auto settings, scroll down and tap Version. Then tap Version and permission info 10 times and choose OK.</string>
+    <string name="setup_step1_summary">Tap Version 10 times in Android Auto settings</string>
+    <string name="setup_open_aa_settings">Open Android Auto settings</string>
+    <string name="setup_step_done">I’ve done this</string>
+    <string name="setup_step2_title">2. Allow unknown sources</string>
+    <string name="setup_step2_summary">Menu ⋮, Developer settings, Unknown sources</string>
+    <string name="setup_step2_body">In Android Auto settings, tap the menu ⋮ in the top corner, open Developer settings, and turn on Unknown sources.</string>
+    <string name="setup_step3_title">3. Plug in with USB</string>
+    <string name="setup_step3_summary">Then open DashCast on the car display</string>
+    <string name="setup_step3_body">Connect your phone to your car with a USB cable, open DashCast on the car display, and confirm the safety notice.</string>
+    <string name="setup_faq_heading">Common questions</string>
+    <string name="setup_faq1_q">DashCast isn’t on the car display</string>
+    <string name="setup_faq1_a">Make sure Unknown sources is enabled in Android Auto Developer settings. If your head unit hides Weather apps, switch Place in the car to Navigation in Settings and reconnect USB.</string>
+    <string name="setup_faq2_q">Some apps are black on the car display</string>
+    <string name="setup_faq2_a">Streaming apps that use hardware DRM block screen capture in Android. Try opening the service in Car Browser instead of Phone Mirror.</string>
+    <string name="setup_faq3_q">Mirroring stops when my phone locks</string>
+    <string name="setup_faq3_a">Android stops screen sharing whenever a device locks. Turn on Keep awake and dim in Phone Mirror so your phone stays unlocked with low screen brightness.</string>
+
+    <!-- Modal Sheets -->
+    <string name="sheet_send_title">Open on your car</string>
+    <string name="sheet_send_field_label">Site or search</string>
+    <string name="sheet_send_paste">Paste</string>
+    <string name="sheet_send_pin">Pin this site</string>
+    <string name="sheet_send_cta">Open in car</string>
+
+    <string name="sheet_pins_title">Pinned sites</string>
+    <string name="sheet_pins_subtitle">Drag to reorder. Tap a name to rename it.</string>
+    <string name="sheet_pins_remove">Remove %1$s</string>
+    <string name="sheet_pins_move">Move %1$s</string>
+    <string name="sheet_pins_done">Done</string>
+    <string name="sheet_pins_rename_title">Rename site</string>
+    <string name="sheet_pins_rename_save">Save</string>
+    <string name="sheet_pins_rename_cancel">Cancel</string>
+
+    <string name="sheet_awake_title">Dim the phone, not the car</string>
+    <string name="sheet_awake_body">If your phone locks, Android ends mirroring. DashCast can keep it awake and turn its screen down low. The car display stays bright.</string>
+    <string name="sheet_awake_hint">Android calls this permission ‘Display over other apps’.</string>
+    <string name="sheet_awake_illustration">A dimmed phone next to a bright car display</string>
+    <string name="sheet_open_android_settings">Open Android settings</string>
+    <string name="sheet_not_now">Not now</string>
+
+    <string name="sheet_touch_title">Use your phone from the car display</string>
+    <string name="sheet_touch_body">Taps and swipes on the car display are passed to your phone. This is optional. Mirroring works without it.</string>
+    <string name="sheet_touch_bullet1">Never reads what’s on your screen</string>
+    <string name="sheet_touch_bullet2">Works only whilst you mirror</string>
+    <string name="sheet_touch_bullet3">Turn it off at any time in Android settings</string>
+    <string name="sheet_touch_hint">Android shows the same broad warning for every app that uses this setting.</string>
+    <string name="sheet_touch_keep_view_only">Keep view only</string>
+    <string name="sheet_touch_blocked_link">Android blocked the setting?</string>
+
+    <string name="sheet_restricted_title">One extra step from Android</string>
+    <string name="sheet_restricted_body">Android limits some settings for apps installed outside an app store. You can lift that for DashCast.</string>
+    <string name="sheet_restricted_step1">Open app info</string>
+    <string name="sheet_restricted_step2_prefix">Tap the menu ⋮, then </string>
+    <string name="sheet_restricted_step2_bold">Allow restricted settings</string>
+    <string name="sheet_restricted_step3">Come back here and try again</string>
+    <string name="sheet_restricted_cta">Open app info</string>
+
+    <!-- Safety Footer -->
+    <string name="safety_footer">For passengers or parked use only. Keep your eyes on the road.</string>
+</resources>

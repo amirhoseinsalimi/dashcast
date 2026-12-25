@@ -802,10 +802,6 @@ fun LanguageSheet(
     onLanguageSelected: (AppLanguage) -> Unit
 ) {
     val ext = LocalDashCastColors.current
-    val options = listOf(
-        AppLanguage.ENGLISH to stringResource(R.string.language_english),
-        AppLanguage.PERSIAN to stringResource(R.string.language_persian)
-    )
 
     DashCastModalSheet(onDismiss = onDismiss) {
         Text(
@@ -820,24 +816,24 @@ fun LanguageSheet(
                 .clip(RoundedCornerShape(24.dp)),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            options.forEach { (language, label) ->
+            AppLanguage.entries.forEach { language ->
                 val isSelected = language == currentLanguage
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .defaultMinSize(minHeight = 62.dp)
+                        .defaultMinSize(minHeight = 56.dp)
                         .clip(RoundedCornerShape(6.dp))
                         .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else ext.sheetCardBg)
                         .clickable(role = Role.RadioButton) {
                             onLanguageSelected(language)
                             onDismiss()
                         }
-                        .padding(horizontal = 20.dp, vertical = 14.dp),
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = label,
+                        text = language.nativeLabel,
                         style = MaterialTheme.typography.titleMedium,
                         color = if (isSelected) {
                             MaterialTheme.colorScheme.onPrimaryContainer

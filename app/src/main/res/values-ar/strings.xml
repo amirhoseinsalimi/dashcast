@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DashCast</string>
+
+    <!-- Car Safety Gate -->
+    <string name="car_safety_title">قُد بأمان</string>
+    <string name="car_safety_message">للركاب أو أثناء التوقف فقط. لا تشاهد الفيديو أثناء القيادة أبداً.</string>
+    <string name="car_safety_confirm">أوافق — متابعة</string>
+    <string name="car_safety_cancel">خروج</string>
+
+    <!-- Car Browser & Mirror Controls -->
+    <string name="car_action_back">رجوع</string>
+    <string name="car_action_forward">التالي</string>
+    <string name="car_action_reload">إعادة تحميل</string>
+    <string name="car_action_home">الرئيسية</string>
+    <string name="car_bookmarks_title">الإشارات المرجعية</string>
+    <string name="car_bookmarks_empty">لا توجد مواقع محفوظة بعد</string>
+    <string name="car_mirror_waiting_title">عكس شاشة الهاتف</string>
+    <string name="car_mirror_waiting_message">افتح DashCast على هاتفك واضغط بدء العرض.</string>
+    <string name="car_mirror_locked_title">توقف العرض مؤقتاً</string>
+    <string name="car_mirror_locked_message">تم قفل الهاتف. افتحه واضغط ابدأ مجدداً للاستئناف.</string>
+    <string name="car_switch_to_browser">التبديل إلى متصفح السيارة</string>
+
+    <!-- Mirror Foreground Service & Accessibility -->
+    <string name="mirror_notification_channel">عكس الشاشة</string>
+    <string name="mirror_notification_title">جارٍ العرض على Android Auto</string>
+    <string name="mirror_notification_text">يتم عرض شاشة هاتفك حالياً على شاشة السيارة.</string>
+    <string name="accessibility_service_label">التحكم باللمس DashCast</string>
+    <string name="accessibility_service_description">اختياري. ينقل النقرات والسحب من شاشة السيارة إلى هاتفك أثناء العرض. لا يقرأ محتوى الشاشة أبداً.</string>
+
+    <!-- Home Stage Status -->
+    <string name="stage_chip_off">غير متصل</string>
+    <string name="stage_head_off">وصّل بسيارتك</string>
+    <string name="stage_sub_off">استخدم كابل USB وسيظهر DashCast في Android Auto.</string>
+
+    <string name="stage_chip_waiting">متصل</string>
+    <string name="stage_head_waiting">أكّد على شاشة السيارة</string>
+    <string name="stage_sub_waiting">اقبل رسالة السلامة على شاشة السيارة للمتابعة.</string>
+
+    <string name="stage_chip_live">مباشر على سيارتك</string>
+    <string name="stage_sub_browser">استخدم هاتفك أو اقفله بحرية، وسيستمر التشغيل.</string>
+
+    <string name="stage_chip_ready">متصل</string>
+    <string name="stage_head_ready">جاهز للعرض</string>
+    <string name="stage_sub_ready">ستظهر شاشة هاتفك على شاشة السيارة.</string>
+
+    <string name="stage_head_mirror">جارٍ عرض هاتفك</string>
+    <string name="stage_sub_mirror">أبقِ هاتفك مفتوحاً أثناء العرض.</string>
+
+    <string name="stage_chip_paused">بحاجة إليك</string>
+    <string name="stage_head_paused">توقف العرض مؤقتاً</string>
+    <string name="stage_sub_paused">تم قفل هاتفك فأوقف أندرويد مشاركة الشاشة.</string>
+
+    <string name="stage_preview_description">معاينة شاشة السيارة</string>
+
+    <!-- Mode Switcher -->
+    <string name="mode_group_label">ما يُعرض في السيارة</string>
+    <string name="mode_browser">متصفح السيارة</string>
+    <string name="mode_browser_subtitle">يبقى هاتفك حراً</string>
+    <string name="mode_mirror">مرآة الهاتف</string>
+    <string name="mode_mirror_subtitle">يعرض أي تطبيق</string>
+
+    <!-- Browser Panel -->
+    <string name="browser_bookmarks_label">المثبتة</string>
+    <string name="browser_edit_bookmarks">تعديل</string>
+    <string name="browser_add_site">إضافة موقع</string>
+    <string name="browser_address_prompt">ابحث أو أدخل موقعاً</string>
+
+    <!-- Mirror Panel -->
+    <string name="mirror_start_button">بدء العرض</string>
+    <string name="mirror_stop_button">إيقاف العرض</string>
+    <string name="mirror_start_again_button">ابدأ مجدداً</string>
+    <string name="mirror_picture_label">الصورة</string>
+    <string name="mirror_aspect_fit">ملاءمة</string>
+    <string name="mirror_aspect_fill">ملء</string>
+    <string name="mirror_awake_title">إبقاء الشاشة وتعتيمها</string>
+    <string name="mirror_awake_sub_on">لن يُقفل الهاتف وتبقى شاشة السيارة ساطعة.</string>
+    <string name="mirror_awake_sub_off">قد يُقفل هاتفك ويتوقف العرض.</string>
+    <string name="mirror_awake_sub_no_perm">يمنع القفل من إيقاف العرض.</string>
+    <string name="mirror_allow_button">سماح</string>
+    <string name="mirror_touch_title">التحكم باللمس من السيارة</string>
+    <string name="mirror_touch_sub_on">نشط. النقرات والسحب فقط.</string>
+    <string name="mirror_touch_sub_off">مشاهدة فقط. اضغط للإعداد.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="nav_back">رجوع</string>
+    <string name="settings_slot_title">المكان في السيارة</string>
+    <string name="settings_slot_subtitle">يعرض Android Auto تطبيق DashCast ضمن هذه الفئة.</string>
+    <string name="settings_slot_weather_title">الطقس (موصى به)</string>
+    <string name="settings_slot_weather_sub">يحافظ على خرائط Google وWaze والشاشة المقسمة.</string>
+    <string name="settings_slot_navigation_title">الملاحة</string>
+    <string name="settings_slot_navigation_sub">استخدمه فقط إذا كانت سيارتك تخفي تطبيقات الطقس.</string>
+    <string name="settings_slot_reconnect">افصل الهاتف وأعد توصيله لإتمام التبديل.</string>
+
+    <string name="theme_label">المظهر</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+
+    <string name="language_label">اللغة</string>
+    <string name="settings_setup_help">الإعداد والمساعدة</string>
+    <string name="settings_debug_logs">سجلات التصحيح</string>
+    <string name="settings_debug_logs_on">مفعّل</string>
+    <string name="settings_debug_logs_off">متوقف</string>
+    <string name="settings_about">حول DashCast</string>
+    <string name="settings_about_value">مفتوح المصدر</string>
+    <string name="about_description">تطبيق مرافق مفتوح المصدر لـ Android Auto لتصفح الويب أو عكس شاشة الهاتف أثناء التوقف أو للركاب.</string>
+    <string name="about_version">الإصدار %1$s</string>
+    <string name="about_view_github">عرض على GitHub</string>
+    <string name="action_close">إغلاق</string>
+
+    <!-- Debug Logs Sheet -->
+    <string name="sheet_logs_title">سجلات التصحيح</string>
+    <string name="sheet_logs_subtitle">يسجل إجراءات التطبيق محلياً بصيغة JSON Lines (.jsonl) لتتبع الأخطاء بنفسك أو عبر وكيل ذكاء اصطناعي. لا يتم رفعها أبداً.</string>
+    <string name="sheet_logs_toggle_title">تسجيل سجلات التصحيح</string>
+    <string name="sheet_logs_toggle_sub">تُحذف معاملات عناوين URL تلقائياً.</string>
+    <string name="sheet_logs_share">مشاركة السجلات</string>
+    <string name="sheet_logs_save_copy">حفظ نسخة</string>
+    <string name="sheet_logs_clear">مسح السجلات</string>
+    <string name="sheet_logs_size_kb">%1$d ك.ب · %2$s</string>
+
+    <!-- Setup and Help Screen -->
+    <string name="setup_title">إعداد Android Auto</string>
+    <string name="setup_subtitle">قم بذلك مرة واحدة. يستغرق حوالي دقيقتين.</string>
+    <string name="setup_step1_title">١. تفعيل خيارات المطور</string>
+    <string name="setup_step1_body">في إعدادات Android Auto، اضغط على الإصدار، ثم اضغط ١٠ مرات على معلومات الإصدار والأذونات واختر موافق.</string>
+    <string name="setup_step1_summary">اضغط ١٠ مرات على الإصدار في Android Auto</string>
+    <string name="setup_open_aa_settings">فتح إعدادات Android Auto</string>
+    <string name="setup_step_done">أنجزت ذلك</string>
+    <string name="setup_step2_title">٢. السماح بالمصادر غير المعروفة</string>
+    <string name="setup_step2_summary">القائمة ⋮، إعدادات المطور، مصادر غير معروفة</string>
+    <string name="setup_step2_body">في Android Auto، اضغط القائمة ⋮ بالأعلى، افتح إعدادات المطور وفعّل مصادر غير معروفة.</string>
+    <string name="setup_step3_title">٣. التوصيل عبر USB</string>
+    <string name="setup_step3_summary">ثم افتح DashCast على شاشة السيارة</string>
+    <string name="setup_step3_body">وصّل هاتفك بالسيارة عبر USB، وافتح DashCast على شاشة السيارة وأكّد إشعار السلامة.</string>
+    <string name="setup_faq_heading">أسئلة شائعة</string>
+    <string name="setup_faq1_q">DashCast لا يظهر على شاشة السيارة</string>
+    <string name="setup_faq1_a">تأكد من تفعيل مصادر غير معروفة في Android Auto. إذا كانت سيارتك تخفي تطبيقات الطقس، بدّل المكان في السيارة إلى الملاحة وأعد التوصيل.</string>
+    <string name="setup_faq2_q">بعض التطبيقات تظهر سوداء</string>
+    <string name="setup_faq2_a">التطبيقات المحمية بتقنية DRM تمنع التقاط الشاشة في أندرويد. جرّب فتح الخدمة في متصفح السيارة بدلاً من مرآة الهاتف.</string>
+    <string name="setup_faq3_q">يتوقف العرض عند قفل الهاتف</string>
+    <string name="setup_faq3_a">يوقف أندرويد مشاركة الشاشة عند قفل الجهاز. فعّل إبقاء الشاشة وتعتيمها في مرآة الهاتف ليبقى مفتوحاً بسطوع منخفض.</string>
+
+    <!-- Modal Sheets -->
+    <string name="sheet_send_title">فتح على سيارتك</string>
+    <string name="sheet_send_field_label">موقع أو بحث</string>
+    <string name="sheet_send_paste">لصق</string>
+    <string name="sheet_send_pin">تثبيت هذا الموقع</string>
+    <string name="sheet_send_cta">فتح في السيارة</string>
+
+    <string name="sheet_pins_title">المواقع المثبتة</string>
+    <string name="sheet_pins_subtitle">اسحب لإعادة الترتيب. اضغط على الاسم لتغييره.</string>
+    <string name="sheet_pins_remove">إزالة %1$s</string>
+    <string name="sheet_pins_move">تحريك %1$s</string>
+    <string name="sheet_pins_done">تم</string>
+    <string name="sheet_pins_rename_title">إعادة تسمية الموقع</string>
+    <string name="sheet_pins_rename_save">حفظ</string>
+    <string name="sheet_pins_rename_cancel">إلغاء</string>
+
+    <string name="sheet_awake_title">عتّم الهاتف لا السيارة</string>
+    <string name="sheet_awake_body">إذا قُفل هاتفك، ينهي أندرويد العرض. يمكن لـ DashCast إبقاءه مستيقظاً وتقليل سطوعه بينما تبقى شاشة السيارة ساطعة.</string>
+    <string name="sheet_awake_hint">يسمي أندرويد هذا الإذن «الظهور فوق التطبيقات الأخرى».</string>
+    <string name="sheet_awake_illustration">هاتف معتم بجانب شاشة سيارة ساطعة</string>
+    <string name="sheet_open_android_settings">فتح إعدادات أندرويد</string>
+    <string name="sheet_not_now">ليس الآن</string>
+
+    <string name="sheet_touch_title">استخدم هاتفك من شاشة السيارة</string>
+    <string name="sheet_touch_body">تُنقل النقرات والسحب من شاشة السيارة إلى هاتفك. هذا اختياري ويعمل العرض بدونه.</string>
+    <string name="sheet_touch_bullet1">لا يقرأ أبداً ما يظهر على شاشتك</string>
+    <string name="sheet_touch_bullet2">يعمل فقط أثناء العرض</string>
+    <string name="sheet_touch_bullet3">يمكنك إيقافه في أي وقت من أندرويد</string>
+    <string name="sheet_touch_hint">يعرض أندرويد نفس التحذير العام لكل تطبيق يستخدم هذا الإعداد.</string>
+    <string name="sheet_touch_keep_view_only">البقاء للمشاهدة فقط</string>
+    <string name="sheet_touch_blocked_link">هل حظر أندرويد هذا الإعداد؟</string>
+
+    <string name="sheet_restricted_title">خطوة إضافية من أندرويد</string>
+    <string name="sheet_restricted_body">يقيّد أندرويد بعض الإعدادات للتطبيقات المثبتة خارج المتجر. يمكنك إزالة القيد لـ DashCast.</string>
+    <string name="sheet_restricted_step1">افتح معلومات التطبيق</string>
+    <string name="sheet_restricted_step2_prefix">اضغط القائمة ⋮ ثم </string>
+    <string name="sheet_restricted_step2_bold">السماح بالإعدادات المقيدة</string>
+    <string name="sheet_restricted_step3">ارجع إلى هنا وحاول مجدداً</string>
+    <string name="sheet_restricted_cta">فتح معلومات التطبيق</string>
+
+    <!-- Safety Footer -->
+    <string name="safety_footer">للركاب أو أثناء التوقف فقط. أبقِ عينيك على الطريق.</string>
+</resources>

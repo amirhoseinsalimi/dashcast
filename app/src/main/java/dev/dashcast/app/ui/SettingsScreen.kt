@@ -186,11 +186,6 @@ fun SettingsScreen(
         }
 
         // Grouped navigation rows
-        val languageName = when (currentLanguage) {
-            AppLanguage.ENGLISH -> stringResource(R.string.language_english)
-            AppLanguage.PERSIAN -> stringResource(R.string.language_persian)
-        }
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -200,7 +195,7 @@ fun SettingsScreen(
         ) {
             SettingsNavRow(
                 title = stringResource(R.string.language_label),
-                value = languageName,
+                value = currentLanguage.nativeLabel,
                 onClick = onOpenLanguageSheet
             )
             SettingsNavRow(

@@ -80,7 +80,7 @@ class MainScreenUiTest {
                     bookmarks = bookmarksState,
                     themeMode = ThemeMode.LIGHT,
                     categorySlot = CarCategorySlot.WEATHER,
-                    currentLanguage = AppLanguage.ENGLISH,
+                    currentLanguage = AppLanguage.ENGLISH_US,
                     onModeSelected = { modeState = it },
                     onStartMirroring = { startMirrorClicked = true },
                     onStopMirroring = {},
@@ -212,7 +212,7 @@ class MainScreenUiTest {
         // Language sheet -> select Persian
         composeRule.onNodeWithText("Language").performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("فارسی").performClick()
+        composeRule.onNodeWithText("فارسی").performScrollTo().performClick()
         composeRule.waitForIdle()
         assertEquals(AppLanguage.PERSIAN, selectedLanguage)
 
@@ -273,7 +273,7 @@ class MainScreenUiTest {
                     bookmarks = listOf(Bookmark("YouTube", "https://m.youtube.com")),
                     themeMode = ThemeMode.DARK,
                     categorySlot = CarCategorySlot.NAVIGATION,
-                    currentLanguage = AppLanguage.ENGLISH,
+                    currentLanguage = AppLanguage.ENGLISH_US,
                     onModeSelected = {},
                     onStartMirroring = {},
                     onStopMirroring = { stopMirrorClicked = true },
@@ -321,7 +321,7 @@ class MainScreenUiTest {
                     bookmarks = AppPreferences.DEFAULT_BOOKMARKS,
                     themeMode = ThemeMode.SYSTEM,
                     categorySlot = CarCategorySlot.WEATHER,
-                    currentLanguage = AppLanguage.ENGLISH,
+                    currentLanguage = AppLanguage.ENGLISH_US,
                     onModeSelected = { mode = it },
                     onStartMirroring = {},
                     onStopMirroring = {},
@@ -407,5 +407,56 @@ class MainScreenUiTest {
         composeRule.onNodeWithContentDescription("تنظیمات").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("جایگاه در خودرو").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ar-ldrtl")
+    fun arabicRtlHomeAndAllLocaleMappingsWorkCorrectly() {
+        assertEquals(AppLanguage.ENGLISH_US, AppLanguage.fromLocale("en", "US"))
+        assertEquals(AppLanguage.ENGLISH_UK, AppLanguage.fromLocale("en", "GB"))
+        assertEquals(AppLanguage.ARABIC, AppLanguage.fromLocale("ar", ""))
+        assertEquals(AppLanguage.GERMAN, AppLanguage.fromLocale("de", "DE"))
+        assertEquals(AppLanguage.SPANISH, AppLanguage.fromLocale("es", "ES"))
+        assertEquals(AppLanguage.PERSIAN, AppLanguage.fromLocale("fa", "IR"))
+        assertEquals(AppLanguage.FRENCH, AppLanguage.fromLocale("fr", "FR"))
+        assertEquals(AppLanguage.ITALIAN, AppLanguage.fromLocale("it", "IT"))
+        assertEquals(AppLanguage.DUTCH, AppLanguage.fromLocale("nl", "NL"))
+        assertEquals(AppLanguage.UKRAINIAN, AppLanguage.fromLocale("uk", "UA"))
+        assertEquals(AppLanguage.ENGLISH_US, AppLanguage.fromLocale("zz", ""))
+
+        composeRule.setContent {
+            DashCastTheme(themeMode = ThemeMode.LIGHT) {
+                MainScreen(
+                    connectionState = CarConnectionState.CONNECTED_ACTIVE,
+                    activeMode = CarMode.BROWSER,
+                    mirrorState = MirrorState.STOPPED,
+                    aspectMode = AspectMode.FIT,
+                    keepAwakeDimEnabled = true,
+                    hasOverlayPermission = true,
+                    isAccessibilityEnabled = true,
+                    currentUrl = "https://m.youtube.com",
+                    bookmarks = AppPreferences.DEFAULT_BOOKMARKS,
+                    themeMode = ThemeMode.LIGHT,
+                    categorySlot = CarCategorySlot.WEATHER,
+                    currentLanguage = AppLanguage.ARABIC,
+                    onModeSelected = {},
+                    onStartMirroring = {},
+                    onStopMirroring = {},
+                    onAspectModeSelected = {},
+                    onKeepAwakeDimChanged = {},
+                    onRequestOverlayPermission = {},
+                    onOpenAccessibilitySettings = {},
+                    onOpenUrlOnCar = {},
+                    onAddBookmark = {},
+                    onRemoveBookmark = {},
+                    onThemeModeSelected = {},
+                    onCategorySlotSelected = {},
+                    onLanguageSelected = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("مباشر على سيارتك").assertIsDisplayed()
+        composeRule.onNodeWithText("متصفح السيارة").performScrollTo().assertIsDisplayed()
     }
 }

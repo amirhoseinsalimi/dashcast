@@ -27,9 +27,34 @@ import dev.dashcast.app.logging.DashCastLogger
 import dev.dashcast.app.logging.LogCategory
 import dev.dashcast.app.ui.theme.LocalDashCastColors
 
-enum class AppLanguage(val tag: String) {
-    ENGLISH("en"),
-    PERSIAN("fa")
+enum class AppLanguage(val tag: String, val nativeLabel: String) {
+    ENGLISH_US("en-US", "English (US)"),
+    ENGLISH_UK("en-GB", "English (UK)"),
+    ARABIC("ar", "العربية"),
+    GERMAN("de", "Deutsch"),
+    SPANISH("es", "Español"),
+    PERSIAN("fa", "فارسی"),
+    FRENCH("fr", "Français"),
+    ITALIAN("it", "Italiano"),
+    DUTCH("nl", "Nederlands"),
+    UKRAINIAN("uk", "Українська");
+
+    companion object {
+        fun fromLocale(language: String, country: String): AppLanguage {
+            return when (language.lowercase()) {
+                "en" -> if (country.equals("GB", ignoreCase = true)) ENGLISH_UK else ENGLISH_US
+                "ar" -> ARABIC
+                "de" -> GERMAN
+                "es" -> SPANISH
+                "fa" -> PERSIAN
+                "fr" -> FRENCH
+                "it" -> ITALIAN
+                "nl" -> DUTCH
+                "uk" -> UKRAINIAN
+                else -> ENGLISH_US
+            }
+        }
+    }
 }
 
 private enum class AppRoute {

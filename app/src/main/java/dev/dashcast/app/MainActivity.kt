@@ -324,16 +324,12 @@ class MainActivity : ComponentActivity() {
     private fun resolveCurrentLanguage(): AppLanguage {
         val localeManager = getSystemService(LocaleManager::class.java)
         val appLocales = localeManager.applicationLocales
-        val primaryTag = if (!appLocales.isEmpty) {
-            appLocales[0].language
+        val locale = if (!appLocales.isEmpty) {
+            appLocales[0]
         } else {
-            resources.configuration.locales[0].language
+            resources.configuration.locales[0]
         }
-        return if (primaryTag.equals("fa", ignoreCase = true)) {
-            AppLanguage.PERSIAN
-        } else {
-            AppLanguage.ENGLISH
-        }
+        return AppLanguage.fromLocale(locale.language, locale.country)
     }
 
     private fun applyLanguage(language: AppLanguage) {

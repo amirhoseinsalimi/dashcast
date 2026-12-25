@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DashCast</string>
+
+    <!-- Car Safety Gate -->
+    <string name="car_safety_title">Керуйте безпечно</string>
+    <string name="car_safety_message">Лише для пасажирів або на стоянці. Не дивіться відео за кермом.</string>
+    <string name="car_safety_confirm">Підтверджую — Далі</string>
+    <string name="car_safety_cancel">Вийти</string>
+
+    <!-- Car Browser & Mirror Controls -->
+    <string name="car_action_back">Назад</string>
+    <string name="car_action_forward">Вперед</string>
+    <string name="car_action_reload">Оновити</string>
+    <string name="car_action_home">Додому</string>
+    <string name="car_bookmarks_title">Закладки</string>
+    <string name="car_bookmarks_empty">Закладок ще немає</string>
+    <string name="car_mirror_waiting_title">Дзеркало телефону</string>
+    <string name="car_mirror_waiting_message">Відкрийте DashCast на телефоні та натисніть Почати показ.</string>
+    <string name="car_mirror_locked_title">Показ призупинено</string>
+    <string name="car_mirror_locked_message">Телефон заблоковано. Розблокуйте та натисніть Почати знову.</string>
+    <string name="car_switch_to_browser">Перейти в браузер</string>
+
+    <!-- Mirror Foreground Service & Accessibility -->
+    <string name="mirror_notification_channel">Трансляція екрана</string>
+    <string name="mirror_notification_title">Трансляція на Android Auto</string>
+    <string name="mirror_notification_text">Екран вашого телефону транслюється на дисплей авто.</string>
+    <string name="accessibility_service_label">Сенсорне керування DashCast</string>
+    <string name="accessibility_service_description">Необов’язково. Передає дотики й свайпи з екрана авто на телефон під час показу. Ніколи не читає вміст екрана.</string>
+
+    <!-- Home Stage Status -->
+    <string name="stage_chip_off">Не під’єднано</string>
+    <string name="stage_head_off">Під’єднайте до авто</string>
+    <string name="stage_sub_off">Використайте USB-кабель. DashCast з’явиться в Android Auto.</string>
+
+    <string name="stage_chip_waiting">Під’єднано</string>
+    <string name="stage_head_waiting">Підтвердіть в авто</string>
+    <string name="stage_sub_waiting">Прийміть повідомлення безпеки на екрані авто, щоб продовжити.</string>
+
+    <string name="stage_chip_live">На екрані авто</string>
+    <string name="stage_sub_browser">Користуйтеся або блокуйте телефон — відтворення триватиме.</string>
+
+    <string name="stage_chip_ready">Під’єднано</string>
+    <string name="stage_head_ready">Готово до показу</string>
+    <string name="stage_sub_ready">Екран вашого телефону з’явиться на дисплеї авто.</string>
+
+    <string name="stage_head_mirror">Показ екрана телефону</string>
+    <string name="stage_sub_mirror">Не блокуйте телефон під час трансляції.</string>
+
+    <string name="stage_chip_paused">Потрібна дія</string>
+    <string name="stage_head_paused">Показ призупинено</string>
+    <string name="stage_sub_paused">Телефон заблокувався, і Android зупинив трансляцію екрана.</string>
+
+    <string name="stage_preview_description">Попередній перегляд дисплея авто</string>
+
+    <!-- Mode Switcher -->
+    <string name="mode_group_label">Що показувати в авто</string>
+    <string name="mode_browser">Браузер авто</string>
+    <string name="mode_browser_subtitle">Телефон вільний</string>
+    <string name="mode_mirror">Дзеркало</string>
+    <string name="mode_mirror_subtitle">Будь-який застосунок</string>
+
+    <!-- Browser Panel -->
+    <string name="browser_bookmarks_label">Закріплені</string>
+    <string name="browser_edit_bookmarks">Змінити</string>
+    <string name="browser_add_site">Додати сайт</string>
+    <string name="browser_address_prompt">Пошук або адреса сайту</string>
+
+    <!-- Mirror Panel -->
+    <string name="mirror_start_button">Почати показ</string>
+    <string name="mirror_stop_button">Зупинити показ</string>
+    <string name="mirror_start_again_button">Почати знову</string>
+    <string name="mirror_picture_label">Зображення</string>
+    <string name="mirror_aspect_fit">Вмістити</string>
+    <string name="mirror_aspect_fill">Заповнити</string>
+    <string name="mirror_awake_title">Не гасити й приглушити</string>
+    <string name="mirror_awake_sub_on">Не заблокується. Екран авто лишається яскравим.</string>
+    <string name="mirror_awake_sub_off">Телефон може заблокуватися і зупинити показ.</string>
+    <string name="mirror_awake_sub_no_perm">Не дає блокуванню перервати трансляцію.</string>
+    <string name="mirror_allow_button">Дозволити</string>
+    <string name="mirror_touch_title">Сенсорне керування з авто</string>
+    <string name="mirror_touch_sub_on">Активно. Лише дотики та свайпи.</string>
+    <string name="mirror_touch_sub_off">Лише перегляд. Натисніть для налаштування.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Налаштування</string>
+    <string name="nav_back">Назад</string>
+    <string name="settings_slot_title">Місце в авто</string>
+    <string name="settings_slot_subtitle">Android Auto показує DashCast у цій категорії.</string>
+    <string name="settings_slot_weather_title">Погода (рекомендовано)</string>
+    <string name="settings_slot_weather_sub">Зберігає Google Maps, Waze та розділений екран.</string>
+    <string name="settings_slot_navigation_title">Навігація</string>
+    <string name="settings_slot_navigation_sub">Лише якщо ваше авто приховує погодні застосунки.</string>
+    <string name="settings_slot_reconnect">Від’єднайте та під’єднайте телефон знову, щоб завершити.</string>
+
+    <string name="theme_label">Тема</string>
+    <string name="theme_system">Системна</string>
+    <string name="theme_light">Світла</string>
+    <string name="theme_dark">Темна</string>
+
+    <string name="language_label">Мова</string>
+    <string name="settings_setup_help">Налаштування та довідка</string>
+    <string name="settings_debug_logs">Журнали налагодження</string>
+    <string name="settings_debug_logs_on">Увімк.</string>
+    <string name="settings_debug_logs_off">Вимк.</string>
+    <string name="settings_about">Про DashCast</string>
+    <string name="settings_about_value">Відкритий код</string>
+    <string name="about_description">Відкритий компаньйон Android Auto для браузера або дзеркалення екрана на стоянці чи для пасажирів.</string>
+    <string name="about_version">Версія %1$s</string>
+    <string name="about_view_github">Відкрити на GitHub</string>
+    <string name="action_close">Закрити</string>
+
+    <!-- Debug Logs Sheet -->
+    <string name="sheet_logs_title">Журнали налагодження</string>
+    <string name="sheet_logs_subtitle">Локально записує дії у JSON Lines (.jsonl), щоб ви або ШІ-агент могли знайти помилки. Нікуди не надсилається.</string>
+    <string name="sheet_logs_toggle_title">Записувати журнали</string>
+    <string name="sheet_logs_toggle_sub">Параметри запиту URL автоматично видаляються.</string>
+    <string name="sheet_logs_share">Поділитися журналами</string>
+    <string name="sheet_logs_save_copy">Зберегти копію</string>
+    <string name="sheet_logs_clear">Очистити журнали</string>
+    <string name="sheet_logs_size_kb">%1$d КБ · %2$s</string>
+
+    <!-- Setup and Help Screen -->
+    <string name="setup_title">Налаштування Android Auto</string>
+    <string name="setup_subtitle">Потрібно зробити один раз. Займає близько двох хвилин.</string>
+    <string name="setup_step1_title">1. Відкрийте налаштування розробника</string>
+    <string name="setup_step1_body">У налаштуваннях Android Auto натисніть Версія, потім 10 разів натисніть Інформація про версію і дозволи та підтвердіть.</string>
+    <string name="setup_step1_summary">Натисніть 10 разів на Версію в Android Auto</string>
+    <string name="setup_open_aa_settings">Відкрити Android Auto</string>
+    <string name="setup_step_done">Готово</string>
+    <string name="setup_step2_title">2. Дозвольте невідомі джерела</string>
+    <string name="setup_step2_summary">Меню ⋮, Налаштування розробника, Невідомі джерела</string>
+    <string name="setup_step2_body">У Android Auto натисніть меню ⋮ зверху, відкрийте Налаштування розробника та увімкніть Невідомі джерела.</string>
+    <string name="setup_step3_title">3. Під’єднайте через USB</string>
+    <string name="setup_step3_summary">Потім відкрийте DashCast на екрані авто</string>
+    <string name="setup_step3_body">Під’єднайте телефон до авто кабелем USB, відкрийте DashCast на дисплеї авто та підтвердіть повідомлення безпеки.</string>
+    <string name="setup_faq_heading">Часті запитання</string>
+    <string name="setup_faq1_q">DashCast не видно на екрані авто</string>
+    <string name="setup_faq1_a">Переконайтеся, що увімкнено Невідомі джерела в Android Auto. Якщо авто приховує Погоду, оберіть Навігація в Налаштуваннях і перепід’єднайте USB.</string>
+    <string name="setup_faq2_q">Деякі застосунки чорні на дисплеї</string>
+    <string name="setup_faq2_a">Застосунки з апаратним DRM блокують захоплення екрана в Android. Спробуйте відкрити сервіс у Браузері авто замість Дзеркала.</string>
+    <string name="setup_faq3_q">Показ зупиняється при блокуванні телефону</string>
+    <string name="setup_faq3_a">Android зупиняє трансляцію після блокування. Увімкніть Не гасити й приглушити у Дзеркалі, щоб екран не блокувався та залишався темним.</string>
+
+    <!-- Modal Sheets -->
+    <string name="sheet_send_title">Відкрити на авто</string>
+    <string name="sheet_send_field_label">Сайт або пошук</string>
+    <string name="sheet_send_paste">Вставити</string>
+    <string name="sheet_send_pin">Закріпити цей сайт</string>
+    <string name="sheet_send_cta">Відкрити в авто</string>
+
+    <string name="sheet_pins_title">Закріплені сайти</string>
+    <string name="sheet_pins_subtitle">Перетягніть для зміни порядку. Натисніть назву, щоб перейменувати.</string>
+    <string name="sheet_pins_remove">Видалити %1$s</string>
+    <string name="sheet_pins_move">Перемістити %1$s</string>
+    <string name="sheet_pins_done">Готово</string>
+    <string name="sheet_pins_rename_title">Перейменувати сайт</string>
+    <string name="sheet_pins_rename_save">Зберегти</string>
+    <string name="sheet_pins_rename_cancel">Скасувати</string>
+
+    <string name="sheet_awake_title">Приглушіть телефон, не авто</string>
+    <string name="sheet_awake_body">Якщо телефон заблокується, Android зупинить показ. DashCast залишить його активним із мінімальною яскравістю, а екран авто залишиться яскравим.</string>
+    <string name="sheet_awake_hint">В Android цей дозвіл називається «Поверх інших застосунків».</string>
+    <string name="sheet_awake_illustration">Приглушений телефон поруч із яскравим екраном авто</string>
+    <string name="sheet_open_android_settings">Відкрити налаштування Android</string>
+    <string name="sheet_not_now">Не зараз</string>
+
+    <string name="sheet_touch_title">Керуйте телефоном з екрана авто</string>
+    <string name="sheet_touch_body">Дотики та свайпи на екрані авто передаються телефону. Це необов’язково — показ працює і без цього.</string>
+    <string name="sheet_touch_bullet1">Ніколи не читає вміст вашого екрана</string>
+    <string name="sheet_touch_bullet2">Працює лише під час показу</string>
+    <string name="sheet_touch_bullet3">Можна вимкнути будь-коли в Android</string>
+    <string name="sheet_touch_hint">Android показує однакове загальне попередження для всіх застосунків із цим параметром.</string>
+    <string name="sheet_touch_keep_view_only">Лишити лише перегляд</string>
+    <string name="sheet_touch_blocked_link">Android заблокував параметр?</string>
+
+    <string name="sheet_restricted_title">Ще один крок в Android</string>
+    <string name="sheet_restricted_body">Android обмежує деякі параметри для застосунків поза магазином. Ви можете зняти обмеження для DashCast.</string>
+    <string name="sheet_restricted_step1">Відкрийте відомості про застосунок</string>
+    <string name="sheet_restricted_step2_prefix">Натисніть меню ⋮, а потім </string>
+    <string name="sheet_restricted_step2_bold">Дозволити обмежені налаштування</string>
+    <string name="sheet_restricted_step3">Поверніться сюди й спробуйте знову</string>
+    <string name="sheet_restricted_cta">Відкрити відомості</string>
+
+    <!-- Safety Footer -->
+    <string name="safety_footer">Лише для пасажирів або на стоянці. Стежте за дорогою.</string>
+</resources>

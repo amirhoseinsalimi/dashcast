@@ -60,7 +60,7 @@ class MainActivityE2ETest {
 
         composeRule.onNodeWithText("زبان").performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("English").performClick()
+        composeRule.onNodeWithText("English (US)").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Settings").assertIsDisplayed()
 

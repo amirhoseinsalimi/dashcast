@@ -71,7 +71,7 @@ class MainActivityIntegrationTest {
         // Language picker: Persian -> English
         composeRule.onNodeWithText("Language").performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("فارسی").performClick()
+        composeRule.onNodeWithText("فارسی").performScrollTo().performClick()
         composeRule.waitForIdle()
 
         composeRule.activityRule.scenario.recreate()

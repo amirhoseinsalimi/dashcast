@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DashCast</string>
+
+    <!-- Car Safety Gate -->
+    <string name="car_safety_title">Conduisez prudemment</string>
+    <string name="car_safety_message">Réservé aux passagers ou à l’arrêt. Ne regardez jamais de vidéo en conduisant.</string>
+    <string name="car_safety_confirm">Je confirme — Continuer</string>
+    <string name="car_safety_cancel">Quitter</string>
+
+    <!-- Car Browser & Mirror Controls -->
+    <string name="car_action_back">Précédent</string>
+    <string name="car_action_forward">Suivant</string>
+    <string name="car_action_reload">Actualiser</string>
+    <string name="car_action_home">Accueil</string>
+    <string name="car_bookmarks_title">Favoris</string>
+    <string name="car_bookmarks_empty">Aucun favori enregistré</string>
+    <string name="car_mirror_waiting_title">Miroir du téléphone</string>
+    <string name="car_mirror_waiting_message">Ouvrez DashCast sur votre téléphone et touchez Démarrer le miroir.</string>
+    <string name="car_mirror_locked_title">Miroir en pause</string>
+    <string name="car_mirror_locked_message">Téléphone verrouillé. Déverrouillez-le puis touchez Reprendre.</string>
+    <string name="car_switch_to_browser">Passer au navigateur</string>
+
+    <!-- Mirror Foreground Service & Accessibility -->
+    <string name="mirror_notification_channel">Miroir d’écran</string>
+    <string name="mirror_notification_title">Diffusion vers Android Auto</string>
+    <string name="mirror_notification_text">L’écran de votre téléphone est en cours de diffusion.</string>
+    <string name="accessibility_service_label">Contrôle tactile DashCast</string>
+    <string name="accessibility_service_description">Optionnel. Transmet les touchers et glissements de l’écran voiture au téléphone pendant la diffusion. Ne lit jamais le contenu de l’écran.</string>
+
+    <!-- Home Stage Status -->
+    <string name="stage_chip_off">Non connecté</string>
+    <string name="stage_head_off">Branchez à votre voiture</string>
+    <string name="stage_sub_off">Utilisez un câble USB. DashCast apparaîtra dans Android Auto.</string>
+
+    <string name="stage_chip_waiting">Connecté</string>
+    <string name="stage_head_waiting">Confirmez sur la voiture</string>
+    <string name="stage_sub_waiting">Acceptez le message de sécurité sur l’écran de la voiture pour continuer.</string>
+
+    <string name="stage_chip_live">En direct dans la voiture</string>
+    <string name="stage_sub_browser">Utilisez ou verrouillez votre téléphone librement. La lecture continue.</string>
+
+    <string name="stage_chip_ready">Connecté</string>
+    <string name="stage_head_ready">Prêt à diffuser</string>
+    <string name="stage_sub_ready">L’écran de votre téléphone s’affichera sur l’écran de la voiture.</string>
+
+    <string name="stage_head_mirror">Diffusion du téléphone</string>
+    <string name="stage_sub_mirror">Gardez votre téléphone déverrouillé pendant la diffusion.</string>
+
+    <string name="stage_chip_paused">Action requise</string>
+    <string name="stage_head_paused">Diffusion en pause</string>
+    <string name="stage_sub_paused">Le téléphone s’est verrouillé et Android a arrêté le partage d’écran.</string>
+
+    <string name="stage_preview_description">Aperçu de l’écran de la voiture</string>
+
+    <!-- Mode Switcher -->
+    <string name="mode_group_label">Quoi afficher dans la voiture</string>
+    <string name="mode_browser">Navigateur</string>
+    <string name="mode_browser_subtitle">Téléphone libre</string>
+    <string name="mode_mirror">Miroir</string>
+    <string name="mode_mirror_subtitle">Diffuse toute appli</string>
+
+    <!-- Browser Panel -->
+    <string name="browser_bookmarks_label">Épinglés</string>
+    <string name="browser_edit_bookmarks">Modifier</string>
+    <string name="browser_add_site">Ajouter un site</string>
+    <string name="browser_address_prompt">Rechercher ou saisir un site</string>
+
+    <!-- Mirror Panel -->
+    <string name="mirror_start_button">Démarrer le miroir</string>
+    <string name="mirror_stop_button">Arrêter le miroir</string>
+    <string name="mirror_start_again_button">Reprendre</string>
+    <string name="mirror_picture_label">Image</string>
+    <string name="mirror_aspect_fit">Ajuster</string>
+    <string name="mirror_aspect_fill">Remplir</string>
+    <string name="mirror_awake_title">Éveillé et assombri</string>
+    <string name="mirror_awake_sub_on">Ne se verrouille pas. L’écran voiture reste lumineux.</string>
+    <string name="mirror_awake_sub_off">Le téléphone peut se verrouiller et couper le miroir.</string>
+    <string name="mirror_awake_sub_no_perm">Empêche le verrouillage d’interrompre le miroir.</string>
+    <string name="mirror_allow_button">Autoriser</string>
+    <string name="mirror_touch_title">Contrôle tactile voiture</string>
+    <string name="mirror_touch_sub_on">Actif. Touchers et glissements uniquement.</string>
+    <string name="mirror_touch_sub_off">Affichage seul. Touchez pour configurer.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Paramètres</string>
+    <string name="nav_back">Retour</string>
+    <string name="settings_slot_title">Emplacement en voiture</string>
+    <string name="settings_slot_subtitle">Android Auto classe DashCast dans cette catégorie.</string>
+    <string name="settings_slot_weather_title">Météo (recommandé)</string>
+    <string name="settings_slot_weather_sub">Préserve Google Maps, Waze et l’écran partagé.</string>
+    <string name="settings_slot_navigation_title">Navigation</string>
+    <string name="settings_slot_navigation_sub">À utiliser uniquement si votre voiture masque les applis météo.</string>
+    <string name="settings_slot_reconnect">Débranchez puis rebranchez votre téléphone pour terminer.</string>
+
+    <string name="theme_label">Thème</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+
+    <string name="language_label">Langue</string>
+    <string name="settings_setup_help">Configuration et aide</string>
+    <string name="settings_debug_logs">Journaux de débogage</string>
+    <string name="settings_debug_logs_on">Activé</string>
+    <string name="settings_debug_logs_off">Désactivé</string>
+    <string name="settings_about">À propos de DashCast</string>
+    <string name="settings_about_value">Open source</string>
+    <string name="about_description">Un compagnon Android Auto open source pour naviguer ou diffuser l’écran du téléphone à l’arrêt ou en tant que passager.</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_view_github">Voir sur GitHub</string>
+    <string name="action_close">Fermer</string>
+
+    <!-- Debug Logs Sheet -->
+    <string name="sheet_logs_title">Journaux de débogage</string>
+    <string name="sheet_logs_subtitle">Enregistre localement les actions en JSON Lines (.jsonl) pour faciliter le diagnostic. Jamais envoyé en ligne.</string>
+    <string name="sheet_logs_toggle_title">Enregistrer les journaux</string>
+    <string name="sheet_logs_toggle_sub">Les paramètres d’URL sont supprimés automatiquement.</string>
+    <string name="sheet_logs_share">Partager les journaux</string>
+    <string name="sheet_logs_save_copy">Enregistrer une copie</string>
+    <string name="sheet_logs_clear">Effacer les journaux</string>
+    <string name="sheet_logs_size_kb">%1$d Ko · %2$s</string>
+
+    <!-- Setup and Help Screen -->
+    <string name="setup_title">Configurer Android Auto</string>
+    <string name="setup_subtitle">Une seule fois. Cela prend environ deux minutes.</string>
+    <string name="setup_step1_title">1. Activer le mode développeur</string>
+    <string name="setup_step1_body">Dans les paramètres Android Auto, touchez Version, puis touchez 10 fois Informations sur la version et les autorisations et validez.</string>
+    <string name="setup_step1_summary">Touchez 10 fois Version dans Android Auto</string>
+    <string name="setup_open_aa_settings">Ouvrir Android Auto</string>
+    <string name="setup_step_done">C’est fait</string>
+    <string name="setup_step2_title">2. Autoriser les sources inconnues</string>
+    <string name="setup_step2_summary">Menu ⋮, Paramètres développeur, Sources inconnues</string>
+    <string name="setup_step2_body">Dans Android Auto, touchez le menu ⋮ en haut, ouvrez Paramètres développeur et activez Sources inconnues.</string>
+    <string name="setup_step3_title">3. Brancher en USB</string>
+    <string name="setup_step3_summary">Puis ouvrez DashCast sur l’écran voiture</string>
+    <string name="setup_step3_body">Reliez votre téléphone à la voiture en USB, ouvrez DashCast sur l’écran de la voiture et confirmez l’avis de sécurité.</string>
+    <string name="setup_faq_heading">Questions fréquentes</string>
+    <string name="setup_faq1_q">DashCast n’apparaît pas sur l’écran voiture</string>
+    <string name="setup_faq1_a">Vérifiez que Sources inconnues est activé dans Android Auto. Si votre voiture masque les applis Météo, passez l’emplacement sur Navigation dans Paramètres et rebranchez le câble USB.</string>
+    <string name="setup_faq2_q">Certaines applis sont noires sur l’écran</string>
+    <string name="setup_faq2_a">Les applis protégées par DRM matériel bloquent la capture d’écran Android. Essayez d’ouvrir le service dans le Navigateur plutôt qu’en mode Miroir.</string>
+    <string name="setup_faq3_q">Le miroir s’arrête quand le téléphone se verrouille</string>
+    <string name="setup_faq3_a">Android arrête le partage d’écran dès que l’appareil se verrouille. Activez Éveillé et assombri dans Miroir pour garder le téléphone déverrouillé à faible luminosité.</string>
+
+    <!-- Modal Sheets -->
+    <string name="sheet_send_title">Ouvrir sur la voiture</string>
+    <string name="sheet_send_field_label">Site ou recherche</string>
+    <string name="sheet_send_paste">Coller</string>
+    <string name="sheet_send_pin">Épingler ce site</string>
+    <string name="sheet_send_cta">Ouvrir en voiture</string>
+
+    <string name="sheet_pins_title">Sites épinglés</string>
+    <string name="sheet_pins_subtitle">Faites glisser pour réorganiser. Touchez un nom pour le renommer.</string>
+    <string name="sheet_pins_remove">Supprimer %1$s</string>
+    <string name="sheet_pins_move">Déplacer %1$s</string>
+    <string name="sheet_pins_done">Terminé</string>
+    <string name="sheet_pins_rename_title">Renommer le site</string>
+    <string name="sheet_pins_rename_save">Enregistrer</string>
+    <string name="sheet_pins_rename_cancel">Annuler</string>
+
+    <string name="sheet_awake_title">Assombrir le téléphone, pas la voiture</string>
+    <string name="sheet_awake_body">Si votre téléphone se verrouille, Android coupe le miroir. DashCast le garde éveillé à faible luminosité pendant que l’écran voiture reste clair.</string>
+    <string name="sheet_awake_hint">Android appelle cette autorisation « Superposition d’écran ».</string>
+    <string name="sheet_awake_illustration">Téléphone assombri à côté d’un écran voiture lumineux</string>
+    <string name="sheet_open_android_settings">Ouvrir les paramètres Android</string>
+    <string name="sheet_not_now">Pas maintenant</string>
+
+    <string name="sheet_touch_title">Contrôler le téléphone depuis la voiture</string>
+    <string name="sheet_touch_body">Les touchers et glissements sur l’écran voiture sont transmis au téléphone. C’est optionnel : le miroir fonctionne sans.</string>
+    <string name="sheet_touch_bullet1">Ne lit jamais le contenu de votre écran</string>
+    <string name="sheet_touch_bullet2">Actif uniquement pendant le miroir</string>
+    <string name="sheet_touch_bullet3">Désactivable à tout moment dans Android</string>
+    <string name="sheet_touch_hint">Android affiche le même avertissement général pour toutes les applis utilisant ce paramètre.</string>
+    <string name="sheet_touch_keep_view_only">Rester en affichage seul</string>
+    <string name="sheet_touch_blocked_link">Android a bloqué le paramètre ?</string>
+
+    <string name="sheet_restricted_title">Une étape de plus sur Android</string>
+    <string name="sheet_restricted_body">Android limite certains paramètres pour les applis installées hors boutique. Vous pouvez lever cette limite pour DashCast.</string>
+    <string name="sheet_restricted_step1">Ouvrir les infos de l’appli</string>
+    <string name="sheet_restricted_step2_prefix">Touchez le menu ⋮, puis </string>
+    <string name="sheet_restricted_step2_bold">Autoriser les paramètres restreints</string>
+    <string name="sheet_restricted_step3">Revenez ici et réessayez</string>
+    <string name="sheet_restricted_cta">Ouvrir les infos de l’appli</string>
+
+    <!-- Safety Footer -->
+    <string name="safety_footer">Réservé aux passagers ou à l’arrêt. Gardez les yeux sur la route.</string>
+</resources>
