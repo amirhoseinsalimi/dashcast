@@ -102,11 +102,26 @@
     <string name="language_english">English</string>
     <string name="language_persian">فارسی</string>
     <string name="settings_setup_help">راه‌اندازی و راهنما</string>
+    <string name="settings_debug_logs">گزارش‌های اشکال‌زدایی</string>
+    <string name="settings_debug_logs_on">روشن</string>
+    <string name="settings_debug_logs_off">خاموش</string>
     <string name="settings_about">دربارهٔ DashCast</string>
     <string name="settings_about_value">متن‌باز</string>
     <string name="about_description">همراه متن‌باز Android Auto برای مرور وب یا نمایش صفحهٔ گوشی برای سرنشینان یا هنگام توقف.</string>
     <string name="about_version">نسخهٔ %1$s</string>
+    <string name="about_view_github">مشاهده در گیت‌هاب</string>
+    <string name="about_repo_url">https://github.com/amirhoseinsalimi/dashcast</string>
     <string name="action_close">بستن</string>
+
+    <!-- Debug Logs Sheet -->
+    <string name="sheet_logs_title">گزارش‌های اشکال‌زدایی</string>
+    <string name="sheet_logs_subtitle">رویدادهای برنامه را به‌صورت محلی در قالب JSON Lines (.jsonl) ذخیره می‌کند تا خودتان یا دستیار هوش مصنوعی خطاها را ردیابی کنید. هیچ داده‌ای ارسال نمی‌شود.</string>
+    <string name="sheet_logs_toggle_title">ثبت گزارش‌های اشکال‌زدایی</string>
+    <string name="sheet_logs_toggle_sub">پارامترهای نشانی وب به‌صورت خودکار حذف می‌شوند.</string>
+    <string name="sheet_logs_share">اشتراک‌گذاری گزارش‌ها</string>
+    <string name="sheet_logs_save_copy">ذخیرهٔ نسخه</string>
+    <string name="sheet_logs_clear">پاک کردن گزارش‌ها</string>
+    <string name="sheet_logs_size_kb">%1$d کیلوبایت · %2$s</string>
 
     <!-- Setup and Help Screen -->
     <string name="setup_title">راه‌اندازی Android Auto</string>

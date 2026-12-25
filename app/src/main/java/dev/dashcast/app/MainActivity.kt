@@ -21,11 +21,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.dashcast.app.data.AppPreferences
 import dev.dashcast.app.data.AspectMode
 import dev.dashcast.app.data.BrowserCommand
 import dev.dashcast.app.data.ThemeMode
+import dev.dashcast.app.logging.DashCastLogger
+import dev.dashcast.app.logging.LogCategory
 import dev.dashcast.app.mirror.MirrorConsentActivity
 import dev.dashcast.app.mirror.MirrorTouchBridge
 import dev.dashcast.app.mirror.ScreenMirrorService
@@ -40,8 +43,24 @@ class MainActivity : ComponentActivity() {
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) {
+    ) { granted ->
+        DashCastLogger.i(LogCategory.MIRROR, "notification_permission_result", mapOf("granted" to granted))
         MirrorConsentActivity.launch(this)
+    }
+
+    private val saveLogsLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/x-ndjson")
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                contentResolver.openOutputStream(uri)?.use { out ->
+                    val written = DashCastLogger.exportTo(out)
+                    DashCastLogger.i(LogCategory.UI, "logs_saved_copy", mapOf("bytes" to written))
+                }
+            }.onFailure { error ->
+                DashCastLogger.w(LogCategory.UI, "logs_save_failed", throwable = error)
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,6 +77,9 @@ class MainActivity : ComponentActivity() {
                 initialValue = AspectMode.FIT
             )
             val keepAwakeDimEnabled by app.preferences.keepAwakeDimEnabled.collectAsStateWithLifecycle(
+                initialValue = true
+            )
+            val debugLoggingEnabled by app.preferences.debugLoggingEnabled.collectAsStateWithLifecycle(
                 initialValue = true
             )
             val bookmarks by app.preferences.bookmarks.collectAsStateWithLifecycle(
@@ -110,6 +132,7 @@ class MainActivity : ComponentActivity() {
                     mirrorState = mirrorState,
                     aspectMode = aspectMode,
                     keepAwakeDimEnabled = keepAwakeDimEnabled,
+                    debugLoggingEnabled = debugLoggingEnabled,
                     hasOverlayPermission = overlayPermissionGranted,
                     isAccessibilityEnabled = isAccessibilityEnabled,
                     currentUrl = currentUrl,
@@ -118,19 +141,53 @@ class MainActivity : ComponentActivity() {
                     categorySlot = categorySlot,
                     currentLanguage = currentLanguage,
                     onModeSelected = { mode ->
+                        DashCastLogger.i(LogCategory.UI, "mode_selected", mapOf("mode" to mode.name))
                         app.sessionRepository.setActiveMode(mode)
                     },
-                    onStartMirroring = { startMirroringFlow() },
-                    onStopMirroring = { ScreenMirrorService.stop(this) },
+                    onStartMirroring = {
+                        DashCastLogger.i(LogCategory.UI, "start_mirror_clicked")
+                        startMirroringFlow()
+                    },
+                    onStopMirroring = {
+                        DashCastLogger.i(LogCategory.UI, "stop_mirror_clicked")
+                        ScreenMirrorService.stop(this)
+                    },
                     onAspectModeSelected = { mode ->
+                        DashCastLogger.i(LogCategory.UI, "aspect_selected", mapOf("aspect" to mode.name))
                         app.sessionRepository.setAspectMode(mode)
                         app.mirrorController.setAspectMode(mode)
                         scope.launch { app.preferences.setAspectMode(mode) }
                     },
                     onKeepAwakeDimChanged = { enabled ->
+                        DashCastLogger.i(LogCategory.UI, "keep_awake_changed", mapOf("enabled" to enabled))
                         scope.launch { app.preferences.setKeepAwakeDimEnabled(enabled) }
                     },
+                    onDebugLoggingChanged = { enabled ->
+                        if (enabled) {
+                            DashCastLogger.setEnabled(true)
+                            DashCastLogger.i(LogCategory.UI, "debug_logging_enabled")
+                        } else {
+                            DashCastLogger.i(LogCategory.UI, "debug_logging_disabled")
+                            DashCastLogger.setEnabled(false)
+                        }
+                        scope.launch { app.preferences.setDebugLoggingEnabled(enabled) }
+                    },
+                    onShareLogs = { shareDebugLogs() },
+                    onSaveLogsCopy = {
+                        DashCastLogger.i(LogCategory.UI, "logs_save_requested")
+                        runCatching { saveLogsLauncher.launch("dashcast-logs.jsonl") }
+                    },
+                    onClearLogs = {
+                        DashCastLogger.clear()
+                        DashCastLogger.i(LogCategory.UI, "logs_cleared")
+                    },
+                    onOpenRepository = {
+                        DashCastLogger.i(LogCategory.UI, "repository_opened")
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.about_repo_url)))
+                        runCatching { startActivity(intent) }
+                    },
                     onRequestOverlayPermission = {
+                        DashCastLogger.i(LogCategory.UI, "overlay_settings_opened")
                         val intent = Intent(
                             Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                             Uri.parse("package:$packageName")
@@ -138,10 +195,15 @@ class MainActivity : ComponentActivity() {
                         runCatching { startActivity(intent) }
                     },
                     onOpenAccessibilitySettings = {
+                        DashCastLogger.i(LogCategory.UI, "accessibility_settings_opened")
                         runCatching { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
                     },
-                    onOpenAndroidAutoSettings = { openAndroidAutoSettings() },
+                    onOpenAndroidAutoSettings = {
+                        DashCastLogger.i(LogCategory.UI, "android_auto_settings_opened")
+                        openAndroidAutoSettings()
+                    },
                     onOpenAppInfo = {
+                        DashCastLogger.i(LogCategory.UI, "app_info_opened")
                         val intent = Intent(
                             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             Uri.parse("package:$packageName")
@@ -149,28 +211,56 @@ class MainActivity : ComponentActivity() {
                         runCatching { startActivity(intent) }
                     },
                     onOpenUrlOnCar = { url ->
+                        DashCastLogger.i(
+                            LogCategory.UI,
+                            "open_url_on_car",
+                            mapOf("url" to DashCastLogger.sanitizeUrl(url))
+                        )
                         app.sessionRepository.sendCommand(BrowserCommand.LoadUrl(url))
                     },
                     onAddBookmark = { bookmark ->
+                        DashCastLogger.i(
+                            LogCategory.UI,
+                            "bookmark_added",
+                            mapOf("url" to DashCastLogger.sanitizeUrl(bookmark.url))
+                        )
                         scope.launch { app.preferences.addBookmark(bookmark) }
                     },
                     onRemoveBookmark = { url ->
+                        DashCastLogger.i(
+                            LogCategory.UI,
+                            "bookmark_removed",
+                            mapOf("url" to DashCastLogger.sanitizeUrl(url))
+                        )
                         scope.launch { app.preferences.removeBookmark(url) }
                     },
                     onRenameBookmark = { url, newTitle ->
+                        DashCastLogger.i(
+                            LogCategory.UI,
+                            "bookmark_renamed",
+                            mapOf("url" to DashCastLogger.sanitizeUrl(url))
+                        )
                         scope.launch { app.preferences.renameBookmark(url, newTitle) }
                     },
                     onReorderBookmarks = { reordered ->
+                        DashCastLogger.i(
+                            LogCategory.UI,
+                            "bookmarks_reordered",
+                            mapOf("count" to reordered.size)
+                        )
                         scope.launch { app.preferences.reorderBookmarks(reordered) }
                     },
                     onThemeModeSelected = { mode ->
+                        DashCastLogger.i(LogCategory.UI, "theme_selected", mapOf("theme" to mode.name))
                         scope.launch { app.preferences.setThemeMode(mode) }
                     },
                     onCategorySlotSelected = { slot ->
+                        DashCastLogger.i(LogCategory.UI, "slot_selected", mapOf("slot" to slot.name))
                         app.categoryManager.selectSlot(slot)
                         categorySlot = slot
                     },
                     onLanguageSelected = { language ->
+                        DashCastLogger.i(LogCategory.UI, "language_selected", mapOf("lang" to language.tag))
                         currentLanguage = language
                         applyLanguage(language)
                     },
@@ -185,6 +275,23 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         overlayPermissionGranted = Settings.canDrawOverlays(this)
+    }
+
+    private fun shareDebugLogs() {
+        val file = DashCastLogger.prepareShareFile() ?: return
+        DashCastLogger.i(LogCategory.UI, "logs_shared", mapOf("bytes" to file.length()))
+        runCatching {
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/x-ndjson"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_SUBJECT, "DashCast debug logs")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(shareIntent, getString(R.string.sheet_logs_share)))
+        }.onFailure { error ->
+            DashCastLogger.w(LogCategory.UI, "logs_share_failed", throwable = error)
+        }
     }
 
     private fun startMirroringFlow() {

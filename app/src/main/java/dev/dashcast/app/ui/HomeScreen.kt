@@ -694,7 +694,7 @@ private fun MorphingPillOption(
 }
 
 @Composable
-private fun CompactPillSwitch(
+internal fun CompactPillSwitch(
     checked: Boolean,
     contentDescriptionText: String,
     onCheckedChange: (Boolean) -> Unit

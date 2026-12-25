@@ -12,6 +12,8 @@ import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.Lifecycle
 import dev.dashcast.app.DashCastApplication
 import dev.dashcast.app.R
+import dev.dashcast.app.logging.DashCastLogger
+import dev.dashcast.app.logging.LogCategory
 
 /**
  * Blocking safety confirmation shown at the start of every Android Auto session.
@@ -24,11 +26,13 @@ class SafetyGateScreen(carContext: CarContext) : Screen(carContext) {
     }
 
     override fun onGetTemplate(): Template {
+        DashCastLogger.i(LogCategory.CAR, "safety_gate_shown")
         val confirmAction = Action.Builder()
             .setTitle(carContext.getString(R.string.car_safety_confirm))
             .setBackgroundColor(CarColor.PRIMARY)
             .setFlags(Action.FLAG_PRIMARY)
             .setOnClickListener {
+                DashCastLogger.i(LogCategory.CAR, "safety_confirmed")
                 repository.onSafetyConfirmed()
                 screenManager.push(CarHostScreen(carContext))
                 if (lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)) {
@@ -40,6 +44,7 @@ class SafetyGateScreen(carContext: CarContext) : Screen(carContext) {
         val cancelAction = Action.Builder()
             .setTitle(carContext.getString(R.string.car_safety_cancel))
             .setOnClickListener {
+                DashCastLogger.i(LogCategory.CAR, "safety_cancelled")
                 carContext.finishCarApp()
             }
             .build()

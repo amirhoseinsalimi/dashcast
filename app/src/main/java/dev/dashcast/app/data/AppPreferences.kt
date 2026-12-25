@@ -52,6 +52,10 @@ class AppPreferences(
         prefs[KEY_KEEP_AWAKE_DIM] ?: true
     }
 
+    val debugLoggingEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[KEY_DEBUG_LOGGING] ?: true
+    }
+
     val homeUrl: Flow<String> = dataStore.data.map { prefs ->
         prefs[KEY_HOME_URL] ?: DEFAULT_HOME_URL
     }
@@ -71,6 +75,10 @@ class AppPreferences(
 
     suspend fun setKeepAwakeDimEnabled(enabled: Boolean) {
         dataStore.edit { it[KEY_KEEP_AWAKE_DIM] = enabled }
+    }
+
+    suspend fun setDebugLoggingEnabled(enabled: Boolean) {
+        dataStore.edit { it[KEY_DEBUG_LOGGING] = enabled }
     }
 
     suspend fun setHomeUrl(url: String) {
@@ -127,6 +135,7 @@ class AppPreferences(
         private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         private val KEY_ASPECT_MODE = stringPreferencesKey("aspect_mode")
         private val KEY_KEEP_AWAKE_DIM = booleanPreferencesKey("keep_awake_dim")
+        private val KEY_DEBUG_LOGGING = booleanPreferencesKey("debug_logging")
         private val KEY_HOME_URL = stringPreferencesKey("home_url")
         private val KEY_BOOKMARKS = stringPreferencesKey("bookmarks")
 

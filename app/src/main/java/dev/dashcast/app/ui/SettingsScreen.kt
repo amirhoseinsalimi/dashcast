@@ -54,11 +54,13 @@ fun SettingsScreen(
     categorySlot: CarCategorySlot,
     themeMode: ThemeMode,
     currentLanguage: AppLanguage,
+    debugLoggingEnabled: Boolean,
     onBack: () -> Unit,
     onCategorySlotSelected: (CarCategorySlot) -> Unit,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onOpenLanguageSheet: () -> Unit,
     onOpenSetupHelp: () -> Unit,
+    onOpenDebugLogsSheet: () -> Unit,
     onOpenAboutSheet: () -> Unit
 ) {
     val initialSlot = rememberSaveable { categorySlot }
@@ -205,6 +207,13 @@ fun SettingsScreen(
                 title = stringResource(R.string.settings_setup_help),
                 value = "",
                 onClick = onOpenSetupHelp
+            )
+            SettingsNavRow(
+                title = stringResource(R.string.settings_debug_logs),
+                value = stringResource(
+                    if (debugLoggingEnabled) R.string.settings_debug_logs_on else R.string.settings_debug_logs_off
+                ),
+                onClick = onOpenDebugLogsSheet
             )
             SettingsNavRow(
                 title = stringResource(R.string.settings_about),

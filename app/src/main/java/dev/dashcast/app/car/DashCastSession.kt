@@ -6,6 +6,8 @@ import androidx.car.app.Session
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import dev.dashcast.app.DashCastApplication
+import dev.dashcast.app.logging.DashCastLogger
+import dev.dashcast.app.logging.LogCategory
 
 class DashCastSession : Session(), DefaultLifecycleObserver {
 
@@ -15,11 +17,13 @@ class DashCastSession : Session(), DefaultLifecycleObserver {
 
     override fun onCreateScreen(intent: Intent): Screen {
         lifecycle.addObserver(this)
+        DashCastLogger.i(LogCategory.CAR, "session_created")
         repository.onCarConnectedLocked()
         return SafetyGateScreen(carContext)
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
+        DashCastLogger.i(LogCategory.CAR, "session_destroyed")
         repository.onCarDisconnected()
     }
 }

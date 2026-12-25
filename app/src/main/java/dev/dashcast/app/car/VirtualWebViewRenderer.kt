@@ -3,6 +3,7 @@ package dev.dashcast.app.car
 import android.annotation.SuppressLint
 import android.app.Presentation
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
@@ -17,13 +18,18 @@ import android.view.Surface
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import dev.dashcast.app.data.AppPreferences
+import dev.dashcast.app.logging.DashCastLogger
+import dev.dashcast.app.logging.LogCategory
 
 /**
  * Renders an off-screen Chromium WebView onto a private VirtualDisplay backed by
@@ -101,8 +107,19 @@ class VirtualWebViewRenderer(
             runCatching {
                 browserPresentation.show()
                 presentation = browserPresentation
+                DashCastLogger.i(
+                    LogCategory.BROWSER,
+                    "surface_attached",
+                    mapOf("w" to width, "h" to height, "dpi" to resolvedDpi)
+                )
             }.onFailure { error ->
                 Log.e(TAG, "Failed to show BrowserPresentation", error)
+                DashCastLogger.e(
+                    LogCategory.BROWSER,
+                    "presentation_show_failed",
+                    mapOf("w" to width, "h" to height),
+                    error
+                )
                 runCatching { vd.release() }
                 virtualDisplay = null
             }
@@ -222,6 +239,11 @@ class VirtualWebViewRenderer(
     fun loadUrl(url: String) {
         runOnMain {
             currentUrl = normalizeUrl(url)
+            DashCastLogger.i(
+                LogCategory.BROWSER,
+                "load_url",
+                mapOf("url" to DashCastLogger.sanitizeUrl(currentUrl))
+            )
             presentation?.loadUrl(currentUrl)
         }
     }
@@ -351,10 +373,78 @@ private class BrowserPresentation(
                         return scheme != "http" && scheme != "https"
                     }
 
+                    override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                        DashCastLogger.d(
+                            LogCategory.BROWSER,
+                            "page_started",
+                            mapOf("url" to DashCastLogger.sanitizeUrl(url))
+                        )
+                    }
+
                     override fun onPageFinished(view: WebView?, url: String?) {
                         if (!url.isNullOrBlank()) {
+                            DashCastLogger.i(
+                                LogCategory.BROWSER,
+                                "page_finished",
+                                mapOf("url" to DashCastLogger.sanitizeUrl(url))
+                            )
                             onUrlLoaded(url)
                         }
+                    }
+
+                    override fun onReceivedError(
+                        view: WebView?,
+                        request: WebResourceRequest?,
+                        error: WebResourceError?
+                    ) {
+                        if (request?.isForMainFrame == true) {
+                            DashCastLogger.w(
+                                LogCategory.BROWSER,
+                                "web_error",
+                                mapOf(
+                                    "code" to (error?.errorCode ?: -1),
+                                    "desc" to (error?.description?.toString() ?: ""),
+                                    "url" to DashCastLogger.sanitizeUrl(request.url?.toString())
+                                )
+                            )
+                        }
+                    }
+
+                    override fun onReceivedHttpError(
+                        view: WebView?,
+                        request: WebResourceRequest?,
+                        errorResponse: WebResourceResponse?
+                    ) {
+                        if (request?.isForMainFrame == true) {
+                            DashCastLogger.w(
+                                LogCategory.BROWSER,
+                                "http_error",
+                                mapOf(
+                                    "status" to (errorResponse?.statusCode ?: -1),
+                                    "url" to DashCastLogger.sanitizeUrl(request.url?.toString())
+                                )
+                            )
+                        }
+                    }
+
+                    override fun onRenderProcessGone(
+                        view: WebView?,
+                        detail: RenderProcessGoneDetail?
+                    ): Boolean {
+                        DashCastLogger.e(
+                            LogCategory.BROWSER,
+                            "render_process_gone",
+                            mapOf(
+                                "didCrash" to (detail?.didCrash() ?: false),
+                                "priority" to (detail?.rendererPriorityAtExit() ?: -1)
+                            )
+                        )
+                        if (view != null && view === webView) {
+                            rootContainer.removeView(view)
+                            runCatching { view.destroy() }
+                            webView = null
+                        }
+                        return true
                     }
                 }
 

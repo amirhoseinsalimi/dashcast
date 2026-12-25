@@ -4,6 +4,8 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.graphics.Path
 import android.view.accessibility.AccessibilityEvent
+import dev.dashcast.app.logging.DashCastLogger
+import dev.dashcast.app.logging.LogCategory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,12 +25,14 @@ object MirrorTouchBridge {
     internal fun attach(service: MirrorAccessibilityService) {
         serviceRef = WeakReference(service)
         _isEnabled.value = true
+        DashCastLogger.i(LogCategory.MIRROR, "touch_service_connected")
     }
 
     internal fun detach(service: MirrorAccessibilityService) {
         if (serviceRef?.get() === service) {
             serviceRef = null
             _isEnabled.value = false
+            DashCastLogger.i(LogCategory.MIRROR, "touch_service_disconnected")
         }
     }
 

@@ -26,6 +26,8 @@ import dev.dashcast.app.data.AspectMode
 import dev.dashcast.app.data.BrowserCommand
 import dev.dashcast.app.data.CarMode
 import dev.dashcast.app.data.MirrorState
+import dev.dashcast.app.logging.DashCastLogger
+import dev.dashcast.app.logging.LogCategory
 import dev.dashcast.app.mirror.MirrorTouchBridge
 import kotlinx.coroutines.launch
 
@@ -64,12 +66,23 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
                 return
             }
 
+            DashCastLogger.i(
+                LogCategory.CAR,
+                "surface_available",
+                mapOf(
+                    "w" to surfaceContainer.width,
+                    "h" to surfaceContainer.height,
+                    "dpi" to surfaceContainer.dpi,
+                    "mode" to repository.activeMode.value.name
+                )
+            )
             activeSurfaceContainer = surfaceContainer
             mirrorController.attachCarSurface(surface, surfaceContainer.width, surfaceContainer.height)
             syncActiveSurfaceChannel()
         }
 
         override fun onSurfaceDestroyed(surfaceContainer: SurfaceContainer) {
+            DashCastLogger.i(LogCategory.CAR, "surface_destroyed")
             mainHandler.removeCallbacks(flushMirrorScrollRunnable)
             pendingScrollDx = 0f
             pendingScrollDy = 0f

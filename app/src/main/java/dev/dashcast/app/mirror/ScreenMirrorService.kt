@@ -25,6 +25,8 @@ import dev.dashcast.app.MainActivity
 import dev.dashcast.app.R
 import dev.dashcast.app.data.CarMode
 import dev.dashcast.app.data.MirrorState
+import dev.dashcast.app.logging.DashCastLogger
+import dev.dashcast.app.logging.LogCategory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -112,6 +114,7 @@ class ScreenMirrorService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                DashCastLogger.i(LogCategory.MIRROR, "service_stop_requested")
                 stopRequestedByUser = true
                 teardownCapture(MirrorState.STOPPED)
                 stopSelf()
@@ -119,9 +122,11 @@ class ScreenMirrorService : Service() {
             }
 
             ACTION_START -> {
+                DashCastLogger.i(LogCategory.MIRROR, "service_start_requested")
                 val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
                 val resultData = intent.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
                 if (resultData == null) {
+                    DashCastLogger.w(LogCategory.MIRROR, "service_start_missing_data")
                     stopSelf()
                     return START_NOT_STICKY
                 }
@@ -133,6 +138,7 @@ class ScreenMirrorService : Service() {
                     )
                 }.onFailure { error ->
                     Log.e(TAG, "Unable to enter mediaProjection foreground state", error)
+                    DashCastLogger.e(LogCategory.MIRROR, "foreground_start_failed", throwable = error)
                 }.isSuccess
 
                 if (!fgStarted) {
@@ -221,6 +227,11 @@ class ScreenMirrorService : Service() {
         app.sessionRepository.setMirrorState(MirrorState.ACTIVE)
         app.sessionRepository.setActiveMode(CarMode.MIRROR)
         keepAwakeDimController.setActive(keepAwakeDimPreference)
+        DashCastLogger.i(
+            LogCategory.MIRROR,
+            "capture_started",
+            mapOf("w" to width, "h" to height, "dpi" to dpi, "keepAwake" to keepAwakeDimPreference)
+        )
     }
 
     private fun updateCaptureMetricsIfChanged() {
@@ -232,9 +243,15 @@ class ScreenMirrorService : Service() {
         lastHeight = height
         app.mirrorController.updateMirrorSourceSize(width, height)
         runCatching { vd.resize(width, height, dpi) }
+        DashCastLogger.i(
+            LogCategory.MIRROR,
+            "capture_resized",
+            mapOf("w" to width, "h" to height, "dpi" to dpi)
+        )
     }
 
     private fun teardownCapture(finalState: MirrorState) {
+        val wasRunning = mediaProjection != null || virtualDisplay != null
         keepAwakeDimController.hide()
         runCatching { displayManager.unregisterDisplayListener(displayListener) }
 
@@ -250,12 +267,31 @@ class ScreenMirrorService : Service() {
         mediaProjection = null
 
         app.sessionRepository.setMirrorState(finalState)
+        if (wasRunning) {
+            DashCastLogger.i(
+                LogCategory.MIRROR,
+                "capture_stopped",
+                mapOf("finalState" to finalState.name)
+            )
+        }
     }
 
     private fun currentPhoneMetrics(): Triple<Int, Int, Int> {
         val bounds = windowManager.maximumWindowMetrics.bounds
+        val rawW = bounds.width().coerceAtLeast(1)
+        val rawH = bounds.height().coerceAtLeast(1)
         val dpi = resources.displayMetrics.densityDpi.coerceAtLeast(160)
-        return Triple(bounds.width().coerceAtLeast(1), bounds.height().coerceAtLeast(1), dpi)
+        val longEdge = maxOf(rawW, rawH)
+        return if (longEdge > MAX_CAPTURE_LONG_EDGE) {
+            val scale = MAX_CAPTURE_LONG_EDGE.toFloat() / longEdge.toFloat()
+            Triple(
+                (rawW * scale).toInt().coerceAtLeast(1),
+                (rawH * scale).toInt().coerceAtLeast(1),
+                (dpi * scale).toInt().coerceAtLeast(160)
+            )
+        } else {
+            Triple(rawW, rawH, dpi)
+        }
     }
 
     private fun ensureNotificationChannel() {
@@ -304,6 +340,7 @@ class ScreenMirrorService : Service() {
         private const val VIRTUAL_DISPLAY_NAME = "DashCastPhoneCapture"
         private const val CHANNEL_ID = "screen_mirror_channel"
         private const val NOTIFICATION_ID = 1001
+        private const val MAX_CAPTURE_LONG_EDGE = 1920
 
         const val ACTION_START = "dev.dashcast.app.action.START_MIRROR"
         const val ACTION_STOP = "dev.dashcast.app.action.STOP_MIRROR"

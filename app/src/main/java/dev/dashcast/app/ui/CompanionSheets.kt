@@ -858,9 +858,98 @@ fun LanguageSheet(
 }
 
 @Composable
-fun AboutSheet(
-    onDismiss: () -> Unit
+fun DebugLogsSheet(
+    debugLoggingEnabled: Boolean,
+    logSizeKb: Long,
+    logPath: String,
+    onDismiss: () -> Unit,
+    onDebugLoggingChanged: (Boolean) -> Unit,
+    onShareLogs: () -> Unit,
+    onSaveLogsCopy: () -> Unit,
+    onClearLogs: () -> Unit
 ) {
+    val ext = LocalDashCastColors.current
+
+    DashCastModalSheet(onDismiss = onDismiss) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = stringResource(R.string.sheet_logs_title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = stringResource(R.string.sheet_logs_subtitle),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(ext.sheetCardBg)
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 52.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.sheet_logs_toggle_title),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight(560)),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.sheet_logs_toggle_sub),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                CompactPillSwitch(
+                    checked = debugLoggingEnabled,
+                    contentDescriptionText = stringResource(R.string.sheet_logs_toggle_title),
+                    onCheckedChange = onDebugLoggingChanged
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.sheet_logs_size_kb, logSizeKb, logPath),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SheetPrimaryButton(
+                text = stringResource(R.string.sheet_logs_share),
+                onClick = onShareLogs
+            )
+            SheetTonalButton(
+                text = stringResource(R.string.sheet_logs_save_copy),
+                onClick = onSaveLogsCopy
+            )
+            SheetTextButton(
+                text = stringResource(R.string.sheet_logs_clear),
+                onClick = onClearLogs
+            )
+        }
+    }
+}
+
+@Composable
+fun AboutSheet(
+    onDismiss: () -> Unit,
+    onOpenRepository: () -> Unit
+) {
+    val repoUrl = stringResource(R.string.about_repo_url)
+
     DashCastModalSheet(onDismiss = onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
@@ -878,6 +967,11 @@ fun AboutSheet(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Text(
+                text = repoUrl,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
 
         Text(
@@ -887,9 +981,15 @@ fun AboutSheet(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        SheetPrimaryButton(
-            text = stringResource(R.string.action_close),
-            onClick = onDismiss
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SheetTonalButton(
+                text = stringResource(R.string.about_view_github),
+                onClick = onOpenRepository
+            )
+            SheetPrimaryButton(
+                text = stringResource(R.string.action_close),
+                onClick = onDismiss
+            )
+        }
     }
 }

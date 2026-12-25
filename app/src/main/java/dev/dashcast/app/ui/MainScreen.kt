@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -21,6 +23,8 @@ import dev.dashcast.app.data.CarConnectionState
 import dev.dashcast.app.data.CarMode
 import dev.dashcast.app.data.MirrorState
 import dev.dashcast.app.data.ThemeMode
+import dev.dashcast.app.logging.DashCastLogger
+import dev.dashcast.app.logging.LogCategory
 import dev.dashcast.app.ui.theme.LocalDashCastColors
 
 enum class AppLanguage(val tag: String) {
@@ -43,6 +47,7 @@ private enum class ActiveSheet {
     TOUCH_CONTROL,
     RESTRICTED_SETTINGS,
     LANGUAGE,
+    DEBUG_LOGS,
     ABOUT
 }
 
@@ -53,6 +58,7 @@ fun MainScreen(
     mirrorState: MirrorState,
     aspectMode: AspectMode,
     keepAwakeDimEnabled: Boolean,
+    debugLoggingEnabled: Boolean = true,
     hasOverlayPermission: Boolean,
     isAccessibilityEnabled: Boolean,
     currentUrl: String,
@@ -65,6 +71,11 @@ fun MainScreen(
     onStopMirroring: () -> Unit,
     onAspectModeSelected: (AspectMode) -> Unit,
     onKeepAwakeDimChanged: (Boolean) -> Unit,
+    onDebugLoggingChanged: (Boolean) -> Unit = {},
+    onShareLogs: () -> Unit = {},
+    onSaveLogsCopy: () -> Unit = {},
+    onClearLogs: () -> Unit = {},
+    onOpenRepository: () -> Unit = {},
     onRequestOverlayPermission: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenAndroidAutoSettings: () -> Unit = {},
@@ -81,6 +92,7 @@ fun MainScreen(
 ) {
     var route by rememberSaveable { mutableStateOf(AppRoute.HOME) }
     var activeSheet by rememberSaveable { mutableStateOf(ActiveSheet.NONE) }
+    var logSizeRefreshKey by remember { mutableLongStateOf(0L) }
 
     val ext = LocalDashCastColors.current
     val stageStatus = resolveStageStatus(connectionState, activeMode, mirrorState)
@@ -90,6 +102,16 @@ fun MainScreen(
 
     LaunchedEffect(useLightStatusBarIcons) {
         onStatusBarContrastChanged(useLightStatusBarIcons)
+    }
+
+    LaunchedEffect(route) {
+        DashCastLogger.d(LogCategory.UI, "route_changed", mapOf("route" to route.name))
+    }
+
+    LaunchedEffect(activeSheet) {
+        if (activeSheet != ActiveSheet.NONE) {
+            DashCastLogger.d(LogCategory.UI, "sheet_opened", mapOf("sheet" to activeSheet.name))
+        }
     }
 
     BackHandler(enabled = route != AppRoute.HOME) {
@@ -135,11 +157,16 @@ fun MainScreen(
                 categorySlot = categorySlot,
                 themeMode = themeMode,
                 currentLanguage = currentLanguage,
+                debugLoggingEnabled = debugLoggingEnabled,
                 onBack = { route = AppRoute.HOME },
                 onCategorySlotSelected = onCategorySlotSelected,
                 onThemeModeSelected = onThemeModeSelected,
                 onOpenLanguageSheet = { activeSheet = ActiveSheet.LANGUAGE },
                 onOpenSetupHelp = { route = AppRoute.SETUP_HELP },
+                onOpenDebugLogsSheet = {
+                    logSizeRefreshKey++
+                    activeSheet = ActiveSheet.DEBUG_LOGS
+                },
                 onOpenAboutSheet = { activeSheet = ActiveSheet.ABOUT }
             )
 
@@ -195,8 +222,27 @@ fun MainScreen(
             onLanguageSelected = onLanguageSelected
         )
 
+        ActiveSheet.DEBUG_LOGS -> {
+            val bytes = remember(logSizeRefreshKey) { DashCastLogger.totalLogBytes() }
+            val sizeKb = if (bytes == 0L) 0L else ((bytes + 1023L) / 1024L)
+            DebugLogsSheet(
+                debugLoggingEnabled = debugLoggingEnabled,
+                logSizeKb = sizeKb,
+                logPath = DashCastLogger.displayPath(),
+                onDismiss = { activeSheet = ActiveSheet.NONE },
+                onDebugLoggingChanged = onDebugLoggingChanged,
+                onShareLogs = onShareLogs,
+                onSaveLogsCopy = onSaveLogsCopy,
+                onClearLogs = {
+                    onClearLogs()
+                    logSizeRefreshKey++
+                }
+            )
+        }
+
         ActiveSheet.ABOUT -> AboutSheet(
-            onDismiss = { activeSheet = ActiveSheet.NONE }
+            onDismiss = { activeSheet = ActiveSheet.NONE },
+            onOpenRepository = onOpenRepository
         )
     }
 }

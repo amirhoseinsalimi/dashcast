@@ -14,6 +14,8 @@ import android.util.Log
 import android.view.Surface
 import dev.dashcast.app.data.AspectMode
 import dev.dashcast.app.data.CarMode
+import dev.dashcast.app.logging.DashCastLogger
+import dev.dashcast.app.logging.LogCategory
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
@@ -126,11 +128,23 @@ class EglMirrorRenderer : MirrorRendererEngine {
                 state.inputSurface = surface
                 result = surface
 
+                DashCastLogger.i(
+                    LogCategory.EGL,
+                    "input_acquired",
+                    mapOf("channel" to channel.name, "w" to width, "h" to height)
+                )
+
                 if (channel == CarMode.MIRROR) {
                     updateMirrorMappingLocked()
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to acquire input surface for $channel", e)
+                DashCastLogger.e(
+                    LogCategory.EGL,
+                    "input_acquire_failed",
+                    mapOf("channel" to channel.name, "w" to width, "h" to height),
+                    e
+                )
             } finally {
                 latch.countDown()
             }
@@ -212,13 +226,30 @@ class EglMirrorRenderer : MirrorRendererEngine {
                 val attrs = intArrayOf(EGL14.EGL_NONE)
                 val created = EGL14.eglCreateWindowSurface(eglDisplay, config, surface, attrs, 0)
                 if (created == null || created == EGL14.EGL_NO_SURFACE) {
-                    Log.e(TAG, "Failed to create EGL window surface: ${EGL14.eglGetError()}")
+                    val eglError = EGL14.eglGetError()
+                    Log.e(TAG, "Failed to create EGL window surface: $eglError")
+                    DashCastLogger.e(
+                        LogCategory.EGL,
+                        "output_surface_error",
+                        mapOf("eglError" to eglError, "w" to width, "h" to height)
+                    )
                     return@post
                 }
                 outputEglSurface = created
+                DashCastLogger.i(
+                    LogCategory.EGL,
+                    "output_attached",
+                    mapOf("w" to width, "h" to height)
+                )
                 drawActiveChannelLocked()
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to attach car output surface", e)
+                DashCastLogger.e(
+                    LogCategory.EGL,
+                    "output_attach_failed",
+                    mapOf("w" to width, "h" to height),
+                    e
+                )
             } finally {
                 latch.countDown()
             }
@@ -380,21 +411,42 @@ class EglMirrorRenderer : MirrorRendererEngine {
             "Unable to initialize EGL"
         }
 
-        val configAttribs = intArrayOf(
-            EGL14.EGL_RED_SIZE, 8,
-            EGL14.EGL_GREEN_SIZE, 8,
-            EGL14.EGL_BLUE_SIZE, 8,
-            EGL14.EGL_ALPHA_SIZE, 8,
-            EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
-            EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT or EGL14.EGL_PBUFFER_BIT,
-            EGL14.EGL_NONE
+        val configCandidates = listOf(
+            "RGBA8888" to intArrayOf(
+                EGL14.EGL_RED_SIZE, 8,
+                EGL14.EGL_GREEN_SIZE, 8,
+                EGL14.EGL_BLUE_SIZE, 8,
+                EGL14.EGL_ALPHA_SIZE, 8,
+                EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+                EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT or EGL14.EGL_PBUFFER_BIT,
+                EGL14.EGL_NONE
+            ),
+            "RGB888" to intArrayOf(
+                EGL14.EGL_RED_SIZE, 8,
+                EGL14.EGL_GREEN_SIZE, 8,
+                EGL14.EGL_BLUE_SIZE, 8,
+                EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+                EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT or EGL14.EGL_PBUFFER_BIT,
+                EGL14.EGL_NONE
+            ),
+            "ES2_FALLBACK" to intArrayOf(
+                EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+                EGL14.EGL_NONE
+            )
         )
+
+        var selectedProfile = ""
         val configs = arrayOfNulls<EGLConfig>(1)
         val numConfigs = IntArray(1)
-        check(EGL14.eglChooseConfig(eglDisplay, configAttribs, 0, configs, 0, 1, numConfigs, 0)) {
-            "Unable to find RGB8888 EGLConfig"
+        for ((profile, attribs) in configCandidates) {
+            val matched = EGL14.eglChooseConfig(eglDisplay, attribs, 0, configs, 0, 1, numConfigs, 0)
+            if (matched && numConfigs[0] > 0 && configs[0] != null) {
+                eglConfig = configs[0]
+                selectedProfile = profile
+                break
+            }
         }
-        eglConfig = configs[0]
+        check(eglConfig != null) { "Unable to find compatible OpenGL ES 2.0 EGLConfig" }
 
         val contextAttribs = intArrayOf(
             EGL14.EGL_CONTEXT_CLIENT_VERSION, 2,
@@ -416,6 +468,15 @@ class EglMirrorRenderer : MirrorRendererEngine {
         )
         pbufferSurface = EGL14.eglCreatePbufferSurface(eglDisplay, eglConfig, pbufferAttribs, 0)
         makeCurrentLocked(pbufferSurface)
+        DashCastLogger.i(
+            LogCategory.EGL,
+            "egl_initialized",
+            mapOf(
+                "eglMajor" to version[0],
+                "eglMinor" to version[1],
+                "configProfile" to selectedProfile
+            )
+        )
     }
 
     private fun initGlProgramLocked() {
