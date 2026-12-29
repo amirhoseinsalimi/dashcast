@@ -118,6 +118,32 @@ class CarAppIntegrationTest {
     }
 
     @Test
+    fun overlappingSessionsDoNotClobberNewerSessionOnOldDestroy() {
+        val oldSession = DashCastSession(serviceName = "WeatherCarAppService")
+        val oldController = SessionController(oldSession, testCarContext, Intent())
+        oldController.moveToState(Lifecycle.State.RESUMED)
+        assertEquals(CarConnectionState.CONNECTED_LOCKED, app.sessionRepository.connectionState.value)
+
+        // New session takes over (e.g. after switching category slot)
+        val newCarContext = TestCarContext.createCarContext(app)
+        val newSession = DashCastSession(serviceName = "NavigationCarAppService")
+        val newController = SessionController(newSession, newCarContext, Intent())
+        newController.moveToState(Lifecycle.State.RESUMED)
+        val newScreenManager = newCarContext.getCarService(TestScreenManager::class.java)
+        val template = newScreenManager.top.onGetTemplate() as MessageTemplate
+        template.actions[0].onClickDelegate!!.sendClick(NoOpOnDoneCallback)
+        assertEquals(CarConnectionState.CONNECTED_ACTIVE, app.sessionRepository.connectionState.value)
+
+        // Late destroy of the older session must NOT disconnect the newer active session
+        oldController.moveToState(Lifecycle.State.DESTROYED)
+        assertEquals(CarConnectionState.CONNECTED_ACTIVE, app.sessionRepository.connectionState.value)
+
+        // Destroying the newer session disconnects cleanly
+        newController.moveToState(Lifecycle.State.DESTROYED)
+        assertEquals(CarConnectionState.DISCONNECTED, app.sessionRepository.connectionState.value)
+    }
+
+    @Test
     fun safetyGateCancelFinishesCarAppWithoutUnlocking() {
         val session = DashCastSession()
         val controller = SessionController(session, testCarContext, Intent())

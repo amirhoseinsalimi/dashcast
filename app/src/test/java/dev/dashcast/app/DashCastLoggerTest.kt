@@ -1,10 +1,12 @@
 package dev.dashcast.app
 
+import android.app.ApplicationExitInfo
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import dev.dashcast.app.logging.DashCastLogger
 import dev.dashcast.app.logging.LogCategory
 import dev.dashcast.app.logging.LogLevel
+import kotlin.coroutines.EmptyCoroutineContext
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -116,6 +118,21 @@ class DashCastLoggerTest {
         assertEquals("0.1.0", snapshot["appVersion"])
         assertEquals(33, snapshot["sdkInt"])
         assertEquals("WEATHER", snapshot["slot"])
+        assertNotNull(snapshot["pid"])
         assertTrue(DashCastLogger.displayPath().isNotBlank())
+        assertEquals("CRASH", DashCastLogger.exitReasonName(ApplicationExitInfo.REASON_CRASH))
+        assertEquals("ANR", DashCastLogger.exitReasonName(ApplicationExitInfo.REASON_ANR))
+        assertEquals("LOW_MEMORY", DashCastLogger.exitReasonName(ApplicationExitInfo.REASON_LOW_MEMORY))
+
+        // CoroutineExceptionHandler synchronously records CRASH entries
+        DashCastLogger.clear()
+        val handler = DashCastLogger.coroutineExceptionHandler("testScope")
+        handler.handleException(EmptyCoroutineContext, IllegalStateException("boom"))
+        val exported = ByteArrayOutputStream()
+        DashCastLogger.exportTo(exported)
+        val content = exported.toString(Charsets.UTF_8.name())
+        assertTrue(content.contains("uncaught_coroutine_exception"))
+        assertTrue(content.contains("testScope"))
+        assertTrue(content.contains("boom"))
     }
 }

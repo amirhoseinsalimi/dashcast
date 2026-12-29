@@ -98,15 +98,21 @@
     <string name="settings_slot_navigation_sub">Usalo solo se l’auto nasconde le app meteo.</string>
     <string name="settings_slot_reconnect">Scollega e ricollega il telefono per completare il cambio.</string>
 
+    <string name="settings_mirror_brightness_title">Luminosità schermo in mirroring</string>
+    <string name="settings_mirror_brightness_subtitle">Luminosità del telefono con Mantieni attivo e attenua acceso. Lo schermo dell’auto resta luminoso.</string>
+    <string name="settings_mirror_brightness_min">Bassa</string>
+    <string name="settings_mirror_brightness_max">Alta</string>
+    <string name="settings_mirror_brightness_percent">%1$d%%</string>
+
     <string name="settings_wheel_title">Tasti Avanti / Indietro al volante</string>
     <string name="settings_wheel_subtitle">Scegli cosa fanno i tasti traccia successiva e precedente durante la riproduzione.</string>
     <string name="settings_wheel_track_title">Traccia successiva / precedente</string>
     <string name="settings_wheel_track_sub">Comportamento standard — passa al video o brano successivo/precedente.</string>
     <string name="settings_wheel_seek_title">Salta ±10 secondi</string>
-    <string name="settings_wheel_seek_sub">Avanza o torna indietro di 10 secondi nel browser auto e nelle app multimediali.</string>
-    <string name="settings_wheel_perm_title">Attiva per tutte le app multimediali</string>
-    <string name="settings_wheel_perm_body">Il browser auto funziona subito. Consenti l’accesso alle notifiche per YouTube, Spotify e altre app.</string>
-    <string name="settings_wheel_perm_granted">Attivo per il browser auto e tutte le app multimediali.</string>
+    <string name="settings_wheel_seek_sub">Avanza o torna indietro di 10 secondi nel browser auto e durante il mirroring.</string>
+    <string name="settings_wheel_perm_title">Attiva durante il mirroring delle app</string>
+    <string name="settings_wheel_perm_body">Il browser auto funziona subito. Consenti l’accesso alle notifiche per usare ±10 s nelle app in mirroring come YouTube o VLC. Le altre app mantengono il comportamento predefinito.</string>
+    <string name="settings_wheel_perm_granted">Attivo per il browser auto e le app in mirroring.</string>
     <string name="settings_wheel_perm_button">Consenti accesso alle notifiche</string>
 
     <string name="theme_label">Tema</string>
@@ -150,6 +156,8 @@
     <string name="setup_step3_title">3. Collega con USB</string>
     <string name="setup_step3_summary">Poi apri DashCast sul display dell’auto</string>
     <string name="setup_step3_body">Collega il telefono all’auto via USB, apri DashCast sul display e conferma l’avviso di sicurezza.</string>
+    <string name="setup_install_guide_title">Guida completa all’installazione</string>
+    <string name="setup_install_guide_subtitle">Configurazione passo passo con schermate su GitHub (INSTALL.md).</string>
     <string name="setup_faq_heading">Domande frequenti</string>
     <string name="setup_faq1_q">DashCast non appare sul display dell’auto</string>
     <string name="setup_faq1_a">Verifica che Sorgenti sconosciute sia attivo in Android Auto. Se l’auto nasconde le app Meteo, imposta Navigazione in Impostazioni e ricollega USB.</string>

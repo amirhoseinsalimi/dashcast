@@ -76,7 +76,14 @@ class MirrorServicesIntegrationTest {
 
         ShadowSettings.setCanDrawOverlays(true)
         assertTrue(dimController.isPermissionGranted())
-        dimController.setActive(true)
+        dimController.setActive(true, 0.35f)
+        assertEquals(0.35f, dimController.currentBrightness(), 0.001f)
+        // Live brightness update while attached
+        dimController.setBrightness(0.80f)
+        assertEquals(0.80f, dimController.currentBrightness(), 0.001f)
+        // Clamps out-of-range brightness
+        dimController.setBrightness(0.0f)
+        assertEquals(dev.dashcast.app.data.AppPreferences.MIN_MIRROR_BRIGHTNESS, dimController.currentBrightness(), 0.001f)
         // Idempotent second call
         dimController.setActive(true)
         dimController.setActive(false)

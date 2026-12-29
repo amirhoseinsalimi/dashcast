@@ -24,10 +24,14 @@ import java.util.concurrent.Executors
  * Intercepts steering-wheel Next / Previous media button events across arbitrary third-party
  * Android media apps (YouTube, Spotify, VLC, podcast players, etc.) without knowing them in
  * advance, remapping them into deterministic ±10s [MediaController.TransportControls.seekTo]
- * calls while [WheelButtonMode.SEEK_10S] is enabled and Android Auto / mirroring is active.
+ * calls while [WheelButtonMode.SEEK_10S] is enabled and Phone Mirror is actively casting.
  *
- * When disabled or when no third-party media app is playing (e.g., Car Browser is playing),
- * the proxy session stays inactive so native controls work untouched.
+ * Observes all active third-party [MediaController]s (including sessions that start in
+ * STATE_NONE/STATE_STOPPED and later transition to STATE_PLAYING, such as YouTube) and
+ * reclaims media-button priority whenever the target app starts or resumes playback.
+ *
+ * When disabled or when Phone Mirror is not active, the proxy session is torn down completely
+ * so third-party apps (Telegram, Spotify, etc.) retain their native default controls.
  */
 class WheelMediaController(
     private val context: Context,
@@ -44,37 +48,20 @@ class WheelMediaController(
     }
 
     private var wheelMode: WheelButtonMode = WheelButtonMode.TRACK_SKIP
-    private var carOrMirrorActive = false
+    private var mirrorActive = false
     private var listenerRegistered = false
 
     private var proxySession: MediaSession? = null
     private var targetController: MediaController? = null
+    private val observedControllers = mutableMapOf<MediaSession.Token, Pair<MediaController, MediaController.Callback>>()
     private var lastReclaimAtMs = 0L
 
-    private val reclaimPriorityRunnable = Runnable { reclaimMediaButtonPriority() }
+    private val reclaimPriorityRunnable = Runnable { reclaimMediaButtonPriority(forceIfNotTop = false) }
+    private val followUpReclaimRunnable = Runnable { reclaimMediaButtonPriority(forceIfNotTop = true) }
 
     private val activeSessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { controllers ->
         mainHandler.post {
             onActiveSessionsUpdated(controllers.orEmpty())
-        }
-    }
-
-    private val targetCallback = object : MediaController.Callback() {
-        override fun onPlaybackStateChanged(state: PlaybackState?) {
-            val target = targetController ?: return
-            syncProxyFromTarget(target)
-            if (state?.state == PlaybackState.STATE_PLAYING) {
-                scheduleReclaimPriority()
-            }
-        }
-
-        override fun onMetadataChanged(metadata: MediaMetadata?) {
-            val target = targetController ?: return
-            syncProxyFromTarget(target)
-        }
-
-        override fun onSessionDestroyed() {
-            refreshActiveSessions()
         }
     }
 
@@ -86,6 +73,14 @@ class WheelMediaController(
                 val isPrev = keyEvent.keyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS
                 if (isNext || isPrev) {
                     if (keyEvent.action == KeyEvent.ACTION_DOWN && keyEvent.repeatCount == 0) {
+                        DashCastLogger.d(
+                            LogCategory.MEDIA,
+                            "media_button_intercepted",
+                            mapOf(
+                                "keyCode" to keyEvent.keyCode,
+                                "pkg" to (targetController?.packageName ?: "")
+                            )
+                        )
                         seekTargetBy(if (isNext) SEEK_DELTA_MS else -SEEK_DELTA_MS)
                     }
                     return true
@@ -146,7 +141,7 @@ class WheelMediaController(
     fun updateState(mode: WheelButtonMode, activeInCar: Boolean) {
         mainHandler.post {
             wheelMode = mode
-            carOrMirrorActive = activeInCar
+            mirrorActive = activeInCar
             reconcile()
         }
     }
@@ -156,9 +151,21 @@ class WheelMediaController(
     }
 
     private fun reconcile() {
+        val permGranted = DashCastMediaListenerService.isPermissionGranted(context)
         val shouldEngage = wheelMode == WheelButtonMode.SEEK_10S &&
-            carOrMirrorActive &&
-            DashCastMediaListenerService.isPermissionGranted(context)
+            mirrorActive &&
+            permGranted
+
+        DashCastLogger.d(
+            LogCategory.MEDIA,
+            "wheel_reconcile",
+            mapOf(
+                "engaged" to shouldEngage,
+                "mode" to wheelMode.name,
+                "mirrorActive" to mirrorActive,
+                "permGranted" to permGranted
+            )
+        )
 
         if (!shouldEngage) {
             teardown()
@@ -192,20 +199,33 @@ class WheelMediaController(
 
     private fun onActiveSessionsUpdated(controllers: List<MediaController>) {
         val candidates = controllers.filter { it.packageName != context.packageName }
-        val chosen = candidates.firstOrNull { isPlayingState(it.playbackState?.state) }
-            ?: candidates.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PAUSED }
+        syncObservedControllers(candidates)
+
+        val topIsProxy = proxySession?.sessionToken != null &&
+            controllers.firstOrNull()?.sessionToken == proxySession?.sessionToken
+
+        val chosen = selectTargetController(candidates)
+
+        DashCastLogger.d(
+            LogCategory.MEDIA,
+            "active_sessions_updated",
+            mapOf(
+                "count" to candidates.size,
+                "pkgs" to candidates.joinToString(",") { "${it.packageName}:${it.playbackState?.state ?: 0}" },
+                "chosen" to (chosen?.packageName ?: ""),
+                "topIsProxy" to topIsProxy
+            )
+        )
 
         if (chosen == null) {
-            detachTarget()
+            targetController = null
             deactivateProxySession()
             return
         }
 
         val changed = targetController?.sessionToken != chosen.sessionToken
         if (changed) {
-            detachTarget()
             targetController = chosen
-            runCatching { chosen.registerCallback(targetCallback, mainHandler) }
             DashCastLogger.i(
                 LogCategory.MEDIA,
                 "target_session_bound",
@@ -219,9 +239,94 @@ class WheelMediaController(
 
         ensureProxySession()
         syncProxyFromTarget(chosen)
-        if (isPlayingState(chosen.playbackState?.state)) {
+        if (isPlayingState(chosen.playbackState?.state) && (changed || !topIsProxy)) {
             scheduleReclaimPriority()
         }
+    }
+
+    private fun syncObservedControllers(candidates: List<MediaController>) {
+        val activeTokens = candidates.mapTo(mutableSetOf()) { it.sessionToken }
+
+        // Unregister callbacks for sessions that disappeared
+        val iterator = observedControllers.entries.iterator()
+        while (iterator.hasNext()) {
+            val (token, entry) = iterator.next()
+            if (token !in activeTokens) {
+                runCatching { entry.first.unregisterCallback(entry.second) }
+                iterator.remove()
+            }
+        }
+
+        // Observe every third-party session (even STATE_NONE/STATE_STOPPED) so when YouTube or
+        // another player starts playing without recreating its MediaSession, we catch it at once.
+        candidates.forEach { controller ->
+            val token = controller.sessionToken
+            if (token !in observedControllers) {
+                val callback = createObserverCallback(controller)
+                runCatching {
+                    controller.registerCallback(callback, mainHandler)
+                    observedControllers[token] = controller to callback
+                }
+            }
+        }
+    }
+
+    private fun createObserverCallback(controller: MediaController): MediaController.Callback {
+        return object : MediaController.Callback() {
+            override fun onPlaybackStateChanged(state: PlaybackState?) {
+                if (!listenerRegistered) return
+                val isCurrent = targetController?.sessionToken == controller.sessionToken
+                if (isPlayingState(state?.state)) {
+                    if (!isCurrent) {
+                        targetController = controller
+                        DashCastLogger.i(
+                            LogCategory.MEDIA,
+                            "target_session_promoted",
+                            mapOf(
+                                "pkg" to controller.packageName,
+                                "state" to (state?.state ?: PlaybackState.STATE_NONE),
+                                "canSeek" to (((state?.actions ?: 0L) and PlaybackState.ACTION_SEEK_TO) != 0L)
+                            )
+                        )
+                    }
+                    ensureProxySession()
+                    syncProxyFromTarget(controller)
+                    scheduleReclaimPriority()
+                } else if (isCurrent) {
+                    syncProxyFromTarget(controller)
+                }
+            }
+
+            override fun onMetadataChanged(metadata: MediaMetadata?) {
+                if (!listenerRegistered) return
+                if (targetController?.sessionToken == controller.sessionToken) {
+                    syncProxyFromTarget(controller)
+                    if (isPlayingState(controller.playbackState?.state)) {
+                        scheduleReclaimPriority()
+                    }
+                }
+            }
+
+            override fun onSessionDestroyed() {
+                DashCastLogger.d(
+                    LogCategory.MEDIA,
+                    "target_session_destroyed",
+                    mapOf("pkg" to controller.packageName)
+                )
+                observedControllers.remove(controller.sessionToken)?.let { (ctrl, cb) ->
+                    runCatching { ctrl.unregisterCallback(cb) }
+                }
+                if (targetController?.sessionToken == controller.sessionToken) {
+                    targetController = null
+                }
+                refreshActiveSessions()
+            }
+        }
+    }
+
+    private fun selectTargetController(candidates: List<MediaController>): MediaController? {
+        return candidates.firstOrNull { isPlayingState(it.playbackState?.state) }
+            ?: candidates.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PAUSED }
     }
 
     private fun ensureProxySession() {
@@ -268,17 +373,33 @@ class WheelMediaController(
 
     private fun scheduleReclaimPriority() {
         mainHandler.removeCallbacks(reclaimPriorityRunnable)
+        mainHandler.removeCallbacks(followUpReclaimRunnable)
         mainHandler.postDelayed(reclaimPriorityRunnable, RECLAIM_DEBOUNCE_MS)
+        // ExoPlayer-based apps (e.g., YouTube) often start AudioTrack 300-900ms after posting
+        // STATE_PLAYING, which can reclaim media-button priority right after our first pulse.
+        mainHandler.postDelayed(followUpReclaimRunnable, FOLLOW_UP_RECLAIM_MS)
     }
 
-    private fun reclaimMediaButtonPriority() {
+    private fun reclaimMediaButtonPriority(forceIfNotTop: Boolean) {
         val session = proxySession ?: return
         val target = targetController ?: return
         if (!session.isActive || !isPlayingState(target.playbackState?.state)) return
 
+        val isAlreadyTop = isProxyTopSession(session)
+        if (forceIfNotTop && isAlreadyTop) return
+
         val now = SystemClock.elapsedRealtime()
-        if (now - lastReclaimAtMs < MIN_RECLAIM_INTERVAL_MS) return
+        if (!forceIfNotTop && now - lastReclaimAtMs < MIN_RECLAIM_INTERVAL_MS) return
         lastReclaimAtMs = now
+
+        if (!isAlreadyTop) {
+            // Re-activating the proxy session moves it to the top of MediaSessionService's stack.
+            runCatching {
+                session.isActive = false
+                session.isActive = true
+                syncProxyFromTarget(target)
+            }
+        }
 
         // Play a brief, zero-volume AudioTrack WITHOUT requesting AudioFocus so the underlying
         // media app (YouTube, Spotify, etc.) never pauses, while Android's AudioPlayerStateMonitor
@@ -315,6 +436,15 @@ class WheelMediaController(
                     track.play()
                     Thread.sleep(60L)
                     track.stop()
+                    DashCastLogger.d(
+                        LogCategory.MEDIA,
+                        "priority_pulse_sent",
+                        mapOf(
+                            "pkg" to target.packageName,
+                            "followUp" to forceIfNotTop,
+                            "wasTop" to isAlreadyTop
+                        )
+                    )
                 } finally {
                     track.release()
                 }
@@ -323,6 +453,15 @@ class WheelMediaController(
                 DashCastLogger.w(LogCategory.MEDIA, "priority_pulse_failed", throwable = error)
             }
         }
+    }
+
+    private fun isProxyTopSession(session: MediaSession): Boolean {
+        if (!listenerRegistered) return false
+        val component = DashCastMediaListenerService.componentName(context)
+        val topToken = runCatching {
+            sessionManager.getActiveSessions(component).firstOrNull()?.sessionToken
+        }.getOrNull()
+        return topToken == session.sessionToken
     }
 
     private fun seekTargetBy(deltaMs: Long) {
@@ -391,13 +530,17 @@ class WheelMediaController(
         )
     }
 
-    private fun detachTarget() {
-        targetController?.let { runCatching { it.unregisterCallback(targetCallback) } }
+    private fun clearObservedControllers() {
+        observedControllers.values.forEach { (controller, callback) ->
+            runCatching { controller.unregisterCallback(callback) }
+        }
+        observedControllers.clear()
         targetController = null
     }
 
     private fun deactivateProxySession() {
         mainHandler.removeCallbacks(reclaimPriorityRunnable)
+        mainHandler.removeCallbacks(followUpReclaimRunnable)
         proxySession?.let { session ->
             if (session.isActive) {
                 runCatching { session.isActive = false }
@@ -407,7 +550,8 @@ class WheelMediaController(
 
     private fun teardown() {
         mainHandler.removeCallbacks(reclaimPriorityRunnable)
-        detachTarget()
+        mainHandler.removeCallbacks(followUpReclaimRunnable)
+        clearObservedControllers()
         if (listenerRegistered) {
             runCatching { sessionManager.removeOnActiveSessionsChangedListener(activeSessionsListener) }
             listenerRegistered = false
@@ -430,8 +574,9 @@ class WheelMediaController(
         private const val TAG = "WheelMediaController"
         private const val PROXY_SESSION_TAG = "DashCastWheelProxy"
         const val SEEK_DELTA_MS = 10_000L
-        private const val RECLAIM_DEBOUNCE_MS = 250L
-        private const val MIN_RECLAIM_INTERVAL_MS = 1_500L
+        private const val RECLAIM_DEBOUNCE_MS = 300L
+        private const val FOLLOW_UP_RECLAIM_MS = 1_400L
+        private const val MIN_RECLAIM_INTERVAL_MS = 1_200L
 
         private const val PROXY_SUPPORTED_ACTIONS =
             PlaybackState.ACTION_PLAY or

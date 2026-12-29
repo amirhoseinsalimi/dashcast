@@ -7,25 +7,72 @@ import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import dev.dashcast.app.data.AppPreferences
 import dev.dashcast.app.logging.DashCastLogger
 import dev.dashcast.app.logging.LogCategory
 
 /**
- * Keeps the phone screen awake and dims physical display brightness using a 1x1 transparent,
+ * Keeps the phone screen awake and sets physical display brightness using a 1x1 transparent,
  * non-touchable overlay window. Prevents Android 16+ lock-screen termination of MediaProjection
- * and reduces OLED wear without darkening the captured car framebuffer, while remaining readable
- * if the user needs to unlock or stop mirroring.
+ * and reduces OLED wear without darkening the captured car framebuffer, while letting the user
+ * choose a comfortable phone brightness level in Settings.
  */
 class KeepAwakeDimController(private val context: Context) {
 
     private val windowManager = context.getSystemService(WindowManager::class.java)
     private var anchorView: View? = null
+    private var anchorParams: WindowManager.LayoutParams? = null
+    private var currentBrightness: Float = AppPreferences.DEFAULT_MIRROR_BRIGHTNESS
 
     fun isPermissionGranted(): Boolean = Settings.canDrawOverlays(context)
 
-    fun setActive(active: Boolean) {
+    fun currentBrightness(): Float = currentBrightness
+
+    fun setBrightness(brightness: Float) {
+        val clamped = brightness.coerceIn(
+            AppPreferences.MIN_MIRROR_BRIGHTNESS,
+            AppPreferences.MAX_MIRROR_BRIGHTNESS
+        )
+        if (clamped == currentBrightness) return
+        currentBrightness = clamped
+
+        val view = anchorView ?: return
+        val params = anchorParams ?: return
+        params.screenBrightness = clamped
+        runCatching {
+            windowManager.updateViewLayout(view, params)
+            DashCastLogger.i(
+                LogCategory.MIRROR,
+                "dim_overlay_brightness_updated",
+                mapOf("brightness" to clamped)
+            )
+        }.onFailure { error ->
+            Log.w(TAG, "Unable to update keep-awake dim brightness", error)
+            DashCastLogger.w(
+                LogCategory.MIRROR,
+                "dim_overlay_brightness_update_failed",
+                mapOf("brightness" to clamped),
+                error
+            )
+        }
+    }
+
+    fun setActive(active: Boolean, brightness: Float = currentBrightness) {
+        currentBrightness = brightness.coerceIn(
+            AppPreferences.MIN_MIRROR_BRIGHTNESS,
+            AppPreferences.MAX_MIRROR_BRIGHTNESS
+        )
         if (active) {
-            show()
+            if (anchorView != null) {
+                val view = anchorView
+                val params = anchorParams
+                if (view != null && params != null && params.screenBrightness != currentBrightness) {
+                    params.screenBrightness = currentBrightness
+                    runCatching { windowManager.updateViewLayout(view, params) }
+                }
+            } else {
+                show()
+            }
         } else {
             hide()
         }
@@ -50,16 +97,17 @@ class KeepAwakeDimController(private val context: Context) {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            screenBrightness = MIN_DIM_BRIGHTNESS
+            screenBrightness = currentBrightness
         }
 
         runCatching {
             windowManager.addView(view, params)
             anchorView = view
+            anchorParams = params
             DashCastLogger.i(
                 LogCategory.MIRROR,
                 "dim_overlay_attached",
-                mapOf("brightness" to MIN_DIM_BRIGHTNESS)
+                mapOf("brightness" to currentBrightness)
             )
         }.onFailure { error ->
             Log.w(TAG, "Unable to attach keep-awake dim anchor", error)
@@ -70,6 +118,7 @@ class KeepAwakeDimController(private val context: Context) {
     fun hide() {
         val view = anchorView ?: return
         anchorView = null
+        anchorParams = null
         runCatching {
             windowManager.removeViewImmediate(view)
             DashCastLogger.i(LogCategory.MIRROR, "dim_overlay_detached")
@@ -81,6 +130,5 @@ class KeepAwakeDimController(private val context: Context) {
 
     companion object {
         private const val TAG = "KeepAwakeDimController"
-        private const val MIN_DIM_BRIGHTNESS = 0.05f
     }
 }

@@ -23,6 +23,7 @@ import android.view.WindowManager
 import dev.dashcast.app.DashCastApplication
 import dev.dashcast.app.MainActivity
 import dev.dashcast.app.R
+import dev.dashcast.app.data.AppPreferences
 import dev.dashcast.app.data.CarMode
 import dev.dashcast.app.data.MirrorState
 import dev.dashcast.app.logging.DashCastLogger
@@ -32,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
@@ -50,7 +52,9 @@ class ScreenMirrorService : Service() {
 
     private val app by lazy { application as DashCastApplication }
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val serviceScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Main.immediate + DashCastLogger.coroutineExceptionHandler("mirrorService")
+    )
 
     private lateinit var displayManager: DisplayManager
     private lateinit var windowManager: WindowManager
@@ -61,8 +65,8 @@ class ScreenMirrorService : Service() {
     private var stopRequestedByUser = false
     private var lastWidth = 0
     private var lastHeight = 0
-    private var keepAwakeDimPreference = false
-    private var keepAwakePreferenceLoaded = false
+    private var keepAwakeDimPreference = true
+    private var mirrorBrightnessPreference = AppPreferences.DEFAULT_MIRROR_BRIGHTNESS
 
     private val resizeDebounceRunnable = Runnable { updateCaptureMetricsIfChanged() }
 
@@ -79,6 +83,12 @@ class ScreenMirrorService : Service() {
     private val projectionCallback = object : MediaProjection.Callback() {
         override fun onStop() {
             mainHandler.post {
+                val keyguardLocked = runCatching {
+                    getSystemService(KeyguardManager::class.java).isKeyguardLocked
+                }.getOrDefault(false)
+                val isInteractive = runCatching {
+                    getSystemService(PowerManager::class.java).isInteractive
+                }.getOrDefault(true)
                 val locked = isLockedProvider()
                 val nextState = if (!stopRequestedByUser && locked) {
                     MirrorState.STOPPED_BY_LOCK
@@ -91,6 +101,8 @@ class ScreenMirrorService : Service() {
                     mapOf(
                         "stopRequestedByUser" to stopRequestedByUser,
                         "locked" to locked,
+                        "keyguardLocked" to keyguardLocked,
+                        "isInteractive" to isInteractive,
                         "nextState" to nextState.name
                     )
                 )
@@ -113,16 +125,23 @@ class ScreenMirrorService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        DashCastLogger.d(LogCategory.MIRROR, "service_created")
         displayManager = getSystemService(DisplayManager::class.java)
         windowManager = getSystemService(WindowManager::class.java)
         keepAwakeDimController = KeepAwakeDimController(this)
         ensureNotificationChannel()
 
         serviceScope.launch {
-            app.preferences.keepAwakeDimEnabled.collectLatest { enabled ->
+            combine(
+                app.preferences.keepAwakeDimEnabled,
+                app.preferences.mirrorBrightness
+            ) { enabled, brightness ->
+                enabled to brightness
+            }.collectLatest { (enabled, brightness) ->
                 keepAwakeDimPreference = enabled
-                keepAwakePreferenceLoaded = true
-                keepAwakeDimController.setActive(enabled && mediaProjection != null)
+                mirrorBrightnessPreference = brightness
+                keepAwakeDimController.setBrightness(brightness)
+                keepAwakeDimController.setActive(enabled && mediaProjection != null, brightness)
             }
         }
 
@@ -180,6 +199,7 @@ class ScreenMirrorService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        DashCastLogger.d(LogCategory.MIRROR, "service_destroyed")
         stopRequestedByUser = true
         mainHandler.removeCallbacks(resizeDebounceRunnable)
         val finalState = if (app.sessionRepository.mirrorState.value == MirrorState.STOPPED_BY_LOCK) {
@@ -269,8 +289,8 @@ class ScreenMirrorService : Service() {
         app.sessionRepository.setMirrorState(MirrorState.ACTIVE)
         app.sessionRepository.setActiveMode(CarMode.MIRROR)
 
-        val shouldKeepAwake = keepAwakePreferenceLoaded && keepAwakeDimPreference
-        keepAwakeDimController.setActive(shouldKeepAwake)
+        val shouldKeepAwake = keepAwakeDimPreference
+        keepAwakeDimController.setActive(shouldKeepAwake, mirrorBrightnessPreference)
         DashCastLogger.i(
             LogCategory.MIRROR,
             "capture_started",
@@ -281,6 +301,7 @@ class ScreenMirrorService : Service() {
                 "physH" to metrics.physicalHeight,
                 "dpi" to metrics.captureDpi,
                 "keepAwake" to shouldKeepAwake,
+                "brightness" to mirrorBrightnessPreference,
                 "overlayGranted" to keepAwakeDimController.isPermissionGranted()
             )
         )

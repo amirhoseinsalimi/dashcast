@@ -98,15 +98,21 @@
     <string name="settings_slot_navigation_sub">Nur nutzen, wenn dein Auto Wetter-Apps ausblendet.</string>
     <string name="settings_slot_reconnect">Handy trennen und neu verbinden, um zu wechseln.</string>
 
+    <string name="settings_mirror_brightness_title">Bildschirmhelligkeit beim Spiegeln</string>
+    <string name="settings_mirror_brightness_subtitle">Handy-Helligkeit bei aktivem „Wach halten &amp; dimmen“. Das Autodisplay bleibt hell.</string>
+    <string name="settings_mirror_brightness_min">Dunkel</string>
+    <string name="settings_mirror_brightness_max">Hell</string>
+    <string name="settings_mirror_brightness_percent">%1$d%%</string>
+
     <string name="settings_wheel_title">Lenkradtasten Weiter / Zurück</string>
     <string name="settings_wheel_subtitle">Wähle aus, was die Weiter- und Zurück-Tasten am Lenkrad bei der Wiedergabe tun.</string>
     <string name="settings_wheel_track_title">Nächster / vorheriger Titel</string>
     <string name="settings_wheel_track_sub">Standardverhalten — springt zum nächsten oder vorherigen Video bzw. Song.</string>
     <string name="settings_wheel_seek_title">±10 Sekunden spulen</string>
-    <string name="settings_wheel_seek_sub">Springt 10 Sekunden vor oder zurück im Auto-Browser und in aktiven Medien-Apps.</string>
-    <string name="settings_wheel_perm_title">Für alle Medien-Apps aktivieren</string>
-    <string name="settings_wheel_perm_body">Der Auto-Browser funktioniert sofort. Gewähre Benachrichtigungszugriff, damit DashCast auch in YouTube, Spotify usw. ±10s spulen kann.</string>
-    <string name="settings_wheel_perm_granted">Aktiv für Auto-Browser und alle Medien-Apps.</string>
+    <string name="settings_wheel_seek_sub">Springt 10 Sekunden vor oder zurück im Auto-Browser und beim Spiegeln.</string>
+    <string name="settings_wheel_perm_title">Für gespiegelte Apps aktivieren</string>
+    <string name="settings_wheel_perm_body">Der Auto-Browser funktioniert sofort. Gewähre Benachrichtigungszugriff, damit DashCast beim Spiegeln in YouTube oder VLC ±10s spulen kann. Andere Apps behalten sonst ihr Standardverhalten.</string>
+    <string name="settings_wheel_perm_granted">Aktiv für Auto-Browser und gespiegelte Medien-Apps.</string>
     <string name="settings_wheel_perm_button">Benachrichtigungszugriff erlauben</string>
 
     <string name="theme_label">Design</string>
@@ -150,6 +156,8 @@
     <string name="setup_step3_title">3. Per USB verbinden</string>
     <string name="setup_step3_summary">Dann DashCast auf dem Autodisplay öffnen</string>
     <string name="setup_step3_body">Verbinde dein Handy per USB mit dem Auto, öffne DashCast auf dem Display und bestätige den Hinweis.</string>
+    <string name="setup_install_guide_title">Vollständige Installationsanleitung</string>
+    <string name="setup_install_guide_subtitle">Schritt-für-Schritt-Anleitung mit Screenshots auf GitHub (INSTALL.md).</string>
     <string name="setup_faq_heading">Häufige Fragen</string>
     <string name="setup_faq1_q">DashCast erscheint nicht im Auto</string>
     <string name="setup_faq1_a">Prüfe, ob Unbekannte Quellen in Android Auto aktiv ist. Falls dein Auto Wetter-Apps ausblendet, wechsle in den Einstellungen auf Navigation und stecke USB neu an.</string>

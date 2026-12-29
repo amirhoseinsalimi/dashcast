@@ -26,7 +26,9 @@ import kotlinx.coroutines.launch
 
 class DashCastApplication : Application() {
 
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val appScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO + DashCastLogger.coroutineExceptionHandler("appScope")
+    )
 
     lateinit var preferences: AppPreferences
         private set
@@ -64,6 +66,7 @@ class DashCastApplication : Application() {
             accessibilityEnabled = MirrorTouchBridge.isEnabled.value
         ).toMutableMap().apply {
             put("notificationAccessGranted", DashCastMediaListenerService.isPermissionGranted(this@DashCastApplication))
+            put("androidAutoVersion", resolveAndroidAutoVersion())
         }
         DashCastLogger.i(LogCategory.APP, "app_started", snapshot)
 
@@ -82,19 +85,39 @@ class DashCastApplication : Application() {
                 sessionRepository.mirrorState,
                 preferences.wheelButtonMode,
                 DashCastMediaListenerService.isConnected
-            ) { connection, mirror, wheelMode, _ ->
+            ) { connection, mirror, wheelMode, listenerConnected ->
                 val activeInCar = connection != CarConnectionState.DISCONNECTED || mirror == MirrorState.ACTIVE
-                activeInCar to wheelMode
-            }.collectLatest { (activeInCar, wheelMode) ->
+                val mirrorActive = mirror == MirrorState.ACTIVE
+                Triple(activeInCar, mirrorActive, wheelMode to listenerConnected)
+            }.collectLatest { (activeInCar, mirrorActive, mediaPair) ->
+                val (wheelMode, listenerConnected) = mediaPair
+                DashCastLogger.d(
+                    LogCategory.APP,
+                    "car_active_state_changed",
+                    mapOf(
+                        "activeInCar" to activeInCar,
+                        "mirrorActive" to mirrorActive,
+                        "wheelMode" to wheelMode.name,
+                        "listenerConnected" to listenerConnected
+                    )
+                )
                 mainThreadWatchdog.setActive(activeInCar)
-                wheelMediaController.updateState(wheelMode, activeInCar)
+                // Only hijack third-party MediaSessions (YouTube, VLC, etc.) while Phone Mirror
+                // is actively casting. Car Browser handles ±10s seek internally via its WebView JS
+                // shim, so non-mirrored apps like Telegram keep their native Next/Prev behavior.
+                wheelMediaController.updateState(wheelMode, mirrorActive)
             }
         }
     }
 
+    override fun onLowMemory() {
+        super.onLowMemory()
+        DashCastLogger.w(LogCategory.APP, "low_memory")
+    }
+
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= TRIM_MEMORY_BACKGROUND) {
+        if (level >= TRIM_MEMORY_UI_HIDDEN) {
             DashCastLogger.w(
                 LogCategory.APP,
                 "memory_pressure",
@@ -106,7 +129,7 @@ class DashCastApplication : Application() {
     private fun logRecentProcessExitReasons() {
         runCatching {
             val am = getSystemService(ActivityManager::class.java) ?: return
-            val reasons = am.getHistoricalProcessExitReasons(packageName, 0, 5)
+            val reasons = am.getHistoricalProcessExitReasons(packageName, 0, MAX_EXIT_REASONS)
             if (reasons.isEmpty()) return
 
             val prefs = getSharedPreferences(DIAG_PREFS_NAME, Context.MODE_PRIVATE)
@@ -131,8 +154,10 @@ class DashCastApplication : Application() {
                             "exitTs" to info.timestamp,
                             "process" to info.processName,
                             "reason" to info.reason,
+                            "reasonName" to DashCastLogger.exitReasonName(info.reason),
                             "status" to info.status,
                             "importance" to info.importance,
+                            "pssKb" to info.pss,
                             "rssKb" to info.rss,
                             "description" to (info.description ?: ""),
                             "trace" to traceSnippet
@@ -144,6 +169,13 @@ class DashCastApplication : Application() {
                 prefs.edit().putLong(KEY_LAST_EXIT_TS, newestTs).apply()
             }
         }
+    }
+
+    private fun resolveAndroidAutoVersion(): String {
+        return runCatching {
+            val info = packageManager.getPackageInfo("com.google.android.projection.gearhead", 0)
+            "${info.versionName ?: "unknown"} (${info.longVersionCode})"
+        }.getOrDefault("not_installed")
     }
 
     private fun registerThermalListener() {
@@ -170,6 +202,7 @@ class DashCastApplication : Application() {
     companion object {
         private const val DIAG_PREFS_NAME = "dashcast_diag"
         private const val KEY_LAST_EXIT_TS = "last_logged_exit_ts"
+        private const val MAX_EXIT_REASONS = 10
         private const val MAX_EXIT_TRACE_CHARS = 1500
     }
 }

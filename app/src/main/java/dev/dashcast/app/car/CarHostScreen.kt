@@ -62,8 +62,18 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
 
     private val surfaceCallback = object : SurfaceCallback {
         override fun onSurfaceAvailable(surfaceContainer: SurfaceContainer) {
-            val surface = surfaceContainer.surface ?: return
-            if (!surface.isValid || surfaceContainer.width <= 0 || surfaceContainer.height <= 0) {
+            val surface = surfaceContainer.surface
+            if (surface == null || !surface.isValid || surfaceContainer.width <= 0 || surfaceContainer.height <= 0) {
+                DashCastLogger.w(
+                    LogCategory.CAR,
+                    "surface_available_invalid",
+                    mapOf(
+                        "hasSurface" to (surface != null),
+                        "isValid" to (surface?.isValid ?: false),
+                        "w" to surfaceContainer.width,
+                        "h" to surfaceContainer.height
+                    )
+                )
                 return
             }
 
@@ -143,6 +153,11 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
     }
 
     override fun onCreate(owner: LifecycleOwner) {
+        DashCastLogger.i(
+            LogCategory.CAR,
+            "car_host_created",
+            mapOf("mode" to repository.activeMode.value.name)
+        )
         carContext.getCarService(AppManager::class.java).setSurfaceCallback(surfaceCallback)
 
         lifecycleScope.launch {
@@ -185,6 +200,7 @@ class CarHostScreen(carContext: CarContext) : Screen(carContext), DefaultLifecyc
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
+        DashCastLogger.i(LogCategory.CAR, "car_host_destroyed")
         mainHandler.removeCallbacks(flushMirrorScrollRunnable)
         detachBrowserSurface()
         mirrorController.detachCarSurface()

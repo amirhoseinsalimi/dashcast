@@ -98,15 +98,21 @@
     <string name="settings_slot_navigation_sub">فقط اگر خودرو برنامه‌های آب‌وهوا را نشان نمی‌دهد.</string>
     <string name="settings_slot_reconnect">برای اعمال تغییر، گوشی را دوباره وصل کنید.</string>
 
+    <string name="settings_mirror_brightness_title">روشنایی صفحه هنگام آینه‌کردن</string>
+    <string name="settings_mirror_brightness_subtitle">میزان روشنایی صفحهٔ گوشی هنگام فعال بودن «روشن نگه‌داشتن و کم‌نور کردن». نمایشگر خودرو روشن می‌ماند.</string>
+    <string name="settings_mirror_brightness_min">کم‌نور</string>
+    <string name="settings_mirror_brightness_max">روشن</string>
+    <string name="settings_mirror_brightness_percent">%1$d%%</string>
+
     <string name="settings_wheel_title">دکمه‌های بعدی / قبلی فرمان</string>
     <string name="settings_wheel_subtitle">رفتار دکمه‌های بعدی و قبلی روی فرمان هنگام پخش رسانه.</string>
     <string name="settings_wheel_track_title">ترک یا ویدیوی بعدی / قبلی</string>
     <string name="settings_wheel_track_sub">رفتار استاندارد — رفتن به ویدیو یا آهنگ بعدی و قبلی.</string>
     <string name="settings_wheel_seek_title">جلو و عقب بردن ۱۰ ثانیه‌ای</string>
-    <string name="settings_wheel_seek_sub">۱۰ ثانیه جلو یا عقب می‌برد؛ در مرورگر خودرو و برنامه‌های رسانه.</string>
-    <string name="settings_wheel_perm_title">فعال‌سازی برای همهٔ برنامه‌های رسانه</string>
-    <string name="settings_wheel_perm_body">مرورگر خودرو همین الان کار می‌کند. برای کار کردن در یوتیوب، اسپاتیفای و سایر برنامه‌ها، دسترسی اعلان را فعال کنید.</string>
-    <string name="settings_wheel_perm_granted">برای مرورگر خودرو و همهٔ برنامه‌های رسانه فعال است.</string>
+    <string name="settings_wheel_seek_sub">۱۰ ثانیه جلو یا عقب می‌برد؛ در مرورگر خودرو و هنگام آینه‌کردن.</string>
+    <string name="settings_wheel_perm_title">فعال‌سازی برای برنامه‌ها هنگام آینه‌کردن</string>
+    <string name="settings_wheel_perm_body">مرورگر خودرو همین الان کار می‌کند. برای کار کردن ±۱۰ ثانیه در برنامه‌های آینه‌شده مثل یوتیوب یا VLC دسترسی اعلان را فعال کنید. سایر برنامه‌ها هنگام عدم آینه‌کردن رفتار پیش‌فرض خود را حفظ می‌کنند.</string>
+    <string name="settings_wheel_perm_granted">برای مرورگر خودرو و برنامه‌های آینه‌شده فعال است.</string>
     <string name="settings_wheel_perm_button">اجازهٔ دسترسی اعلان</string>
 
     <string name="theme_label">پوسته</string>
@@ -153,6 +159,8 @@
     <string name="setup_step3_title">۳. اتصال با کابل USB</string>
     <string name="setup_step3_summary">سپس DashCast را روی نمایشگر خودرو باز کنید</string>
     <string name="setup_step3_body">گوشی را با کابل USB به خودرو وصل کنید، DashCast را روی نمایشگر خودرو باز کنید و پیام ایمنی را تأیید کنید.</string>
+    <string name="setup_install_guide_title">راهنمای کامل نصب</string>
+    <string name="setup_install_guide_subtitle">آموزش گام‌به‌گام همراه با تصویر در گیت‌هاب (INSTALL.md).</string>
     <string name="setup_faq_heading">پرسش‌های رایج</string>
     <string name="setup_faq1_q">DashCast روی نمایشگر خودرو دیده نمی‌شود</string>
     <string name="setup_faq1_a">مطمئن شوید Unknown sources در تنظیمات توسعه‌دهندهٔ Android Auto روشن است. اگر خودرو برنامه‌های آب‌وهوا را نمایش نمی‌دهد، در تنظیمات، جایگاه در خودرو را روی مسیریابی بگذارید و دوباره وصل کنید.</string>

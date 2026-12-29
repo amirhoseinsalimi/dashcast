@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import dev.dashcast.app.data.AppPreferences
 import dev.dashcast.app.data.AspectMode
 import dev.dashcast.app.data.Bookmark
 import dev.dashcast.app.data.CarCategorySlot
@@ -84,6 +85,7 @@ fun MainScreen(
     mirrorState: MirrorState,
     aspectMode: AspectMode,
     keepAwakeDimEnabled: Boolean,
+    mirrorBrightness: Float = AppPreferences.DEFAULT_MIRROR_BRIGHTNESS,
     debugLoggingEnabled: Boolean = true,
     hasOverlayPermission: Boolean,
     isAccessibilityEnabled: Boolean,
@@ -99,11 +101,14 @@ fun MainScreen(
     onStopMirroring: () -> Unit,
     onAspectModeSelected: (AspectMode) -> Unit,
     onKeepAwakeDimChanged: (Boolean) -> Unit,
+    onMirrorBrightnessChanged: (Float) -> Unit = {},
+    onMirrorBrightnessChangeFinished: (Float) -> Unit = {},
     onDebugLoggingChanged: (Boolean) -> Unit = {},
     onShareLogs: () -> Unit = {},
     onSaveLogsCopy: () -> Unit = {},
     onClearLogs: () -> Unit = {},
     onOpenRepository: () -> Unit = {},
+    onOpenInstallGuide: () -> Unit = {},
     onRequestOverlayPermission: () -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenAndroidAutoSettings: () -> Unit = {},
@@ -185,6 +190,7 @@ fun MainScreen(
 
             AppRoute.SETTINGS -> SettingsScreen(
                 categorySlot = categorySlot,
+                mirrorBrightness = mirrorBrightness,
                 wheelButtonMode = wheelButtonMode,
                 hasNotificationAccess = hasNotificationAccess,
                 themeMode = themeMode,
@@ -192,6 +198,8 @@ fun MainScreen(
                 debugLoggingEnabled = debugLoggingEnabled,
                 onBack = { route = AppRoute.HOME },
                 onCategorySlotSelected = onCategorySlotSelected,
+                onMirrorBrightnessChanged = onMirrorBrightnessChanged,
+                onMirrorBrightnessChangeFinished = onMirrorBrightnessChangeFinished,
                 onWheelButtonModeSelected = onWheelButtonModeSelected,
                 onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
                 onThemeModeSelected = onThemeModeSelected,
@@ -206,7 +214,8 @@ fun MainScreen(
 
             AppRoute.SETUP_HELP -> SetupHelpScreen(
                 onBack = { route = AppRoute.SETTINGS },
-                onOpenAndroidAutoSettings = onOpenAndroidAutoSettings
+                onOpenAndroidAutoSettings = onOpenAndroidAutoSettings,
+                onOpenInstallGuide = onOpenInstallGuide
             )
         }
     }

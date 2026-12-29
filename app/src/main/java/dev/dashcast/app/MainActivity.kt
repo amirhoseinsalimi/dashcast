@@ -73,6 +73,17 @@ class MainActivity : ComponentActivity() {
         notificationAccessGranted = DashCastMediaListenerService.isPermissionGranted(this)
         val app = application as DashCastApplication
 
+        DashCastLogger.d(
+            LogCategory.UI,
+            "activity_created",
+            mapOf(
+                "recreated" to (savedInstanceState != null),
+                "overlayGranted" to overlayPermissionGranted,
+                "notificationAccess" to notificationAccessGranted,
+                "accessibilityEnabled" to MirrorTouchBridge.isEnabled.value
+            )
+        )
+
         setContent {
             val themeMode by app.preferences.themeMode.collectAsStateWithLifecycle(
                 initialValue = ThemeMode.SYSTEM
@@ -82,6 +93,9 @@ class MainActivity : ComponentActivity() {
             )
             val keepAwakeDimEnabled by app.preferences.keepAwakeDimEnabled.collectAsStateWithLifecycle(
                 initialValue = true
+            )
+            val mirrorBrightness by app.preferences.mirrorBrightness.collectAsStateWithLifecycle(
+                initialValue = AppPreferences.DEFAULT_MIRROR_BRIGHTNESS
             )
             val debugLoggingEnabled by app.preferences.debugLoggingEnabled.collectAsStateWithLifecycle(
                 initialValue = true
@@ -139,6 +153,7 @@ class MainActivity : ComponentActivity() {
                     mirrorState = mirrorState,
                     aspectMode = aspectMode,
                     keepAwakeDimEnabled = keepAwakeDimEnabled,
+                    mirrorBrightness = mirrorBrightness,
                     debugLoggingEnabled = debugLoggingEnabled,
                     hasOverlayPermission = overlayPermissionGranted,
                     isAccessibilityEnabled = isAccessibilityEnabled,
@@ -171,6 +186,17 @@ class MainActivity : ComponentActivity() {
                         DashCastLogger.i(LogCategory.UI, "keep_awake_changed", mapOf("enabled" to enabled))
                         scope.launch { app.preferences.setKeepAwakeDimEnabled(enabled) }
                     },
+                    onMirrorBrightnessChanged = { brightness ->
+                        scope.launch { app.preferences.setMirrorBrightness(brightness) }
+                    },
+                    onMirrorBrightnessChangeFinished = { brightness ->
+                        DashCastLogger.i(
+                            LogCategory.UI,
+                            "mirror_brightness_changed",
+                            mapOf("brightness" to brightness)
+                        )
+                        scope.launch { app.preferences.setMirrorBrightness(brightness) }
+                    },
                     onDebugLoggingChanged = { enabled ->
                         if (enabled) {
                             DashCastLogger.setEnabled(true)
@@ -193,6 +219,14 @@ class MainActivity : ComponentActivity() {
                     onOpenRepository = {
                         DashCastLogger.i(LogCategory.UI, "repository_opened")
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.about_repo_url)))
+                        runCatching { startActivity(intent) }
+                    },
+                    onOpenInstallGuide = {
+                        DashCastLogger.i(LogCategory.UI, "install_guide_opened")
+                        val intent = Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse(getString(R.string.setup_install_guide_url))
+                        )
                         runCatching { startActivity(intent) }
                     },
                     onRequestOverlayPermission = {
@@ -265,6 +299,9 @@ class MainActivity : ComponentActivity() {
                     },
                     onCategorySlotSelected = { slot ->
                         DashCastLogger.i(LogCategory.UI, "slot_selected", mapOf("slot" to slot.name))
+                        // Detach any car EGL surface owned by the outgoing CarAppService component
+                        // before disabling it, avoiding EGL_BAD_SURFACE (0x300d) on next draw.
+                        app.mirrorController.detachCarSurface()
                         app.categoryManager.selectSlot(slot)
                         categorySlot = slot
                     },
@@ -291,9 +328,44 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        val prevOverlay = overlayPermissionGranted
+        val prevNotif = notificationAccessGranted
         overlayPermissionGranted = Settings.canDrawOverlays(this)
         notificationAccessGranted = DashCastMediaListenerService.isPermissionGranted(this)
+        DashCastLogger.d(
+            LogCategory.UI,
+            "activity_resumed",
+            mapOf(
+                "overlayGranted" to overlayPermissionGranted,
+                "overlayChanged" to (prevOverlay != overlayPermissionGranted),
+                "notificationAccess" to notificationAccessGranted,
+                "notificationChanged" to (prevNotif != notificationAccessGranted),
+                "accessibilityEnabled" to MirrorTouchBridge.isEnabled.value
+            )
+        )
         (application as DashCastApplication).wheelMediaController.onPermissionChanged()
+    }
+
+    override fun onPause() {
+        DashCastLogger.d(LogCategory.UI, "activity_paused")
+        super.onPause()
+    }
+
+    override fun onStop() {
+        DashCastLogger.d(LogCategory.UI, "activity_stopped")
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        DashCastLogger.d(
+            LogCategory.UI,
+            "activity_destroyed",
+            mapOf(
+                "isFinishing" to isFinishing,
+                "isChangingConfigurations" to isChangingConfigurations
+            )
+        )
+        super.onDestroy()
     }
 
     private fun shareDebugLogs() {

@@ -59,7 +59,8 @@ private data class FaqItem(
 @Composable
 fun SetupHelpScreen(
     onBack: () -> Unit,
-    onOpenAndroidAutoSettings: () -> Unit
+    onOpenAndroidAutoSettings: () -> Unit,
+    onOpenInstallGuide: () -> Unit = {}
 ) {
     var activeStep by rememberSaveable { mutableIntStateOf(0) }
     var expandedFaq by rememberSaveable { mutableIntStateOf(-1) }
@@ -163,6 +164,45 @@ fun SetupHelpScreen(
                     onMarkDone = {
                         activeStep = if (index < steps.lastIndex) index + 1 else steps.size
                     }
+                )
+            }
+        }
+
+        // Full installation guide (INSTALL.md) link card
+        Surface(
+            onClick = onOpenInstallGuide,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 14.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 68.dp)
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.setup_install_guide_title),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.setup_install_guide_subtitle),
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+                AutoMirroredChevronForwardIcon(
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }

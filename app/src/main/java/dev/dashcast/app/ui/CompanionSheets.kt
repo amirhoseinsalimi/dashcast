@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -80,11 +81,13 @@ private val SheetScrimColor = Color(0x850A0C10)
 @Composable
 private fun DashCastModalSheet(
     onDismiss: () -> Unit,
-    content: @Composable () -> Unit
+    actions: (@Composable ColumnScope.() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
 ) {
     val ext = LocalDashCastColors.current
     val sheetState = rememberBottomSheetState(
-        initialValue = SheetValue.Hidden
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
 
     ModalBottomSheet(
@@ -107,12 +110,32 @@ private fun DashCastModalSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            content()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(
+                        start = 24.dp,
+                        end = 24.dp,
+                        top = 8.dp,
+                        bottom = if (actions != null) 16.dp else 28.dp
+                    ),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+                content = content
+            )
+
+            if (actions != null) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    content = actions
+                )
+            }
         }
     }
 }
@@ -219,7 +242,15 @@ fun OpenSiteSheet(
         }
     }
 
-    DashCastModalSheet(onDismiss = onDismiss) {
+    DashCastModalSheet(
+        onDismiss = onDismiss,
+        actions = {
+            SheetPrimaryButton(
+                text = stringResource(R.string.sheet_send_cta),
+                onClick = submit
+            )
+        }
+    ) {
         Text(
             text = stringResource(R.string.sheet_send_title),
             style = MaterialTheme.typography.headlineSmall,
@@ -314,11 +345,6 @@ fun OpenSiteSheet(
                 )
             )
         }
-
-        SheetPrimaryButton(
-            text = stringResource(R.string.sheet_send_cta),
-            onClick = submit
-        )
     }
 }
 
@@ -334,7 +360,19 @@ fun EditPinnedSitesSheet(
     val ext = LocalDashCastColors.current
     var renamingTarget by remember { mutableStateOf<Bookmark?>(null) }
 
-    DashCastModalSheet(onDismiss = onDismiss) {
+    DashCastModalSheet(
+        onDismiss = onDismiss,
+        actions = {
+            SheetTonalButton(
+                text = stringResource(R.string.browser_add_site),
+                onClick = onAddSite
+            )
+            SheetPrimaryButton(
+                text = stringResource(R.string.sheet_pins_done),
+                onClick = onDismiss
+            )
+        }
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = stringResource(R.string.sheet_pins_title),
@@ -452,17 +490,6 @@ fun EditPinnedSitesSheet(
                 }
             }
         }
-
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SheetTonalButton(
-                text = stringResource(R.string.browser_add_site),
-                onClick = onAddSite
-            )
-            SheetPrimaryButton(
-                text = stringResource(R.string.sheet_pins_done),
-                onClick = onDismiss
-            )
-        }
     }
 
     val target = renamingTarget
@@ -507,7 +534,22 @@ fun KeepAwakeSheet(
 ) {
     val illustrationAlt = stringResource(R.string.sheet_awake_illustration)
 
-    DashCastModalSheet(onDismiss = onDismiss) {
+    DashCastModalSheet(
+        onDismiss = onDismiss,
+        actions = {
+            SheetPrimaryButton(
+                text = stringResource(R.string.sheet_open_android_settings),
+                onClick = {
+                    onDismiss()
+                    onOpenSettings()
+                }
+            )
+            SheetTextButton(
+                text = stringResource(R.string.sheet_not_now),
+                onClick = onDismiss
+            )
+        }
+    ) {
         // Dimmed phone next to bright car display illustration
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(
@@ -581,20 +623,6 @@ fun KeepAwakeSheet(
             lineHeight = 20.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SheetPrimaryButton(
-                text = stringResource(R.string.sheet_open_android_settings),
-                onClick = {
-                    onDismiss()
-                    onOpenSettings()
-                }
-            )
-            SheetTextButton(
-                text = stringResource(R.string.sheet_not_now),
-                onClick = onDismiss
-            )
-        }
     }
 }
 
@@ -611,7 +639,22 @@ fun TouchControlSheet(
         stringResource(R.string.sheet_touch_bullet3)
     )
 
-    DashCastModalSheet(onDismiss = onDismiss) {
+    DashCastModalSheet(
+        onDismiss = onDismiss,
+        actions = {
+            SheetPrimaryButton(
+                text = stringResource(R.string.sheet_open_android_settings),
+                onClick = {
+                    onDismiss()
+                    onOpenAccessibilitySettings()
+                }
+            )
+            SheetTextButton(
+                text = stringResource(R.string.sheet_touch_keep_view_only),
+                onClick = onDismiss
+            )
+        }
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = stringResource(R.string.sheet_touch_title),
@@ -672,20 +715,6 @@ fun TouchControlSheet(
                     .padding(vertical = 4.dp)
             )
         }
-
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SheetPrimaryButton(
-                text = stringResource(R.string.sheet_open_android_settings),
-                onClick = {
-                    onDismiss()
-                    onOpenAccessibilitySettings()
-                }
-            )
-            SheetTextButton(
-                text = stringResource(R.string.sheet_touch_keep_view_only),
-                onClick = onDismiss
-            )
-        }
     }
 }
 
@@ -698,7 +727,22 @@ fun RestrictedSettingsSheet(
     val step2Prefix = stringResource(R.string.sheet_restricted_step2_prefix)
     val step2Bold = stringResource(R.string.sheet_restricted_step2_bold)
 
-    DashCastModalSheet(onDismiss = onDismiss) {
+    DashCastModalSheet(
+        onDismiss = onDismiss,
+        actions = {
+            SheetPrimaryButton(
+                text = stringResource(R.string.sheet_restricted_cta),
+                onClick = {
+                    onDismiss()
+                    onOpenAppInfo()
+                }
+            )
+            SheetTextButton(
+                text = stringResource(R.string.sheet_not_now),
+                onClick = onDismiss
+            )
+        }
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = stringResource(R.string.sheet_restricted_title),
@@ -747,20 +791,6 @@ fun RestrictedSettingsSheet(
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SheetPrimaryButton(
-                text = stringResource(R.string.sheet_restricted_cta),
-                onClick = {
-                    onDismiss()
-                    onOpenAppInfo()
-                }
-            )
-            SheetTextButton(
-                text = stringResource(R.string.sheet_not_now),
-                onClick = onDismiss
-            )
         }
     }
 }
@@ -867,7 +897,23 @@ fun DebugLogsSheet(
 ) {
     val ext = LocalDashCastColors.current
 
-    DashCastModalSheet(onDismiss = onDismiss) {
+    DashCastModalSheet(
+        onDismiss = onDismiss,
+        actions = {
+            SheetPrimaryButton(
+                text = stringResource(R.string.sheet_logs_share),
+                onClick = onShareLogs
+            )
+            SheetTonalButton(
+                text = stringResource(R.string.sheet_logs_save_copy),
+                onClick = onSaveLogsCopy
+            )
+            SheetTextButton(
+                text = stringResource(R.string.sheet_logs_clear),
+                onClick = onClearLogs
+            )
+        }
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = stringResource(R.string.sheet_logs_title),
@@ -922,21 +968,6 @@ fun DebugLogsSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SheetPrimaryButton(
-                text = stringResource(R.string.sheet_logs_share),
-                onClick = onShareLogs
-            )
-            SheetTonalButton(
-                text = stringResource(R.string.sheet_logs_save_copy),
-                onClick = onSaveLogsCopy
-            )
-            SheetTextButton(
-                text = stringResource(R.string.sheet_logs_clear),
-                onClick = onClearLogs
-            )
-        }
     }
 }
 
@@ -947,7 +978,19 @@ fun AboutSheet(
 ) {
     val repoUrl = stringResource(R.string.about_repo_url)
 
-    DashCastModalSheet(onDismiss = onDismiss) {
+    DashCastModalSheet(
+        onDismiss = onDismiss,
+        actions = {
+            SheetTonalButton(
+                text = stringResource(R.string.about_view_github),
+                onClick = onOpenRepository
+            )
+            SheetPrimaryButton(
+                text = stringResource(R.string.action_close),
+                onClick = onDismiss
+            )
+        }
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = stringResource(R.string.settings_about),
@@ -977,16 +1020,5 @@ fun AboutSheet(
             lineHeight = 20.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SheetTonalButton(
-                text = stringResource(R.string.about_view_github),
-                onClick = onOpenRepository
-            )
-            SheetPrimaryButton(
-                text = stringResource(R.string.action_close),
-                onClick = onDismiss
-            )
-        }
     }
 }

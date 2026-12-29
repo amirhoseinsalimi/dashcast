@@ -67,6 +67,8 @@ class MainScreenUiTest {
         var logsSaved = false
         var logsCleared = false
         var repoOpened = false
+        var installGuideOpened = false
+        var mirrorBrightnessState by mutableStateOf(0.20f)
 
         composeRule.setContent {
             DashCastTheme(themeMode = ThemeMode.LIGHT) {
@@ -76,6 +78,7 @@ class MainScreenUiTest {
                     mirrorState = MirrorState.STOPPED,
                     aspectMode = AspectMode.FIT,
                     keepAwakeDimEnabled = true,
+                    mirrorBrightness = mirrorBrightnessState,
                     debugLoggingEnabled = true,
                     hasOverlayPermission = false,
                     isAccessibilityEnabled = false,
@@ -91,11 +94,13 @@ class MainScreenUiTest {
                     onStopMirroring = {},
                     onAspectModeSelected = { selectedAspect = it },
                     onKeepAwakeDimChanged = {},
+                    onMirrorBrightnessChanged = { mirrorBrightnessState = it },
                     onDebugLoggingChanged = { debugLoggingToggled = it },
                     onShareLogs = { logsShared = true },
                     onSaveLogsCopy = { logsSaved = true },
                     onClearLogs = { logsCleared = true },
                     onOpenRepository = { repoOpened = true },
+                    onOpenInstallGuide = { installGuideOpened = true },
                     onRequestOverlayPermission = { requestedOverlay = true },
                     onOpenAccessibilitySettings = { openedAccessibility = true },
                     onOpenAndroidAutoSettings = { openedAndroidAutoSettings = true },
@@ -143,17 +148,18 @@ class MainScreenUiTest {
         composeRule.waitForIdle()
         assertEquals("https://www.google.com/search?q=weather+radar", openedUrl)
 
-        // Open Edit pinned sites sheet -> reorder, rename, remove, done
+        // Open Edit pinned sites sheet -> Done button is immediately visible without scrolling
         composeRule.onNodeWithText("Edit").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Pinned sites").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Move Google").performClick()
+        composeRule.onNodeWithText("Done").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Move Google").performScrollTo().performClick()
         assertTrue(reorderedBookmarks != null)
-        composeRule.onNodeWithContentDescription("Remove YouTube").performClick()
+        composeRule.onNodeWithContentDescription("Remove YouTube").performScrollTo().performClick()
         assertEquals("https://m.youtube.com", removedBookmarkUrl)
 
         // Tap Wikipedia to rename
-        composeRule.onNodeWithText("wikipedia.org").performClick()
+        composeRule.onNodeWithText("wikipedia.org").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNode(hasSetTextAction()).performTextClearance()
         composeRule.onNode(hasSetTextAction()).performTextInput("Wiki")
@@ -174,22 +180,23 @@ class MainScreenUiTest {
         composeRule.onNodeWithText("Fill").performScrollTo().performClick()
         assertEquals(AspectMode.FILL, selectedAspect)
 
-        // Keep awake sheet -> Open Android settings
+        // Keep awake sheet -> primary action immediately visible without scrolling
         composeRule.onNodeWithText("Allow").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Dim the phone, not the car").assertIsDisplayed()
-        composeRule.onNodeWithText("Open Android settings").performClick()
+        composeRule.onNodeWithText("Open Android settings").assertIsDisplayed().performClick()
         composeRule.waitForIdle()
         assertTrue(requestedOverlay)
 
-        // Car touch control sheet -> Restricted settings sheet -> Open app info
+        // Car touch control sheet -> primary action immediately visible, then Restricted settings sheet
         composeRule.onNodeWithText("Car touch control").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Use your phone from the car display").assertIsDisplayed()
-        composeRule.onNodeWithText("Android blocked the setting?").performClick()
+        composeRule.onNodeWithText("Open Android settings").assertIsDisplayed()
+        composeRule.onNodeWithText("Android blocked the setting?").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("One extra step from Android").assertIsDisplayed()
-        composeRule.onNode(hasText("Open app info") and hasClickAction()).performClick()
+        composeRule.onNode(hasText("Open app info") and hasClickAction()).assertIsDisplayed().performClick()
         composeRule.waitForIdle()
         assertTrue(openedAppInfo)
 
@@ -211,6 +218,10 @@ class MainScreenUiTest {
         composeRule.onNodeWithText("Unplug and reconnect your phone to finish switching.")
             .performScrollTo()
             .assertIsDisplayed()
+
+        // Verify Mirroring screen brightness section is shown with percentage readout
+        composeRule.onNodeWithText("Mirroring screen brightness").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("20%").performScrollTo().assertIsDisplayed()
 
         // Switch Steering wheel Next / Prev -> Seek ±10 seconds shows notification access prompt
         composeRule.onNodeWithText("Seek ±10 seconds").performScrollTo().performClick()
@@ -248,6 +259,10 @@ class MainScreenUiTest {
         composeRule.onNodeWithText("I’ve done this").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("2. Allow unknown sources").performScrollTo().assertIsDisplayed()
+
+        // Tap Full installation guide (INSTALL.md) link card
+        composeRule.onNodeWithText("Full installation guide").performScrollTo().performClick()
+        assertTrue(installGuideOpened)
 
         composeRule.onNodeWithText("DashCast isn’t on the car display").performScrollTo().performClick()
         composeRule.waitForIdle()

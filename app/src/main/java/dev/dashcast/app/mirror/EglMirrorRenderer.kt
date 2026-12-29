@@ -72,6 +72,7 @@ class EglMirrorRenderer : MirrorRendererEngine {
     private var eglConfig: EGLConfig? = null
     private var pbufferSurface: EGLSurface = EGL14.EGL_NO_SURFACE
     private var outputEglSurface: EGLSurface = EGL14.EGL_NO_SURFACE
+    private var outputSurfaceRef: Surface? = null
     private var currentBoundSurface: EGLSurface = EGL14.EGL_NO_SURFACE
 
     private var programId = 0
@@ -291,6 +292,7 @@ class EglMirrorRenderer : MirrorRendererEngine {
                     return@post
                 }
                 outputEglSurface = created
+                outputSurfaceRef = surface
                 if (makeCurrentLocked(outputEglSurface)) {
                     // Disable EGL vsync blocking; frame rate is explicitly paced on glThread.
                     EGL14.eglSwapInterval(eglDisplay, 0)
@@ -445,6 +447,16 @@ class EglMirrorRenderer : MirrorRendererEngine {
 
     private fun drawActiveChannelLocked() {
         if (outputEglSurface == EGL14.EGL_NO_SURFACE || destWidth <= 0 || destHeight <= 0) return
+        val nativeSurface = outputSurfaceRef
+        if (nativeSurface != null && !nativeSurface.isValid) {
+            DashCastLogger.w(
+                LogCategory.EGL,
+                "output_surface_invalid",
+                mapOf("channel" to activeChannel.name)
+            )
+            destroyOutputEglSurfaceLocked()
+            return
+        }
         if (!makeCurrentLocked(outputEglSurface)) return
 
         lastDrawNanos = SystemClock.elapsedRealtimeNanos()
@@ -765,6 +777,7 @@ class EglMirrorRenderer : MirrorRendererEngine {
     }
 
     private fun destroyOutputEglSurfaceLocked() {
+        outputSurfaceRef = null
         if (outputEglSurface != EGL14.EGL_NO_SURFACE && eglDisplay != EGL14.EGL_NO_DISPLAY) {
             makeCurrentLocked(pbufferSurface)
             EGL14.eglDestroySurface(eglDisplay, outputEglSurface)

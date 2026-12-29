@@ -98,15 +98,21 @@
     <string name="settings_slot_navigation_sub">Use this only if your car hides weather apps.</string>
     <string name="settings_slot_reconnect">Unplug and reconnect your phone to finish switching.</string>
 
+    <string name="settings_mirror_brightness_title">Mirroring screen brightness</string>
+    <string name="settings_mirror_brightness_subtitle">Phone screen brightness while Keep awake and dim is active. The car display stays bright.</string>
+    <string name="settings_mirror_brightness_min">Dim</string>
+    <string name="settings_mirror_brightness_max">Bright</string>
+    <string name="settings_mirror_brightness_percent">%1$d%%</string>
+
     <string name="settings_wheel_title">Steering wheel Next / Prev</string>
     <string name="settings_wheel_subtitle">Choose what the car’s next and previous track buttons do during playback.</string>
     <string name="settings_wheel_track_title">Next / previous track</string>
     <string name="settings_wheel_track_sub">Standard behavior — skips to the next or previous video or song.</string>
     <string name="settings_wheel_seek_title">Seek ±10 seconds</string>
-    <string name="settings_wheel_seek_sub">Jumps forward or back 10 seconds in Car Browser and active media apps.</string>
-    <string name="settings_wheel_perm_title">Enable for all phone media apps</string>
-    <string name="settings_wheel_perm_body">Car Browser works right away. Grant Notification access so DashCast can also seek ±10s in YouTube, Spotify, and other apps.</string>
-    <string name="settings_wheel_perm_granted">Active for Car Browser and all media apps.</string>
+    <string name="settings_wheel_seek_sub">Jumps forward or back 10 seconds in Car Browser and while mirroring.</string>
+    <string name="settings_wheel_perm_title">Enable while mirroring phone apps</string>
+    <string name="settings_wheel_perm_body">Car Browser works right away. Grant Notification access so DashCast can also seek ±10s in mirrored apps like YouTube or VLC. Other apps keep their default behavior when not mirroring.</string>
+    <string name="settings_wheel_perm_granted">Active for Car Browser and mirrored media apps.</string>
     <string name="settings_wheel_perm_button">Allow notification access</string>
 
     <string name="theme_label">Theme</string>
@@ -153,6 +159,9 @@
     <string name="setup_step3_title">3. Plug in with USB</string>
     <string name="setup_step3_summary">Then open DashCast on the car display</string>
     <string name="setup_step3_body">Connect your phone to your car with a USB cable, open DashCast on the car display, and confirm the safety notice.</string>
+    <string name="setup_install_guide_title">Full installation guide</string>
+    <string name="setup_install_guide_subtitle">Step-by-step setup with screenshots on GitHub (INSTALL.md).</string>
+    <string name="setup_install_guide_url" translatable="false">https://github.com/amirhoseinsalimi/dashcast/blob/master/INSTALL.md</string>
     <string name="setup_faq_heading">Common questions</string>
     <string name="setup_faq1_q">DashCast isn’t on the car display</string>
     <string name="setup_faq1_a">Make sure Unknown sources is enabled in Android Auto Developer settings. If your head unit hides Weather apps, switch Place in the car to Navigation in Settings and reconnect USB.</string>

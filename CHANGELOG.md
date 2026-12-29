@@ -8,6 +8,25 @@
 All notable changes to **DashCast** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/) and [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [1.2.0] - 2026-12-29
+
+| Mirroring Screen Brightness | Expanded Bottom Sheet Actions | Setup & Help (`INSTALL.md` Link) |
+| :---: | :---: | :---: |
+| <img src="screenshots/settings-brightness.png" alt="Mirroring Screen Brightness" width="220" /> | <img src="screenshots/install-touch-sheet.png" alt="Expanded Bottom Sheet Actions" width="220" /> | <img src="screenshots/setup-help.png" alt="Setup and Help with INSTALL.md Link" width="220" /> |
+
+### Added
+- **Adjustable Mirroring Screen Brightness:** Added a **Mirroring screen brightness** slider (`5%`–`100%`, default **20%**) in **Settings** across all 10 languages. Adjusts the phone display brightness live while **Keep awake and dim** is active without darkening the car display.
+- **Full Installation Guide Link in Setup & Help:** Added a direct **Full installation guide (`INSTALL.md`)** card inside **Setup and help** opening the illustrated GitHub guide in one tap.
+- **Comprehensive Forensic Debug Logging:** Added `CoroutineExceptionHandler` crash capture (`uncaught_coroutine_exception`), human-readable `ApplicationExitInfo` reason names + `pssKb`, process `pid` and Android Auto package version in startup snapshots, `Log.w`/`Log.e` logcat mirroring, full Activity / `CarAppService` / `DashCastSession` / `CarHostScreen` / `ScreenMirrorService` lifecycle telemetry, `VirtualWebViewRenderer` failure logging, and detailed `WheelMediaController` diagnostics.
+
+### Fixed
+- **Bottom Sheet Action Visibility:** Modal bottom sheets now open directly to full expanded height (skipping `PartiallyExpanded`) with sticky action buttons pinned outside the scrollable body, so drivers and passengers never need to scroll to see primary actions.
+- **Steering-Wheel Next/Prev Isolation & YouTube Mirroring Seek:**
+  - Scoped `WheelMediaController` so third-party media apps (Telegram, Spotify, etc.) are no longer hijacked when DashCast is only bound in the background or not actively mirroring — Car Browser keeps its own isolated WebView `MediaSession` seek, and native default `Next / previous track` behavior is always preserved.
+  - Fixed YouTube mirroring ±10s seek by observing all active third-party `MediaController`s (including sessions starting in `STATE_NONE`/`STATE_STOPPED`) and adding a follow-up media-button priority reclaim after ExoPlayer initializes audio.
+- **Stale Car EGL Surface (`EGL_BAD_SURFACE` / `0x300d`) & Overlapping Sessions:** Detached stale car surfaces when switching Android Auto category slots or starting a new `DashCastSession`, guarded `EglMirrorRenderer` against invalid native `Surface` draws, tracked active `sessionTag` so a late `onDestroy` from an older session cannot clobber a newer active session, and fixed a DataStore startup race in `ScreenMirrorService`.
+- **Car Launcher Icon Background:** Replaced the sizeless `<shape>` adaptive background with a `108dp × 108dp` `#FFC65C` `<vector>`, added full-bleed raster `mipmap-mdpi`–`xxxhdpi` icons, and unified `CarAppService` icons to `@mipmap/ic_launcher` so the Android Auto icon matches the mobile icon without a white circular background.
+
 ## [1.1.0] - 2026-12-25
 
 | Live on Android Auto | Phone Mirror (Light) | Steering-Wheel ±10s Seek |

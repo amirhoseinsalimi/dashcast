@@ -86,6 +86,12 @@ class VirtualWebViewRenderer(
                 )
             }.onFailure { error ->
                 Log.e(TAG, "Failed to create VirtualDisplay ($width x $height)", error)
+                DashCastLogger.e(
+                    LogCategory.BROWSER,
+                    "virtual_display_failed",
+                    mapOf("w" to width, "h" to height, "dpi" to resolvedDpi),
+                    error
+                )
             }.getOrNull() ?: return@runOnMain
 
             virtualDisplay = vd
@@ -490,6 +496,7 @@ private class BrowserPresentation(
             }
         }.onFailure { error ->
             Log.e(TAG, "Unable to initialize WebView", error)
+            DashCastLogger.e(LogCategory.BROWSER, "webview_init_failed", throwable = error)
         }.getOrNull()
 
         webView = wv

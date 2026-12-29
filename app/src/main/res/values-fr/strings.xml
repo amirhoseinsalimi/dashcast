@@ -98,15 +98,21 @@
     <string name="settings_slot_navigation_sub">À utiliser uniquement si votre voiture masque les applis météo.</string>
     <string name="settings_slot_reconnect">Débranchez puis rebranchez votre téléphone pour terminer.</string>
 
+    <string name="settings_mirror_brightness_title">Luminosité lors de la recopie</string>
+    <string name="settings_mirror_brightness_subtitle">Luminosité de l’écran du téléphone lorsque le maintien éveillé est actif. L’écran de la voiture reste lumineux.</string>
+    <string name="settings_mirror_brightness_min">Sombre</string>
+    <string name="settings_mirror_brightness_max">Lumineux</string>
+    <string name="settings_mirror_brightness_percent">%1$d%%</string>
+
     <string name="settings_wheel_title">Boutons Suivant / Précédent au volant</string>
     <string name="settings_wheel_subtitle">Choisissez l’action des boutons piste suivante et précédente pendant la lecture.</string>
     <string name="settings_wheel_track_title">Piste suivante / précédente</string>
     <string name="settings_wheel_track_sub">Comportement standard — passe à la vidéo ou au morceau suivant/précédent.</string>
     <string name="settings_wheel_seek_title">Avance / retour ±10 s</string>
-    <string name="settings_wheel_seek_sub">Avance ou recule de 10 secondes dans le navigateur voiture et les applis média.</string>
-    <string name="settings_wheel_perm_title">Activer pour toutes les applis média</string>
-    <string name="settings_wheel_perm_body">Le navigateur voiture fonctionne immédiatement. Autorisez l’accès aux notifications pour YouTube, Spotify et autres applis.</string>
-    <string name="settings_wheel_perm_granted">Actif pour le navigateur voiture et toutes les applis média.</string>
+    <string name="settings_wheel_seek_sub">Avance ou recule de 10 secondes dans le navigateur voiture et lors de la recopie.</string>
+    <string name="settings_wheel_perm_title">Activer lors de la recopie d’applis</string>
+    <string name="settings_wheel_perm_body">Le navigateur voiture fonctionne immédiatement. Autorisez l’accès aux notifications pour utiliser ±10 s dans les applis recopiées comme YouTube ou VLC. Les autres applis gardent leur comportement par défaut.</string>
+    <string name="settings_wheel_perm_granted">Actif pour le navigateur voiture et les applis recopiées.</string>
     <string name="settings_wheel_perm_button">Autoriser l’accès aux notifications</string>
 
     <string name="theme_label">Thème</string>
@@ -150,6 +156,8 @@
     <string name="setup_step3_title">3. Brancher en USB</string>
     <string name="setup_step3_summary">Puis ouvrez DashCast sur l’écran voiture</string>
     <string name="setup_step3_body">Reliez votre téléphone à la voiture en USB, ouvrez DashCast sur l’écran de la voiture et confirmez l’avis de sécurité.</string>
+    <string name="setup_install_guide_title">Guide d’installation complet</string>
+    <string name="setup_install_guide_subtitle">Configuration étape par étape avec captures sur GitHub (INSTALL.md).</string>
     <string name="setup_faq_heading">Questions fréquentes</string>
     <string name="setup_faq1_q">DashCast n’apparaît pas sur l’écran voiture</string>
     <string name="setup_faq1_a">Vérifiez que Sources inconnues est activé dans Android Auto. Si votre voiture masque les applis Météo, passez l’emplacement sur Navigation dans Paramètres et rebranchez le câble USB.</string>

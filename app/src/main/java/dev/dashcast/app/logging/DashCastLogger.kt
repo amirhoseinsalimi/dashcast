@@ -1,8 +1,11 @@
 package dev.dashcast.app.logging
 
+import android.app.ApplicationExitInfo
 import android.content.Context
 import android.os.Build
+import android.os.Process
 import android.util.Log
+import kotlinx.coroutines.CoroutineExceptionHandler
 import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
@@ -152,9 +155,44 @@ object DashCastLogger {
 
         val dir = logsDir ?: return
         val shouldSync = level == LogLevel.WARN || level == LogLevel.ERROR
+        if (shouldSync) {
+            mirrorToLogcat(level, category, event, data, throwable)
+        }
         writerExecutor.execute {
             appendLineLocked(dir, line, syncToDisk = shouldSync)
         }
+    }
+
+    fun coroutineExceptionHandler(scopeName: String): CoroutineExceptionHandler =
+        CoroutineExceptionHandler { _, throwable ->
+            logSync(
+                level = LogLevel.ERROR,
+                category = LogCategory.CRASH,
+                event = "uncaught_coroutine_exception",
+                data = mapOf("scope" to scopeName),
+                throwable = throwable
+            )
+        }
+
+    fun exitReasonName(reason: Int): String = when (reason) {
+        ApplicationExitInfo.REASON_UNKNOWN -> "UNKNOWN"
+        ApplicationExitInfo.REASON_EXIT_SELF -> "EXIT_SELF"
+        ApplicationExitInfo.REASON_SIGNALED -> "SIGNALED"
+        ApplicationExitInfo.REASON_LOW_MEMORY -> "LOW_MEMORY"
+        ApplicationExitInfo.REASON_CRASH -> "CRASH"
+        ApplicationExitInfo.REASON_CRASH_NATIVE -> "CRASH_NATIVE"
+        ApplicationExitInfo.REASON_ANR -> "ANR"
+        ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "INITIALIZATION_FAILURE"
+        ApplicationExitInfo.REASON_PERMISSION_CHANGE -> "PERMISSION_CHANGE"
+        ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "EXCESSIVE_RESOURCE_USAGE"
+        ApplicationExitInfo.REASON_USER_REQUESTED -> "USER_REQUESTED"
+        ApplicationExitInfo.REASON_USER_STOPPED -> "USER_STOPPED"
+        ApplicationExitInfo.REASON_DEPENDENCY_DIED -> "DEPENDENCY_DIED"
+        ApplicationExitInfo.REASON_OTHER -> "OTHER"
+        ApplicationExitInfo.REASON_FREEZER -> "FREEZER"
+        ApplicationExitInfo.REASON_PACKAGE_STATE_CHANGE -> "PACKAGE_STATE_CHANGE"
+        ApplicationExitInfo.REASON_PACKAGE_UPDATED -> "PACKAGE_UPDATED"
+        else -> "REASON_$reason"
     }
 
     /**
@@ -270,6 +308,7 @@ object DashCastLogger {
     ): Map<String, Any?> = mapOf(
         "appVersion" to appVersion,
         "versionCode" to versionCode,
+        "pid" to runCatching { Process.myPid() }.getOrDefault(-1),
         "sdkInt" to Build.VERSION.SDK_INT,
         "release" to (Build.VERSION.RELEASE ?: "unknown"),
         "abis" to Build.SUPPORTED_ABIS.joinToString(","),
@@ -327,6 +366,9 @@ object DashCastLogger {
         throwable: Throwable?
     ) {
         if (!enabled.get()) return
+        if (level == LogLevel.WARN || level == LogLevel.ERROR) {
+            mirrorToLogcat(level, category, event, data, throwable)
+        }
         val dir = logsDir ?: return
         val line = formatJsonLine(
             ts = Instant.now().toString(),
@@ -340,6 +382,27 @@ object DashCastLogger {
             throwable = throwable
         )
         appendLineLocked(dir, line, syncToDisk = true)
+    }
+
+    private fun mirrorToLogcat(
+        level: LogLevel,
+        category: LogCategory,
+        event: String,
+        data: Map<String, Any?>,
+        throwable: Throwable?
+    ) {
+        runCatching {
+            val summary = if (data.isEmpty()) {
+                "[${category.name}] $event"
+            } else {
+                "[${category.name}] $event $data"
+            }
+            when (level) {
+                LogLevel.ERROR -> Log.e(TAG, summary, throwable)
+                LogLevel.WARN -> Log.w(TAG, summary, throwable)
+                else -> Unit
+            }
+        }
     }
 
     private fun appendLineLocked(dir: File, line: String, syncToDisk: Boolean = false) {

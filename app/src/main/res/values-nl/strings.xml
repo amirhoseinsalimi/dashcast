@@ -98,15 +98,21 @@
     <string name="settings_slot_navigation_sub">Gebruik dit alleen als je auto weer-apps verbergt.</string>
     <string name="settings_slot_reconnect">Koppel je telefoon los en sluit opnieuw aan om te wisselen.</string>
 
+    <string name="settings_mirror_brightness_title">Schermhelderheid bij spiegelen</string>
+    <string name="settings_mirror_brightness_subtitle">Telefoonhelderheid wanneer Wakker houden en dimmen actief is. Het autoscherm blijft helder.</string>
+    <string name="settings_mirror_brightness_min">Dim</string>
+    <string name="settings_mirror_brightness_max">Helder</string>
+    <string name="settings_mirror_brightness_percent">%1$d%%</string>
+
     <string name="settings_wheel_title">Stuurknoppen Volgende / Vorige</string>
     <string name="settings_wheel_subtitle">Kies wat de knoppen voor volgend en vorig nummer doen tijdens afspelen.</string>
     <string name="settings_wheel_track_title">Volgend / vorig nummer</string>
     <string name="settings_wheel_track_sub">Standaardgedrag — gaat naar de volgende of vorige video of track.</string>
     <string name="settings_wheel_seek_title">±10 seconden spoelen</string>
-    <string name="settings_wheel_seek_sub">Springt 10 seconden vooruit of terug in de autobrowser en actieve media-apps.</string>
-    <string name="settings_wheel_perm_title">Inschakelen voor alle media-apps</string>
-    <string name="settings_wheel_perm_body">De autobrowser werkt direct. Geef meldingstoegang om ook ±10s te spoelen in YouTube, Spotify en andere apps.</string>
-    <string name="settings_wheel_perm_granted">Actief voor autobrowser en alle media-apps.</string>
+    <string name="settings_wheel_seek_sub">Springt 10 seconden vooruit of terug in de autobrowser en tijdens het spiegelen.</string>
+    <string name="settings_wheel_perm_title">Inschakelen bij spiegelen van apps</string>
+    <string name="settings_wheel_perm_body">De autobrowser werkt direct. Geef meldingstoegang om tijdens spiegelen ±10s te spoelen in YouTube of VLC. Andere apps behouden hun standaardgedrag.</string>
+    <string name="settings_wheel_perm_granted">Actief voor autobrowser en gespiegelde media-apps.</string>
     <string name="settings_wheel_perm_button">Meldingstoegang toestaan</string>
 
     <string name="theme_label">Thema</string>
@@ -150,6 +156,8 @@
     <string name="setup_step3_title">3. Verbinden met USB</string>
     <string name="setup_step3_summary">Open daarna DashCast op het autoscherm</string>
     <string name="setup_step3_body">Sluit je telefoon met USB aan op je auto, open DashCast op het autoscherm en bevestig de melding.</string>
+    <string name="setup_install_guide_title">Volledige installatiehandleiding</string>
+    <string name="setup_install_guide_subtitle">Stapsgewijze uitleg met schermafbeeldingen op GitHub (INSTALL.md).</string>
     <string name="setup_faq_heading">Veelgestelde vragen</string>
     <string name="setup_faq1_q">DashCast staat niet op het autoscherm</string>
     <string name="setup_faq1_a">Controleer of Onbekende bronnen aan staat in Android Auto. Verbergt je auto Weer-apps? Kies dan Navigatie in Instellingen en sluit USB opnieuw aan.</string>

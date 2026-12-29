@@ -26,11 +26,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,13 +49,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.dashcast.app.R
+import dev.dashcast.app.data.AppPreferences
 import dev.dashcast.app.data.CarCategorySlot
 import dev.dashcast.app.data.ThemeMode
 import dev.dashcast.app.data.WheelButtonMode
+import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(
     categorySlot: CarCategorySlot,
+    mirrorBrightness: Float = AppPreferences.DEFAULT_MIRROR_BRIGHTNESS,
     wheelButtonMode: WheelButtonMode = WheelButtonMode.TRACK_SKIP,
     hasNotificationAccess: Boolean = false,
     themeMode: ThemeMode,
@@ -60,6 +66,8 @@ fun SettingsScreen(
     debugLoggingEnabled: Boolean,
     onBack: () -> Unit,
     onCategorySlotSelected: (CarCategorySlot) -> Unit,
+    onMirrorBrightnessChanged: (Float) -> Unit = {},
+    onMirrorBrightnessChangeFinished: (Float) -> Unit = {},
     onWheelButtonModeSelected: (WheelButtonMode) -> Unit = {},
     onOpenNotificationAccessSettings: () -> Unit = {},
     onThemeModeSelected: (ThemeMode) -> Unit,
@@ -70,6 +78,14 @@ fun SettingsScreen(
 ) {
     val initialSlot = rememberSaveable { categorySlot }
     var hasSwitchedSlot by rememberSaveable { mutableStateOf(false) }
+    var sliderBrightness by remember(mirrorBrightness) {
+        mutableFloatStateOf(
+            mirrorBrightness.coerceIn(
+                AppPreferences.MIN_MIRROR_BRIGHTNESS,
+                AppPreferences.MAX_MIRROR_BRIGHTNESS
+            )
+        )
+    }
 
     val backLabel = stringResource(R.string.nav_back)
 
@@ -160,6 +176,79 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 10.dp)
             )
+        }
+
+        // Phone brightness while mirroring
+        Text(
+            text = stringResource(R.string.settings_mirror_brightness_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 24.dp, bottom = 2.dp)
+        )
+        Text(
+            text = stringResource(R.string.settings_mirror_brightness_subtitle),
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 10.dp)
+        )
+
+        val brightnessPercent = (sliderBrightness * 100f).roundToInt().coerceIn(5, 100)
+        val brightnessSliderDesc = stringResource(R.string.settings_mirror_brightness_title)
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_mirror_brightness_min),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_mirror_brightness_percent, brightnessPercent),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_mirror_brightness_max),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Slider(
+                    value = sliderBrightness,
+                    onValueChange = { value ->
+                        val clamped = value.coerceIn(
+                            AppPreferences.MIN_MIRROR_BRIGHTNESS,
+                            AppPreferences.MAX_MIRROR_BRIGHTNESS
+                        )
+                        sliderBrightness = clamped
+                        onMirrorBrightnessChanged(clamped)
+                    },
+                    onValueChangeFinished = {
+                        onMirrorBrightnessChangeFinished(sliderBrightness)
+                    },
+                    valueRange = AppPreferences.MIN_MIRROR_BRIGHTNESS..AppPreferences.MAX_MIRROR_BRIGHTNESS,
+                    steps = 18,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = brightnessSliderDesc }
+                )
+            }
         }
 
         // Steering wheel Next / Prev behavior

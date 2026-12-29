@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -57,6 +58,11 @@ class AppPreferences(
         prefs[KEY_KEEP_AWAKE_DIM] ?: true
     }
 
+    val mirrorBrightness: Flow<Float> = dataStore.data.map { prefs ->
+        (prefs[KEY_MIRROR_BRIGHTNESS] ?: DEFAULT_MIRROR_BRIGHTNESS)
+            .coerceIn(MIN_MIRROR_BRIGHTNESS, MAX_MIRROR_BRIGHTNESS)
+    }
+
     val debugLoggingEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[KEY_DEBUG_LOGGING] ?: true
     }
@@ -85,6 +91,11 @@ class AppPreferences(
 
     suspend fun setKeepAwakeDimEnabled(enabled: Boolean) {
         dataStore.edit { it[KEY_KEEP_AWAKE_DIM] = enabled }
+    }
+
+    suspend fun setMirrorBrightness(brightness: Float) {
+        val clamped = brightness.coerceIn(MIN_MIRROR_BRIGHTNESS, MAX_MIRROR_BRIGHTNESS)
+        dataStore.edit { it[KEY_MIRROR_BRIGHTNESS] = clamped }
     }
 
     suspend fun setDebugLoggingEnabled(enabled: Boolean) {
@@ -136,6 +147,9 @@ class AppPreferences(
 
     companion object {
         const val DEFAULT_HOME_URL = "https://m.youtube.com"
+        const val MIN_MIRROR_BRIGHTNESS = 0.05f
+        const val MAX_MIRROR_BRIGHTNESS = 1.0f
+        const val DEFAULT_MIRROR_BRIGHTNESS = 0.20f
         private const val MAX_BOOKMARKS = 12
         private const val ENTRY_SEPARATOR = "\n"
         private const val FIELD_SEPARATOR = "\t"
@@ -149,6 +163,7 @@ class AppPreferences(
         private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         private val KEY_ASPECT_MODE = stringPreferencesKey("aspect_mode")
         private val KEY_KEEP_AWAKE_DIM = booleanPreferencesKey("keep_awake_dim")
+        private val KEY_MIRROR_BRIGHTNESS = floatPreferencesKey("mirror_brightness")
         private val KEY_DEBUG_LOGGING = booleanPreferencesKey("debug_logging")
         private val KEY_WHEEL_BUTTON_MODE = stringPreferencesKey("wheel_button_mode")
         private val KEY_HOME_URL = stringPreferencesKey("home_url")

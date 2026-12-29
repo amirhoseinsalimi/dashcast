@@ -52,7 +52,11 @@ class CarSessionRepository {
     private val _commands = MutableSharedFlow<BrowserCommand>(extraBufferCapacity = 16)
     val commands: SharedFlow<BrowserCommand> = _commands.asSharedFlow()
 
-    fun onCarConnectedLocked() {
+    @Volatile
+    private var activeSessionTag: String? = null
+
+    fun onCarConnectedLocked(sessionTag: String? = null) {
+        activeSessionTag = sessionTag
         _connectionState.value = CarConnectionState.CONNECTED_LOCKED
     }
 
@@ -60,7 +64,11 @@ class CarSessionRepository {
         _connectionState.value = CarConnectionState.CONNECTED_ACTIVE
     }
 
-    fun onCarDisconnected() {
+    fun onCarDisconnected(sessionTag: String? = null) {
+        if (sessionTag != null && activeSessionTag != null && activeSessionTag != sessionTag) {
+            return
+        }
+        activeSessionTag = null
         _connectionState.value = CarConnectionState.DISCONNECTED
     }
 
